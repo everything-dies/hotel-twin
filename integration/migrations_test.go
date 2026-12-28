@@ -21,19 +21,28 @@ func TestCatalogMigrations(t *testing.T) {
 
 	check := func(want int) {
 		t.Helper()
-		var tables, foreignKeys int
-		err := tx.QueryRow(ctx, `SELECT count(DISTINCT c.oid), count(f.oid)
+		var tables, foreignKeys, secured int
+		err := tx.QueryRow(ctx, `SELECT count(DISTINCT c.oid), count(f.oid),
+            count(*) FILTER (WHERE c.relrowsecurity AND c.relforcerowsecurity)
             FROM pg_class c LEFT JOIN pg_constraint f
             ON f.conrelid=c.oid AND f.confrelid='public.tenants'::regclass
             WHERE c.relnamespace='public'::regnamespace
             AND c.relname IN ('markets','resort_amenities','seasons','season_windows',
-                              'plans','plan_rule_links','cancellation_policies')`).Scan(&tables, &foreignKeys)
-		if err != nil || tables != want || (want == 7 && foreignKeys != 3) {
-			t.Fatalf("hotel tables %d, tenant references %d: %v", tables, foreignKeys, err)
+                              'plans','plan_rule_links','cancellation_policies',
+                              'room_class_upgrades','room_class_upgrade_ranks','plan_rate_codes','meal_package_runs',
+                              'early_booking_feed_snapshots','early_booking_latest_snapshots',
+                              'trials','trial_room_pools','control_plan_pledges')`).Scan(&tables, &foreignKeys, &secured)
+		if err != nil || tables != want || (want == 16 && (foreignKeys != 12 || secured != 12)) {
+			t.Fatalf("hotel tables %d, tenant references %d, forced RLS %d: %v", tables, foreignKeys, secured, err)
 		}
 	}
-	check(7)
-	for _, name := range []string{"00002_cancellation_policies.sql", "00001_catalog.sql"} {
+	check(16)
+	files, err := migrations.Files.ReadDir(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := len(files) - 1; i >= 0; i-- {
+		name := files[i].Name()
 		sql, err := migrations.Files.ReadFile(name)
 		if err != nil {
 			t.Fatal(err)

@@ -1,0 +1,9 @@
+{
+  "kind": "consumer",
+  "topic": "early-booking-rules.feed",
+  "ingress": {"kind": "push", "protocol": "cloudevents", "route": "POST /api/v1/feeds/early-booking-rules"},
+  "tenant": {"from": "payload"},
+  "mode": "once",
+  "attempts": 3,
+  "audit": {"action": "early-booking-rules.received"}
+}

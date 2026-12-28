@@ -26,12 +26,42 @@ type ConsumerStamp struct {
 	StampedAt pgtype.Timestamptz `db:"stamped_at"`
 }
 
+type ControlPlanPledge struct {
+	Tenant     string             `db:"tenant"`
+	ID         string             `db:"id"`
+	Version    int64              `db:"version"`
+	RoomPoolID string             `db:"room_pool_id"`
+	PartnerID  string             `db:"partner_id"`
+	Status     string             `db:"status"`
+	RoomsCount int32              `db:"rooms_count"`
+	UpdatedAt  pgtype.Timestamptz `db:"updated_at"`
+}
+
 type Document struct {
 	Tenant  string `db:"tenant"`
 	Name    string `db:"name"`
 	Key     string `db:"key"`
 	Version int64  `db:"version"`
 	Doc     []byte `db:"doc"`
+}
+
+type EarlyBookingFeedSnapshot struct {
+	Tenant     string             `db:"tenant"`
+	ID         string             `db:"id"`
+	Version    int64              `db:"version"`
+	SourceKey  string             `db:"source_key"`
+	Payload    []byte             `db:"payload"`
+	ReceivedAt pgtype.Timestamptz `db:"received_at"`
+}
+
+type EarlyBookingLatestSnapshot struct {
+	Tenant     string             `db:"tenant"`
+	ID         string             `db:"id"`
+	Version    int64              `db:"version"`
+	SourceKey  string             `db:"source_key"`
+	SnapshotID string             `db:"snapshot_id"`
+	Payload    []byte             `db:"payload"`
+	UpdatedAt  pgtype.Timestamptz `db:"updated_at"`
 }
 
 type EnsureIntent struct {
@@ -98,6 +128,17 @@ type Market struct {
 	UpdatedAt pgtype.Timestamptz `db:"updated_at"`
 }
 
+type MealPackageRun struct {
+	Tenant        string             `db:"tenant"`
+	ID            string             `db:"id"`
+	Version       int64              `db:"version"`
+	PlanID        string             `db:"plan_id"`
+	Status        string             `db:"status"`
+	Enrolled      bool               `db:"enrolled"`
+	ResultPayload []byte             `db:"result_payload"`
+	UpdatedAt     pgtype.Timestamptz `db:"updated_at"`
+}
+
 type OutboxDelivery struct {
 	Tenant       string             `db:"tenant"`
 	ID           string             `db:"id"`
@@ -143,6 +184,17 @@ type Plan struct {
 	UpdatedAt         pgtype.Timestamptz `db:"updated_at"`
 }
 
+type PlanRateCode struct {
+	Tenant    string             `db:"tenant"`
+	ID        string             `db:"id"`
+	Version   int64              `db:"version"`
+	PlanID    string             `db:"plan_id"`
+	Code      string             `db:"code"`
+	Currency  string             `db:"currency"`
+	BaseCents int64              `db:"base_cents"`
+	UpdatedAt pgtype.Timestamptz `db:"updated_at"`
+}
+
 type PlanRuleLink struct {
 	Tenant   string `db:"tenant"`
 	ID       string `db:"id"`
@@ -171,6 +223,27 @@ type ResortAmenity struct {
 	Name      string             `db:"name"`
 	Category  string             `db:"category"`
 	UpdatedAt pgtype.Timestamptz `db:"updated_at"`
+}
+
+type RoomClassUpgrade struct {
+	Tenant    string             `db:"tenant"`
+	ID        string             `db:"id"`
+	Version   int64              `db:"version"`
+	Name      string             `db:"name"`
+	Position  int64              `db:"position"`
+	Active    bool               `db:"active"`
+	Payload   []byte             `db:"payload"`
+	UpdatedAt pgtype.Timestamptz `db:"updated_at"`
+}
+
+type RoomClassUpgradeRank struct {
+	Tenant        string             `db:"tenant"`
+	ID            string             `db:"id"`
+	Version       int64              `db:"version"`
+	UpgradeID     string             `db:"upgrade_id"`
+	RankOrder     int32              `db:"rank_order"`
+	RoomClassCode string             `db:"room_class_code"`
+	UpdatedAt     pgtype.Timestamptz `db:"updated_at"`
 }
 
 type ScheduleStateRow struct {
@@ -245,4 +318,23 @@ type TrackedOperation struct {
 	StartedAt   pgtype.Timestamptz `db:"started_at"`
 	FinishedAt  pgtype.Timestamptz `db:"finished_at"`
 	FailureCode pgtype.Text        `db:"failure_code"`
+}
+
+type Trial struct {
+	Tenant    string             `db:"tenant"`
+	ID        string             `db:"id"`
+	Version   int64              `db:"version"`
+	Name      string             `db:"name"`
+	Status    string             `db:"status"`
+	UpdatedAt pgtype.Timestamptz `db:"updated_at"`
+}
+
+type TrialRoomPool struct {
+	Tenant    string             `db:"tenant"`
+	ID        string             `db:"id"`
+	Version   int64              `db:"version"`
+	TrialID   string             `db:"trial_id"`
+	Name      string             `db:"name"`
+	Active    bool               `db:"active"`
+	UpdatedAt pgtype.Timestamptz `db:"updated_at"`
 }

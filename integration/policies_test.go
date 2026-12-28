@@ -9,11 +9,7 @@ import (
 	"testing"
 
 	"example.com/hotel-twin/lib/policy"
-	"example.com/hotel-twin/service"
 	"example.com/hotel-twin/store/migrations"
-	"github.com/everything-dies/mechanization-takes-command/platform"
-	"github.com/everything-dies/mechanization-takes-command/platform/fake"
-	"github.com/everything-dies/mechanization-takes-command/platform/postgres"
 	"github.com/everything-dies/mechanization-takes-command/platform/storetest"
 	"github.com/open-feature/go-sdk/openfeature"
 	"github.com/open-feature/go-sdk/openfeature/isolated"
@@ -35,20 +31,8 @@ func decode[T any](t *testing.T, response *httptest.ResponseRecorder) T {
 	return result
 }
 
-func TestCancellationPolicies(t *testing.T) {
+func hotelFlags(t *testing.T) flagClient {
 	ctx := t.Context()
-	pool := storetest.New(t, `INSERT INTO public.tenants (id,region,name) VALUES
-        ('a','eu-central','A'), ('b','eu-central','B')`)
-	admin := storetest.Admin(t, pool)
-	var major, secured int
-	err := pool.QueryRow(ctx, `SELECT current_setting('server_version_num')::int / 10000, count(*)
-        FROM pg_class WHERE relnamespace = 'public'::regnamespace
-        AND relname IN ('cancellation_policies','plans','plan_rule_links')
-        AND relrowsecurity AND relforcerowsecurity`).Scan(&major, &secured)
-	if err != nil || major != 17 || secured != 3 {
-		t.Fatalf("PostgreSQL %d, forced RLS on %d tenant tables: %v", major, secured, err)
-	}
-
 	api := isolated.NewAPI()
 	provider := memprovider.NewInMemoryProvider(map[string]memprovider.InMemoryFlag{
 		"destination-area-pricing": {State: memprovider.Enabled, DefaultVariant: "on", Variants: map[string]any{"on": true}},
@@ -61,28 +45,21 @@ func TestCancellationPolicies(t *testing.T) {
 			t.Error(err)
 		}
 	})
-	deployment := platform.Deployment{Region: "eu-central"}
-	instance, err := service.NewService(platform.Dependencies{
-		Deployment: deployment, Tenants: postgres.NewTenants(pool, deployment),
-		Store: postgres.New(pool, postgres.WithMigrations(migrations.Files)),
-		Clock: fake.NewClock(), Logger: &fake.Logger{}, Flags: flagClient{api.NewClient()},
-		Tokens: fake.Tokens{
-			"a":      {UserID: "alice", Tenant: "a", Grants: map[string][]string{"a": {"write"}}},
-			"b":      {UserID: "bob", Tenant: "b", Grants: map[string][]string{"b": {"write"}}},
-			"reader": {UserID: "reader", Tenant: "a", Grants: map[string][]string{"a": {"read"}}},
-		},
-	})
-	if err != nil {
-		t.Fatal(err)
+	return flagClient{api.NewClient()}
+}
+
+func TestCancellationPolicies(t *testing.T) {
+	ctx := t.Context()
+	h := startHotel(t, nil)
+	admin := h.admin
+	var major, secured int
+	err := admin.QueryRow(ctx, `SELECT current_setting('server_version_num')::int / 10000, count(*)
+        FROM pg_class WHERE relnamespace = 'public'::regnamespace
+        AND relname IN ('cancellation_policies','plans','plan_rule_links')
+        AND relrowsecurity AND relforcerowsecurity`).Scan(&major, &secured)
+	if err != nil || major != 17 || secured != 3 {
+		t.Fatalf("PostgreSQL %d, forced RLS on %d tenant tables: %v", major, secured, err)
 	}
-	if err := instance.Start(ctx); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		if err := instance.Stop(context.WithoutCancel(ctx)); err != nil {
-			t.Error(err)
-		}
-	})
 
 	request := func(token, method, path, body, match string, want int) *httptest.ResponseRecorder {
 		t.Helper()
@@ -92,12 +69,7 @@ func TestCancellationPolicies(t *testing.T) {
 		if match != "" {
 			req.Header.Set("If-Match", match)
 		}
-		resp := httptest.NewRecorder()
-		instance.HTTP.ServeHTTP(resp, req)
-		if resp.Code != want {
-			t.Fatalf("%s %s: got %d, want %d: %s", method, path, resp.Code, want, resp.Body)
-		}
-		return resp
+		return h.send(req, want)
 	}
 	flags := decode[map[string]bool](t, request("a", "GET", "a/destination-areas", "", "", 200))
 	if len(flags) != 3 || !flags["destination-area-pricing"] || flags["stay-length-bands-from-table"] || flags["group-booking-blocks-enabled"] {

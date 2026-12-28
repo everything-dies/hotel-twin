@@ -1,0 +1,10 @@
+{
+  "kind": "saga",
+  "route": "POST /api/v1/brands/{brand}/plans",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "deadline": "10s",
+  "status": 201,
+  "steps": [{"name": "sync-plan", "undo": true}],
+  "audit": {"action": "plan.created", "hide": ["externalId"]}
+}

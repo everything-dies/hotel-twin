@@ -13,11 +13,23 @@ import (
 // CancellationPolicy is the generated database row model.
 type CancellationPolicy = sqlc.CancellationPolicy
 
+// ControlPlanPledge is the generated database row model.
+type ControlPlanPledge = sqlc.ControlPlanPledge
+
 // Document is the generated database row model.
 type Document = sqlc.Document
 
+// EarlyBookingFeedSnapshot is the generated database row model.
+type EarlyBookingFeedSnapshot = sqlc.EarlyBookingFeedSnapshot
+
+// EarlyBookingLatestSnapshot is the generated database row model.
+type EarlyBookingLatestSnapshot = sqlc.EarlyBookingLatestSnapshot
+
 // Market is the generated database row model.
 type Market = sqlc.Market
+
+// MealPackageRun is the generated database row model.
+type MealPackageRun = sqlc.MealPackageRun
 
 // OutboxDelivery is the generated database row model.
 type OutboxDelivery = sqlc.OutboxDelivery
@@ -31,6 +43,9 @@ type PartnerSignature = sqlc.PartnerSignature
 // Plan is the generated database row model.
 type Plan = sqlc.Plan
 
+// PlanRateCode is the generated database row model.
+type PlanRateCode = sqlc.PlanRateCode
+
 // PlanRuleLink is the generated database row model.
 type PlanRuleLink = sqlc.PlanRuleLink
 
@@ -39,6 +54,12 @@ type ReplaceGuard = sqlc.ReplaceGuard
 
 // ResortAmenity is the generated database row model.
 type ResortAmenity = sqlc.ResortAmenity
+
+// RoomClassUpgrade is the generated database row model.
+type RoomClassUpgrade = sqlc.RoomClassUpgrade
+
+// RoomClassUpgradeRank is the generated database row model.
+type RoomClassUpgradeRank = sqlc.RoomClassUpgradeRank
 
 // ScheduleStateRow is the generated database row model.
 type ScheduleStateRow = sqlc.ScheduleStateRow
@@ -57,6 +78,12 @@ type TrackedCapacitySlot = sqlc.TrackedCapacitySlot
 
 // TrackedOperation is the generated database row model.
 type TrackedOperation = sqlc.TrackedOperation
+
+// Trial is the generated database row model.
+type Trial = sqlc.Trial
+
+// TrialRoomPool is the generated database row model.
+type TrialRoomPool = sqlc.TrialRoomPool
 
 type cancellationPoliciesColumns struct {
 	// Tenant filters and sorts by tenant.
@@ -89,6 +116,90 @@ var CancellationPolicies = genruntime.NewTable[CancellationPolicy]("cancellation
 	UpdatedAt:   genruntime.NewColumn[pgtype.Timestamptz, CancellationPolicy]("updated_at"),
 })
 
+type controlPlanPledgesColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[ControlPlanPledge]
+	// ID filters and sorts by id.
+	ID store.Text[ControlPlanPledge]
+	// Version filters and sorts by version.
+	Version store.Column[int64, ControlPlanPledge]
+	// RoomPoolID filters and sorts by room_pool_id.
+	RoomPoolID store.Text[ControlPlanPledge]
+	// PartnerID filters and sorts by partner_id.
+	PartnerID store.Text[ControlPlanPledge]
+	// Status filters and sorts by status.
+	Status store.Text[ControlPlanPledge]
+	// RoomsCount filters and sorts by rooms_count.
+	RoomsCount store.Column[int32, ControlPlanPledge]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, ControlPlanPledge]
+}
+
+// ControlPlanPledges is the typed handle for the control_plan_pledges table.
+var ControlPlanPledges = genruntime.NewTable[ControlPlanPledge]("control_plan_pledges", true, controlPlanPledgesColumns{
+	Tenant:     store.Text[ControlPlanPledge]{Column: genruntime.NewColumn[string, ControlPlanPledge]("tenant")},
+	ID:         store.Text[ControlPlanPledge]{Column: genruntime.NewColumn[string, ControlPlanPledge]("id")},
+	Version:    genruntime.NewColumn[int64, ControlPlanPledge]("version"),
+	RoomPoolID: store.Text[ControlPlanPledge]{Column: genruntime.NewColumn[string, ControlPlanPledge]("room_pool_id")},
+	PartnerID:  store.Text[ControlPlanPledge]{Column: genruntime.NewColumn[string, ControlPlanPledge]("partner_id")},
+	Status:     store.Text[ControlPlanPledge]{Column: genruntime.NewColumn[string, ControlPlanPledge]("status")},
+	RoomsCount: genruntime.NewColumn[int32, ControlPlanPledge]("rooms_count"),
+	UpdatedAt:  genruntime.NewColumn[pgtype.Timestamptz, ControlPlanPledge]("updated_at"),
+})
+
+type earlyBookingFeedSnapshotsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[EarlyBookingFeedSnapshot]
+	// ID filters and sorts by id.
+	ID store.Text[EarlyBookingFeedSnapshot]
+	// Version filters and sorts by version.
+	Version store.Column[int64, EarlyBookingFeedSnapshot]
+	// SourceKey filters and sorts by source_key.
+	SourceKey store.Text[EarlyBookingFeedSnapshot]
+	// Payload filters and sorts by payload.
+	Payload store.Column[[]byte, EarlyBookingFeedSnapshot]
+	// ReceivedAt filters and sorts by received_at.
+	ReceivedAt store.Column[pgtype.Timestamptz, EarlyBookingFeedSnapshot]
+}
+
+// EarlyBookingFeedSnapshots is the typed handle for the early_booking_feed_snapshots table.
+var EarlyBookingFeedSnapshots = genruntime.NewTable[EarlyBookingFeedSnapshot]("early_booking_feed_snapshots", true, earlyBookingFeedSnapshotsColumns{
+	Tenant:     store.Text[EarlyBookingFeedSnapshot]{Column: genruntime.NewColumn[string, EarlyBookingFeedSnapshot]("tenant")},
+	ID:         store.Text[EarlyBookingFeedSnapshot]{Column: genruntime.NewColumn[string, EarlyBookingFeedSnapshot]("id")},
+	Version:    genruntime.NewColumn[int64, EarlyBookingFeedSnapshot]("version"),
+	SourceKey:  store.Text[EarlyBookingFeedSnapshot]{Column: genruntime.NewColumn[string, EarlyBookingFeedSnapshot]("source_key")},
+	Payload:    genruntime.NewColumn[[]byte, EarlyBookingFeedSnapshot]("payload"),
+	ReceivedAt: genruntime.NewColumn[pgtype.Timestamptz, EarlyBookingFeedSnapshot]("received_at"),
+})
+
+type earlyBookingLatestSnapshotsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[EarlyBookingLatestSnapshot]
+	// ID filters and sorts by id.
+	ID store.Text[EarlyBookingLatestSnapshot]
+	// Version filters and sorts by version.
+	Version store.Column[int64, EarlyBookingLatestSnapshot]
+	// SourceKey filters and sorts by source_key.
+	SourceKey store.Text[EarlyBookingLatestSnapshot]
+	// SnapshotID filters and sorts by snapshot_id.
+	SnapshotID store.Text[EarlyBookingLatestSnapshot]
+	// Payload filters and sorts by payload.
+	Payload store.Column[[]byte, EarlyBookingLatestSnapshot]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, EarlyBookingLatestSnapshot]
+}
+
+// EarlyBookingLatestSnapshots is the typed handle for the early_booking_latest_snapshots table.
+var EarlyBookingLatestSnapshots = genruntime.NewTable[EarlyBookingLatestSnapshot]("early_booking_latest_snapshots", true, earlyBookingLatestSnapshotsColumns{
+	Tenant:     store.Text[EarlyBookingLatestSnapshot]{Column: genruntime.NewColumn[string, EarlyBookingLatestSnapshot]("tenant")},
+	ID:         store.Text[EarlyBookingLatestSnapshot]{Column: genruntime.NewColumn[string, EarlyBookingLatestSnapshot]("id")},
+	Version:    genruntime.NewColumn[int64, EarlyBookingLatestSnapshot]("version"),
+	SourceKey:  store.Text[EarlyBookingLatestSnapshot]{Column: genruntime.NewColumn[string, EarlyBookingLatestSnapshot]("source_key")},
+	SnapshotID: store.Text[EarlyBookingLatestSnapshot]{Column: genruntime.NewColumn[string, EarlyBookingLatestSnapshot]("snapshot_id")},
+	Payload:    genruntime.NewColumn[[]byte, EarlyBookingLatestSnapshot]("payload"),
+	UpdatedAt:  genruntime.NewColumn[pgtype.Timestamptz, EarlyBookingLatestSnapshot]("updated_at"),
+})
+
 type marketsColumns struct {
 	// ID filters and sorts by id.
 	ID store.Text[Market]
@@ -112,6 +223,68 @@ var Markets = genruntime.NewTable[Market]("markets", false, marketsColumns{
 	Name:      store.Text[Market]{Column: genruntime.NewColumn[string, Market]("name")},
 	Currency:  store.Text[Market]{Column: genruntime.NewColumn[string, Market]("currency")},
 	UpdatedAt: genruntime.NewColumn[pgtype.Timestamptz, Market]("updated_at"),
+})
+
+type mealPackageRunsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[MealPackageRun]
+	// ID filters and sorts by id.
+	ID store.Text[MealPackageRun]
+	// Version filters and sorts by version.
+	Version store.Column[int64, MealPackageRun]
+	// PlanID filters and sorts by plan_id.
+	PlanID store.Text[MealPackageRun]
+	// Status filters and sorts by status.
+	Status store.Text[MealPackageRun]
+	// Enrolled filters and sorts by enrolled.
+	Enrolled store.Column[bool, MealPackageRun]
+	// ResultPayload filters and sorts by result_payload.
+	ResultPayload store.Column[[]byte, MealPackageRun]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, MealPackageRun]
+}
+
+// MealPackageRuns is the typed handle for the meal_package_runs table.
+var MealPackageRuns = genruntime.NewTable[MealPackageRun]("meal_package_runs", true, mealPackageRunsColumns{
+	Tenant:        store.Text[MealPackageRun]{Column: genruntime.NewColumn[string, MealPackageRun]("tenant")},
+	ID:            store.Text[MealPackageRun]{Column: genruntime.NewColumn[string, MealPackageRun]("id")},
+	Version:       genruntime.NewColumn[int64, MealPackageRun]("version"),
+	PlanID:        store.Text[MealPackageRun]{Column: genruntime.NewColumn[string, MealPackageRun]("plan_id")},
+	Status:        store.Text[MealPackageRun]{Column: genruntime.NewColumn[string, MealPackageRun]("status")},
+	Enrolled:      genruntime.NewColumn[bool, MealPackageRun]("enrolled"),
+	ResultPayload: genruntime.NewColumn[[]byte, MealPackageRun]("result_payload"),
+	UpdatedAt:     genruntime.NewColumn[pgtype.Timestamptz, MealPackageRun]("updated_at"),
+})
+
+type planRateCodesColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[PlanRateCode]
+	// ID filters and sorts by id.
+	ID store.Text[PlanRateCode]
+	// Version filters and sorts by version.
+	Version store.Column[int64, PlanRateCode]
+	// PlanID filters and sorts by plan_id.
+	PlanID store.Text[PlanRateCode]
+	// Code filters and sorts by code.
+	Code store.Text[PlanRateCode]
+	// Currency filters and sorts by currency.
+	Currency store.Text[PlanRateCode]
+	// BaseCents filters and sorts by base_cents.
+	BaseCents store.Column[int64, PlanRateCode]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, PlanRateCode]
+}
+
+// PlanRateCodes is the typed handle for the plan_rate_codes table.
+var PlanRateCodes = genruntime.NewTable[PlanRateCode]("plan_rate_codes", true, planRateCodesColumns{
+	Tenant:    store.Text[PlanRateCode]{Column: genruntime.NewColumn[string, PlanRateCode]("tenant")},
+	ID:        store.Text[PlanRateCode]{Column: genruntime.NewColumn[string, PlanRateCode]("id")},
+	Version:   genruntime.NewColumn[int64, PlanRateCode]("version"),
+	PlanID:    store.Text[PlanRateCode]{Column: genruntime.NewColumn[string, PlanRateCode]("plan_id")},
+	Code:      store.Text[PlanRateCode]{Column: genruntime.NewColumn[string, PlanRateCode]("code")},
+	Currency:  store.Text[PlanRateCode]{Column: genruntime.NewColumn[string, PlanRateCode]("currency")},
+	BaseCents: genruntime.NewColumn[int64, PlanRateCode]("base_cents"),
+	UpdatedAt: genruntime.NewColumn[pgtype.Timestamptz, PlanRateCode]("updated_at"),
 })
 
 type planRuleLinksColumns struct {
@@ -198,6 +371,65 @@ var ResortAmenities = genruntime.NewTable[ResortAmenity]("resort_amenities", fal
 	UpdatedAt: genruntime.NewColumn[pgtype.Timestamptz, ResortAmenity]("updated_at"),
 })
 
+type roomClassUpgradeRanksColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[RoomClassUpgradeRank]
+	// ID filters and sorts by id.
+	ID store.Text[RoomClassUpgradeRank]
+	// Version filters and sorts by version.
+	Version store.Column[int64, RoomClassUpgradeRank]
+	// UpgradeID filters and sorts by upgrade_id.
+	UpgradeID store.Text[RoomClassUpgradeRank]
+	// RankOrder filters and sorts by rank_order.
+	RankOrder store.Column[int32, RoomClassUpgradeRank]
+	// RoomClassCode filters and sorts by room_class_code.
+	RoomClassCode store.Text[RoomClassUpgradeRank]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, RoomClassUpgradeRank]
+}
+
+// RoomClassUpgradeRanks is the typed handle for the room_class_upgrade_ranks table.
+var RoomClassUpgradeRanks = genruntime.NewTable[RoomClassUpgradeRank]("room_class_upgrade_ranks", true, roomClassUpgradeRanksColumns{
+	Tenant:        store.Text[RoomClassUpgradeRank]{Column: genruntime.NewColumn[string, RoomClassUpgradeRank]("tenant")},
+	ID:            store.Text[RoomClassUpgradeRank]{Column: genruntime.NewColumn[string, RoomClassUpgradeRank]("id")},
+	Version:       genruntime.NewColumn[int64, RoomClassUpgradeRank]("version"),
+	UpgradeID:     store.Text[RoomClassUpgradeRank]{Column: genruntime.NewColumn[string, RoomClassUpgradeRank]("upgrade_id")},
+	RankOrder:     genruntime.NewColumn[int32, RoomClassUpgradeRank]("rank_order"),
+	RoomClassCode: store.Text[RoomClassUpgradeRank]{Column: genruntime.NewColumn[string, RoomClassUpgradeRank]("room_class_code")},
+	UpdatedAt:     genruntime.NewColumn[pgtype.Timestamptz, RoomClassUpgradeRank]("updated_at"),
+})
+
+type roomClassUpgradesColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[RoomClassUpgrade]
+	// ID filters and sorts by id.
+	ID store.Text[RoomClassUpgrade]
+	// Version filters and sorts by version.
+	Version store.Column[int64, RoomClassUpgrade]
+	// Name filters and sorts by name.
+	Name store.Text[RoomClassUpgrade]
+	// Position filters and sorts by position.
+	Position store.Column[int64, RoomClassUpgrade]
+	// Active filters and sorts by active.
+	Active store.Column[bool, RoomClassUpgrade]
+	// Payload filters and sorts by payload.
+	Payload store.Column[[]byte, RoomClassUpgrade]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, RoomClassUpgrade]
+}
+
+// RoomClassUpgrades is the typed handle for the room_class_upgrades table.
+var RoomClassUpgrades = genruntime.NewTable[RoomClassUpgrade]("room_class_upgrades", true, roomClassUpgradesColumns{
+	Tenant:    store.Text[RoomClassUpgrade]{Column: genruntime.NewColumn[string, RoomClassUpgrade]("tenant")},
+	ID:        store.Text[RoomClassUpgrade]{Column: genruntime.NewColumn[string, RoomClassUpgrade]("id")},
+	Version:   genruntime.NewColumn[int64, RoomClassUpgrade]("version"),
+	Name:      store.Text[RoomClassUpgrade]{Column: genruntime.NewColumn[string, RoomClassUpgrade]("name")},
+	Position:  genruntime.NewColumn[int64, RoomClassUpgrade]("position"),
+	Active:    genruntime.NewColumn[bool, RoomClassUpgrade]("active"),
+	Payload:   genruntime.NewColumn[[]byte, RoomClassUpgrade]("payload"),
+	UpdatedAt: genruntime.NewColumn[pgtype.Timestamptz, RoomClassUpgrade]("updated_at"),
+})
+
 type seasonWindowsColumns struct {
 	// ID filters and sorts by id.
 	ID store.Text[SeasonWindow]
@@ -265,4 +497,57 @@ var Tenants = genruntime.NewTable[Tenant]("tenants", false, tenantsColumns{
 	Name:     store.Text[Tenant]{Column: genruntime.NewColumn[string, Tenant]("name")},
 	Disabled: genruntime.NewColumn[bool, Tenant]("disabled"),
 	Version:  genruntime.NewColumn[int64, Tenant]("version"),
+})
+
+type trialRoomPoolsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[TrialRoomPool]
+	// ID filters and sorts by id.
+	ID store.Text[TrialRoomPool]
+	// Version filters and sorts by version.
+	Version store.Column[int64, TrialRoomPool]
+	// TrialID filters and sorts by trial_id.
+	TrialID store.Text[TrialRoomPool]
+	// Name filters and sorts by name.
+	Name store.Text[TrialRoomPool]
+	// Active filters and sorts by active.
+	Active store.Column[bool, TrialRoomPool]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, TrialRoomPool]
+}
+
+// TrialRoomPools is the typed handle for the trial_room_pools table.
+var TrialRoomPools = genruntime.NewTable[TrialRoomPool]("trial_room_pools", true, trialRoomPoolsColumns{
+	Tenant:    store.Text[TrialRoomPool]{Column: genruntime.NewColumn[string, TrialRoomPool]("tenant")},
+	ID:        store.Text[TrialRoomPool]{Column: genruntime.NewColumn[string, TrialRoomPool]("id")},
+	Version:   genruntime.NewColumn[int64, TrialRoomPool]("version"),
+	TrialID:   store.Text[TrialRoomPool]{Column: genruntime.NewColumn[string, TrialRoomPool]("trial_id")},
+	Name:      store.Text[TrialRoomPool]{Column: genruntime.NewColumn[string, TrialRoomPool]("name")},
+	Active:    genruntime.NewColumn[bool, TrialRoomPool]("active"),
+	UpdatedAt: genruntime.NewColumn[pgtype.Timestamptz, TrialRoomPool]("updated_at"),
+})
+
+type trialsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[Trial]
+	// ID filters and sorts by id.
+	ID store.Text[Trial]
+	// Version filters and sorts by version.
+	Version store.Column[int64, Trial]
+	// Name filters and sorts by name.
+	Name store.Text[Trial]
+	// Status filters and sorts by status.
+	Status store.Text[Trial]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, Trial]
+}
+
+// Trials is the typed handle for the trials table.
+var Trials = genruntime.NewTable[Trial]("trials", true, trialsColumns{
+	Tenant:    store.Text[Trial]{Column: genruntime.NewColumn[string, Trial]("tenant")},
+	ID:        store.Text[Trial]{Column: genruntime.NewColumn[string, Trial]("id")},
+	Version:   genruntime.NewColumn[int64, Trial]("version"),
+	Name:      store.Text[Trial]{Column: genruntime.NewColumn[string, Trial]("name")},
+	Status:    store.Text[Trial]{Column: genruntime.NewColumn[string, Trial]("status")},
+	UpdatedAt: genruntime.NewColumn[pgtype.Timestamptz, Trial]("updated_at"),
 })

@@ -1,0 +1,20 @@
+{
+  "kind": "flow",
+  "routes": {
+    "submit": "POST /api/v3/brands/{brand}/plans/{planId}/meal-packages",
+    "status": "GET /api/v3/brands/{brand}/plans/{planId}/meal-packages/{runId}",
+    "apply": "POST /api/v3/brands/{brand}/plans/{planId}/meal-packages/{runId}/enroll",
+    "discard": "POST /api/v3/brands/{brand}/plans/{planId}/meal-packages/{runId}/discard"
+  },
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "completion": {"mode": "poll"},
+  "calls": {"meal-package-engine": {"attempts": 1}},
+  "guard": {"row": "plans", "param": "planId", "columns": ["status", "rate_code_hash"]},
+  "review": {"maxAge": "72h"},
+  "maxAge": "24h",
+  "dispatch": {"attempts": 3, "timeout": "30s", "workers": 2},
+  "retain": "720h",
+  "stateVersion": 1,
+  "audit": {"action": "meal-packages", "hide": ["jobId"]}
+}

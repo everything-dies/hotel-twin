@@ -7,9 +7,15 @@ import (
 	"example.com/hotel-twin/app"
 	changecancellationpolicy "example.com/hotel-twin/features/change-cancellation-policy"
 	createcancellationpolicy "example.com/hotel-twin/features/create-cancellation-policy"
+	createcontrolplanpledges "example.com/hotel-twin/features/create-control-plan-pledges"
+	createplan "example.com/hotel-twin/features/create-plan"
+	createroomclassupgrade "example.com/hotel-twin/features/create-room-class-upgrade"
 	deletecancellationpolicy "example.com/hotel-twin/features/delete-cancellation-policy"
 	destinationareas "example.com/hotel-twin/features/destination-areas"
 	listcancellationpolicies "example.com/hotel-twin/features/list-cancellation-policies"
+	mealpackages "example.com/hotel-twin/features/meal-packages"
+	previewquote "example.com/hotel-twin/features/preview-quote"
+	receiveearlybookingrules "example.com/hotel-twin/features/receive-early-booking-rules"
 	showcancellationpolicy "example.com/hotel-twin/features/show-cancellation-policy"
 	"github.com/everything-dies/mechanization-takes-command/factory"
 	"github.com/everything-dies/mechanization-takes-command/platform"
@@ -29,12 +35,19 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 	return factory.BuildWithServices(deps, services,
 		changecancellationpolicy.Mount,
 		createcancellationpolicy.Mount,
+		createcontrolplanpledges.Mount,
+		createplan.Mount,
+		createroomclassupgrade.Mount,
 		deletecancellationpolicy.Mount,
 		destinationareas.Mount,
 		listcancellationpolicies.Mount,
+		mealpackages.Mount,
+		previewquote.Mount,
+		receiveearlybookingrules.Mount,
 		showcancellationpolicy.Mount,
 		func(_ *factory.Runtime, service *factory.Service, _ app.Services) error {
 			service.OutboxRoutes["audit"] = []string{"audit"}
+			service.OutboxRoutes["room-class-upgrade.v2-created"] = []string{"upgrade-events"}
 			service.OutboxAttempts["allotment-completions"] = 8
 			service.OutboxWorkers["allotment-completions"] = 2
 			service.OutboxAttempts["allotment-requests"] = 8
