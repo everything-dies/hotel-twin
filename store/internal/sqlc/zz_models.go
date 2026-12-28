@@ -8,6 +8,24 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Allotment struct {
+	Tenant      string             `db:"tenant"`
+	ID          string             `db:"id"`
+	Version     int64              `db:"version"`
+	ItemCode    string             `db:"item_code"`
+	Status      string             `db:"status"`
+	SortOrder   int32              `db:"sort_order"`
+	ActiveRunID pgtype.Text        `db:"active_run_id"`
+	UpdatedAt   pgtype.Timestamptz `db:"updated_at"`
+}
+
+type AllotmentOrder struct {
+	Tenant    string             `db:"tenant"`
+	ID        string             `db:"id"`
+	Version   int64              `db:"version"`
+	UpdatedAt pgtype.Timestamptz `db:"updated_at"`
+}
+
 type CancellationPolicy struct {
 	Tenant      string             `db:"tenant"`
 	ID          string             `db:"id"`
@@ -16,6 +34,15 @@ type CancellationPolicy struct {
 	CutoffHours int32              `db:"cutoff_hours"`
 	PenaltyBps  int32              `db:"penalty_bps"`
 	Active      bool               `db:"active"`
+	UpdatedAt   pgtype.Timestamptz `db:"updated_at"`
+}
+
+type ChannelWeight struct {
+	Tenant      string             `db:"tenant"`
+	ID          string             `db:"id"`
+	Version     int64              `db:"version"`
+	ChannelCode string             `db:"channel_code"`
+	WeightBps   int32              `db:"weight_bps"`
 	UpdatedAt   pgtype.Timestamptz `db:"updated_at"`
 }
 
@@ -337,4 +364,23 @@ type TrialRoomPool struct {
 	Name      string             `db:"name"`
 	Active    bool               `db:"active"`
 	UpdatedAt pgtype.Timestamptz `db:"updated_at"`
+}
+
+type UpgradePrice struct {
+	Tenant    string             `db:"tenant"`
+	ID        string             `db:"id"`
+	Version   int64              `db:"version"`
+	Name      string             `db:"name"`
+	Currency  string             `db:"currency"`
+	UpdatedAt pgtype.Timestamptz `db:"updated_at"`
+}
+
+type UpgradePriceItem struct {
+	Tenant         string      `db:"tenant"`
+	ID             string      `db:"id"`
+	Version        int64       `db:"version"`
+	UpgradePriceID string      `db:"upgrade_price_id"`
+	RoomClassCode  string      `db:"room_class_code"`
+	StayDate       pgtype.Date `db:"stay_date"`
+	AmountCents    int64       `db:"amount_cents"`
 }

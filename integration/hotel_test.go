@@ -61,7 +61,7 @@ func pushProtocol(t *testing.T) (platform.PushProtocol, string) {
 	return protocol, token
 }
 
-func startHotel(t *testing.T, outside http.Handler) hotel {
+func startHotel(t *testing.T, outside http.Handler, configure ...func(*platform.Dependencies)) hotel {
 	t.Helper()
 	ctx := t.Context()
 	pool := storetest.New(t, `INSERT INTO public.tenants (id,region,name) VALUES
@@ -77,12 +77,12 @@ func startHotel(t *testing.T, outside http.Handler) hotel {
 	protocol, token := pushProtocol(t)
 	partnerKey := rand.Text() + rand.Text()
 	store := postgres.New(pool, postgres.WithMigrations(migrations.Files))
-	instance, err := service.NewService(platform.Dependencies{
+	deps := platform.Dependencies{
 		Deployment: deployment, Tenants: postgres.NewTenants(pool, deployment),
 		Store: store, Clock: platform.WallClock{}, Logger: &fake.Logger{}, Flags: hotelFlags(t),
 		Credentials: platform.FixedCredentials(&oauth2.Token{AccessToken: "hotel"}),
 		Jobs:        postgres.NewWorkerJobs(pool, river.Config{TestOnly: true, LeaderElectionDisabled: true}),
-		Flows:       postgres.Flows{}, Schedules: postgres.NewScheduleStore(pool),
+		Operations:  postgres.Operations{}, Flows: postgres.Flows{}, Schedules: postgres.NewScheduleStore(pool),
 		Queue: &fake.Queue{}, PushProtocols: map[string]platform.PushProtocol{"cloudevents": protocol},
 		Partners: fake.Partners{"portal": {ID: "portal", Tenant: "a", Grants: map[string][]string{"a": {"write"}}, Secrets: []string{partnerKey}, Active: true}},
 		Tokens: fake.Tokens{
@@ -90,7 +90,11 @@ func startHotel(t *testing.T, outside http.Handler) hotel {
 			"b":      {UserID: "bob", Tenant: "b", Grants: map[string][]string{"b": {"write"}}},
 			"reader": {UserID: "reader", Tenant: "a", Grants: map[string][]string{"a": {"read"}}},
 		},
-	})
+	}
+	for _, setup := range configure {
+		setup(&deps)
+	}
+	instance, err := service.NewService(deps)
 	if err != nil {
 		t.Fatal(err)
 	}

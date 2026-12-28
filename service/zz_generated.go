@@ -10,12 +10,16 @@ import (
 	createcontrolplanpledges "example.com/hotel-twin/features/create-control-plan-pledges"
 	createplan "example.com/hotel-twin/features/create-plan"
 	createroomclassupgrade "example.com/hotel-twin/features/create-room-class-upgrade"
+	createupgradeprice "example.com/hotel-twin/features/create-upgrade-price"
 	deletecancellationpolicy "example.com/hotel-twin/features/delete-cancellation-policy"
 	destinationareas "example.com/hotel-twin/features/destination-areas"
+	importchannelweights "example.com/hotel-twin/features/import-channel-weights"
 	listcancellationpolicies "example.com/hotel-twin/features/list-cancellation-policies"
 	mealpackages "example.com/hotel-twin/features/meal-packages"
 	previewquote "example.com/hotel-twin/features/preview-quote"
 	receiveearlybookingrules "example.com/hotel-twin/features/receive-early-booking-rules"
+	repairallotmentorder "example.com/hotel-twin/features/repair-allotment-order"
+	resendroompoolinvites "example.com/hotel-twin/features/resend-room-pool-invites"
 	showcancellationpolicy "example.com/hotel-twin/features/show-cancellation-policy"
 	"github.com/everything-dies/mechanization-takes-command/factory"
 	"github.com/everything-dies/mechanization-takes-command/platform"
@@ -38,12 +42,16 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		createcontrolplanpledges.Mount,
 		createplan.Mount,
 		createroomclassupgrade.Mount,
+		createupgradeprice.Mount,
 		deletecancellationpolicy.Mount,
 		destinationareas.Mount,
+		importchannelweights.Mount,
 		listcancellationpolicies.Mount,
 		mealpackages.Mount,
 		previewquote.Mount,
 		receiveearlybookingrules.Mount,
+		repairallotmentorder.Mount,
+		resendroompoolinvites.Mount,
 		showcancellationpolicy.Mount,
 		func(_ *factory.Runtime, service *factory.Service, _ app.Services) error {
 			service.OutboxRoutes["audit"] = []string{"audit"}

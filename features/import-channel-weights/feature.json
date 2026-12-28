@@ -1,0 +1,13 @@
+{
+  "route": "POST /api/v1/brands/{brand}/channel-weights",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "status": 201,
+  "request": {
+    "format": "multipart",
+    "fileField": "file",
+    "maxBytes": 10485760,
+    "accept": ["text/csv", "application/octet-stream"]
+  },
+  "audit": {"action": "channel-weights.imported"}
+}

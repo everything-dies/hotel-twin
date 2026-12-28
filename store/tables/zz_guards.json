@@ -1,4 +1,8 @@
 {
+  "allotments": [
+    "status",
+    "sort_order"
+  ],
   "plans": [
     "status",
     "rate_code_hash"

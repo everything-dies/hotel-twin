@@ -10,8 +10,17 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+// Allotment is the generated database row model.
+type Allotment = sqlc.Allotment
+
+// AllotmentOrder is the generated database row model.
+type AllotmentOrder = sqlc.AllotmentOrder
+
 // CancellationPolicy is the generated database row model.
 type CancellationPolicy = sqlc.CancellationPolicy
+
+// ChannelWeight is the generated database row model.
+type ChannelWeight = sqlc.ChannelWeight
 
 // ControlPlanPledge is the generated database row model.
 type ControlPlanPledge = sqlc.ControlPlanPledge
@@ -85,6 +94,62 @@ type Trial = sqlc.Trial
 // TrialRoomPool is the generated database row model.
 type TrialRoomPool = sqlc.TrialRoomPool
 
+// UpgradePrice is the generated database row model.
+type UpgradePrice = sqlc.UpgradePrice
+
+// UpgradePriceItem is the generated database row model.
+type UpgradePriceItem = sqlc.UpgradePriceItem
+
+type allotmentOrdersColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[AllotmentOrder]
+	// ID filters and sorts by id.
+	ID store.Text[AllotmentOrder]
+	// Version filters and sorts by version.
+	Version store.Column[int64, AllotmentOrder]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, AllotmentOrder]
+}
+
+// AllotmentOrders is the typed handle for the allotment_orders table.
+var AllotmentOrders = genruntime.NewTable[AllotmentOrder]("allotment_orders", true, allotmentOrdersColumns{
+	Tenant:    store.Text[AllotmentOrder]{Column: genruntime.NewColumn[string, AllotmentOrder]("tenant")},
+	ID:        store.Text[AllotmentOrder]{Column: genruntime.NewColumn[string, AllotmentOrder]("id")},
+	Version:   genruntime.NewColumn[int64, AllotmentOrder]("version"),
+	UpdatedAt: genruntime.NewColumn[pgtype.Timestamptz, AllotmentOrder]("updated_at"),
+})
+
+type allotmentsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[Allotment]
+	// ID filters and sorts by id.
+	ID store.Text[Allotment]
+	// Version filters and sorts by version.
+	Version store.Column[int64, Allotment]
+	// ItemCode filters and sorts by item_code.
+	ItemCode store.Text[Allotment]
+	// Status filters and sorts by status.
+	Status store.Text[Allotment]
+	// SortOrder filters and sorts by sort_order.
+	SortOrder store.Column[int32, Allotment]
+	// ActiveRunID filters and sorts by active_run_id.
+	ActiveRunID store.Column[pgtype.Text, Allotment]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, Allotment]
+}
+
+// Allotments is the typed handle for the allotments table.
+var Allotments = genruntime.NewTable[Allotment]("allotments", true, allotmentsColumns{
+	Tenant:      store.Text[Allotment]{Column: genruntime.NewColumn[string, Allotment]("tenant")},
+	ID:          store.Text[Allotment]{Column: genruntime.NewColumn[string, Allotment]("id")},
+	Version:     genruntime.NewColumn[int64, Allotment]("version"),
+	ItemCode:    store.Text[Allotment]{Column: genruntime.NewColumn[string, Allotment]("item_code")},
+	Status:      store.Text[Allotment]{Column: genruntime.NewColumn[string, Allotment]("status")},
+	SortOrder:   genruntime.NewColumn[int32, Allotment]("sort_order"),
+	ActiveRunID: genruntime.NewColumn[pgtype.Text, Allotment]("active_run_id"),
+	UpdatedAt:   genruntime.NewColumn[pgtype.Timestamptz, Allotment]("updated_at"),
+})
+
 type cancellationPoliciesColumns struct {
 	// Tenant filters and sorts by tenant.
 	Tenant store.Text[CancellationPolicy]
@@ -114,6 +179,31 @@ var CancellationPolicies = genruntime.NewTable[CancellationPolicy]("cancellation
 	PenaltyBps:  genruntime.NewColumn[int32, CancellationPolicy]("penalty_bps"),
 	Active:      genruntime.NewColumn[bool, CancellationPolicy]("active"),
 	UpdatedAt:   genruntime.NewColumn[pgtype.Timestamptz, CancellationPolicy]("updated_at"),
+})
+
+type channelWeightsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[ChannelWeight]
+	// ID filters and sorts by id.
+	ID store.Text[ChannelWeight]
+	// Version filters and sorts by version.
+	Version store.Column[int64, ChannelWeight]
+	// ChannelCode filters and sorts by channel_code.
+	ChannelCode store.Text[ChannelWeight]
+	// WeightBps filters and sorts by weight_bps.
+	WeightBps store.Column[int32, ChannelWeight]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, ChannelWeight]
+}
+
+// ChannelWeights is the typed handle for the channel_weights table.
+var ChannelWeights = genruntime.NewTable[ChannelWeight]("channel_weights", true, channelWeightsColumns{
+	Tenant:      store.Text[ChannelWeight]{Column: genruntime.NewColumn[string, ChannelWeight]("tenant")},
+	ID:          store.Text[ChannelWeight]{Column: genruntime.NewColumn[string, ChannelWeight]("id")},
+	Version:     genruntime.NewColumn[int64, ChannelWeight]("version"),
+	ChannelCode: store.Text[ChannelWeight]{Column: genruntime.NewColumn[string, ChannelWeight]("channel_code")},
+	WeightBps:   genruntime.NewColumn[int32, ChannelWeight]("weight_bps"),
+	UpdatedAt:   genruntime.NewColumn[pgtype.Timestamptz, ChannelWeight]("updated_at"),
 })
 
 type controlPlanPledgesColumns struct {
@@ -550,4 +640,57 @@ var Trials = genruntime.NewTable[Trial]("trials", true, trialsColumns{
 	Name:      store.Text[Trial]{Column: genruntime.NewColumn[string, Trial]("name")},
 	Status:    store.Text[Trial]{Column: genruntime.NewColumn[string, Trial]("status")},
 	UpdatedAt: genruntime.NewColumn[pgtype.Timestamptz, Trial]("updated_at"),
+})
+
+type upgradePriceItemsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[UpgradePriceItem]
+	// ID filters and sorts by id.
+	ID store.Text[UpgradePriceItem]
+	// Version filters and sorts by version.
+	Version store.Column[int64, UpgradePriceItem]
+	// UpgradePriceID filters and sorts by upgrade_price_id.
+	UpgradePriceID store.Text[UpgradePriceItem]
+	// RoomClassCode filters and sorts by room_class_code.
+	RoomClassCode store.Text[UpgradePriceItem]
+	// StayDate filters and sorts by stay_date.
+	StayDate store.Column[pgtype.Date, UpgradePriceItem]
+	// AmountCents filters and sorts by amount_cents.
+	AmountCents store.Column[int64, UpgradePriceItem]
+}
+
+// UpgradePriceItems is the typed handle for the upgrade_price_items table.
+var UpgradePriceItems = genruntime.NewTable[UpgradePriceItem]("upgrade_price_items", true, upgradePriceItemsColumns{
+	Tenant:         store.Text[UpgradePriceItem]{Column: genruntime.NewColumn[string, UpgradePriceItem]("tenant")},
+	ID:             store.Text[UpgradePriceItem]{Column: genruntime.NewColumn[string, UpgradePriceItem]("id")},
+	Version:        genruntime.NewColumn[int64, UpgradePriceItem]("version"),
+	UpgradePriceID: store.Text[UpgradePriceItem]{Column: genruntime.NewColumn[string, UpgradePriceItem]("upgrade_price_id")},
+	RoomClassCode:  store.Text[UpgradePriceItem]{Column: genruntime.NewColumn[string, UpgradePriceItem]("room_class_code")},
+	StayDate:       genruntime.NewColumn[pgtype.Date, UpgradePriceItem]("stay_date"),
+	AmountCents:    genruntime.NewColumn[int64, UpgradePriceItem]("amount_cents"),
+})
+
+type upgradePricesColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[UpgradePrice]
+	// ID filters and sorts by id.
+	ID store.Text[UpgradePrice]
+	// Version filters and sorts by version.
+	Version store.Column[int64, UpgradePrice]
+	// Name filters and sorts by name.
+	Name store.Text[UpgradePrice]
+	// Currency filters and sorts by currency.
+	Currency store.Text[UpgradePrice]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, UpgradePrice]
+}
+
+// UpgradePrices is the typed handle for the upgrade_prices table.
+var UpgradePrices = genruntime.NewTable[UpgradePrice]("upgrade_prices", true, upgradePricesColumns{
+	Tenant:    store.Text[UpgradePrice]{Column: genruntime.NewColumn[string, UpgradePrice]("tenant")},
+	ID:        store.Text[UpgradePrice]{Column: genruntime.NewColumn[string, UpgradePrice]("id")},
+	Version:   genruntime.NewColumn[int64, UpgradePrice]("version"),
+	Name:      store.Text[UpgradePrice]{Column: genruntime.NewColumn[string, UpgradePrice]("name")},
+	Currency:  store.Text[UpgradePrice]{Column: genruntime.NewColumn[string, UpgradePrice]("currency")},
+	UpdatedAt: genruntime.NewColumn[pgtype.Timestamptz, UpgradePrice]("updated_at"),
 })

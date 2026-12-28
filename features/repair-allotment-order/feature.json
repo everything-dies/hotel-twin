@@ -1,0 +1,9 @@
+{
+  "route": "PUT /api/v1/brands/{brand}/allotments/order",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "work": "process",
+  "capacity": {"waiting": 10, "workers": 1},
+  "tracked": {"route": "GET /api/v1/brands/{brand}/allotments/order/{operation}", "attempts": 3, "timeout": "2m", "retain": "720h"},
+  "audit": {"action": "allotments.ordered"}
+}
