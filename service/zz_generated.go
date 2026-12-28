@@ -5,22 +5,34 @@ package service
 
 import (
 	"example.com/hotel-twin/app"
+	allotments "example.com/hotel-twin/features/allotments"
+	blockavailability "example.com/hotel-twin/features/block-availability"
 	changecancellationpolicy "example.com/hotel-twin/features/change-cancellation-policy"
+	changeplan "example.com/hotel-twin/features/change-plan"
 	createcancellationpolicy "example.com/hotel-twin/features/create-cancellation-policy"
 	createcontrolplanpledges "example.com/hotel-twin/features/create-control-plan-pledges"
 	createplan "example.com/hotel-twin/features/create-plan"
 	createroomclassupgrade "example.com/hotel-twin/features/create-room-class-upgrade"
 	createupgradeprice "example.com/hotel-twin/features/create-upgrade-price"
 	deletecancellationpolicy "example.com/hotel-twin/features/delete-cancellation-policy"
+	deletetestarmbindings "example.com/hotel-twin/features/delete-test-arm-bindings"
 	destinationareas "example.com/hotel-twin/features/destination-areas"
+	effectiverates "example.com/hotel-twin/features/effective-rates"
+	estimateboard "example.com/hotel-twin/features/estimate-board"
+	groupbookingblocks "example.com/hotel-twin/features/group-booking-blocks"
 	importchannelweights "example.com/hotel-twin/features/import-channel-weights"
+	listallotments "example.com/hotel-twin/features/list-allotments"
 	listcancellationpolicies "example.com/hotel-twin/features/list-cancellation-policies"
 	mealpackages "example.com/hotel-twin/features/meal-packages"
 	previewquote "example.com/hotel-twin/features/preview-quote"
+	publishstaylengthsample "example.com/hotel-twin/features/publish-stay-length-sample"
+	publishvoucherterms "example.com/hotel-twin/features/publish-voucher-terms"
 	receiveearlybookingrules "example.com/hotel-twin/features/receive-early-booking-rules"
 	repairallotmentorder "example.com/hotel-twin/features/repair-allotment-order"
 	resendroompoolinvites "example.com/hotel-twin/features/resend-room-pool-invites"
+	retireallotment "example.com/hotel-twin/features/retire-allotment"
 	showcancellationpolicy "example.com/hotel-twin/features/show-cancellation-policy"
+	trialhistory "example.com/hotel-twin/features/trial-history"
 	"github.com/everything-dies/mechanization-takes-command/factory"
 	"github.com/everything-dies/mechanization-takes-command/platform"
 )
@@ -37,24 +49,38 @@ func NewService(deps platform.Dependencies) (factory.Service, error) {
 // NewServiceWithServices mounts all features with the host’s configured handles.
 func NewServiceWithServices(deps platform.Dependencies, services app.Services) (factory.Service, error) {
 	return factory.BuildWithServices(deps, services,
+		allotments.Mount,
+		blockavailability.Mount,
 		changecancellationpolicy.Mount,
+		changeplan.Mount,
 		createcancellationpolicy.Mount,
 		createcontrolplanpledges.Mount,
 		createplan.Mount,
 		createroomclassupgrade.Mount,
 		createupgradeprice.Mount,
 		deletecancellationpolicy.Mount,
+		deletetestarmbindings.Mount,
 		destinationareas.Mount,
+		effectiverates.Mount,
+		estimateboard.Mount,
+		groupbookingblocks.Mount,
 		importchannelweights.Mount,
+		listallotments.Mount,
 		listcancellationpolicies.Mount,
 		mealpackages.Mount,
 		previewquote.Mount,
+		publishstaylengthsample.Mount,
+		publishvoucherterms.Mount,
 		receiveearlybookingrules.Mount,
 		repairallotmentorder.Mount,
 		resendroompoolinvites.Mount,
+		retireallotment.Mount,
 		showcancellationpolicy.Mount,
+		trialhistory.Mount,
 		func(_ *factory.Runtime, service *factory.Service, _ app.Services) error {
+			service.OutboxRoutes["allotment.requested"] = []string{"allotment-requests"}
 			service.OutboxRoutes["audit"] = []string{"audit"}
+			service.OutboxRoutes["group-booking.completed"] = []string{"group-booking-notices"}
 			service.OutboxRoutes["room-class-upgrade.v2-created"] = []string{"upgrade-events"}
 			service.OutboxAttempts["allotment-completions"] = 8
 			service.OutboxWorkers["allotment-completions"] = 2

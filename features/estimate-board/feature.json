@@ -1,0 +1,11 @@
+{
+  "route": "POST /api/desk/v1/{t}/room-upgrade-options/estimate-board",
+  "tenant": {"from": "path", "param": "t"},
+  "permission": "write",
+  "work": "process",
+  "capacity": {"waiting": 10, "workers": 1},
+  "tracked": {"route": "GET /api/desk/v1/{t}/room-upgrade-options/estimate-board/{operation}", "attempts": 3, "timeout": "2m", "retain": "720h"},
+  "isolation": "serializable",
+  "retries": 3,
+  "audit": {"action": "board.estimated"}
+}

@@ -26,6 +26,17 @@ type AllotmentOrder struct {
 	UpdatedAt pgtype.Timestamptz `db:"updated_at"`
 }
 
+type AllotmentRun struct {
+	Tenant        string             `db:"tenant"`
+	ID            string             `db:"id"`
+	Version       int64              `db:"version"`
+	AllotmentID   string             `db:"allotment_id"`
+	Mode          string             `db:"mode"`
+	Status        string             `db:"status"`
+	ResultPayload []byte             `db:"result_payload"`
+	UpdatedAt     pgtype.Timestamptz `db:"updated_at"`
+}
+
 type CancellationPolicy struct {
 	Tenant      string             `db:"tenant"`
 	ID          string             `db:"id"`
@@ -144,6 +155,17 @@ type FlowRunTenant struct {
 	City    string `db:"city"`
 	Feature string `db:"feature"`
 	Region  string `db:"region"`
+}
+
+type GroupBookingBlock struct {
+	Tenant       string             `db:"tenant"`
+	ID           string             `db:"id"`
+	Version      int64              `db:"version"`
+	PlanID       string             `db:"plan_id"`
+	Status       string             `db:"status"`
+	ResultBucket string             `db:"result_bucket"`
+	ResultObject string             `db:"result_object"`
+	UpdatedAt    pgtype.Timestamptz `db:"updated_at"`
 }
 
 type Market struct {
@@ -273,6 +295,17 @@ type RoomClassUpgradeRank struct {
 	UpdatedAt     pgtype.Timestamptz `db:"updated_at"`
 }
 
+type RoomUpgradeOption struct {
+	Tenant           string             `db:"tenant"`
+	ID               string             `db:"id"`
+	Version          int64              `db:"version"`
+	Code             string             `db:"code"`
+	Position         int64              `db:"position"`
+	BoardCents       int64              `db:"board_cents"`
+	ChildDiscountBps int32              `db:"child_discount_bps"`
+	UpdatedAt        pgtype.Timestamptz `db:"updated_at"`
+}
+
 type ScheduleStateRow struct {
 	Region          string             `db:"region"`
 	Tenant          string             `db:"tenant"`
@@ -313,12 +346,30 @@ type SeasonWindow struct {
 	EndsOn   pgtype.Date `db:"ends_on"`
 }
 
+type StayLengthSample struct {
+	Tenant    string             `db:"tenant"`
+	ID        string             `db:"id"`
+	Version   int64              `db:"version"`
+	Nights    int32              `db:"nights"`
+	UpdatedAt pgtype.Timestamptz `db:"updated_at"`
+}
+
 type Tenant struct {
 	ID       string `db:"id"`
 	Region   string `db:"region"`
 	Name     string `db:"name"`
 	Disabled bool   `db:"disabled"`
 	Version  int64  `db:"version"`
+}
+
+type TestArmBinding struct {
+	Tenant    string             `db:"tenant"`
+	ID        string             `db:"id"`
+	Version   int64              `db:"version"`
+	TrialID   string             `db:"trial_id"`
+	ArmCode   string             `db:"arm_code"`
+	RoomCode  string             `db:"room_code"`
+	UpdatedAt pgtype.Timestamptz `db:"updated_at"`
 }
 
 type TrackedCapacitySlot struct {
@@ -345,6 +396,7 @@ type TrackedOperation struct {
 	StartedAt   pgtype.Timestamptz `db:"started_at"`
 	FinishedAt  pgtype.Timestamptz `db:"finished_at"`
 	FailureCode pgtype.Text        `db:"failure_code"`
+	Result      []byte             `db:"result"`
 }
 
 type Trial struct {
@@ -354,6 +406,16 @@ type Trial struct {
 	Name      string             `db:"name"`
 	Status    string             `db:"status"`
 	UpdatedAt pgtype.Timestamptz `db:"updated_at"`
+}
+
+type TrialRevision struct {
+	Tenant    string             `db:"tenant"`
+	ID        string             `db:"id"`
+	Version   int64              `db:"version"`
+	Revision  int32              `db:"revision"`
+	Snapshot  []byte             `db:"snapshot"`
+	CreatedAt pgtype.Timestamptz `db:"created_at"`
+	TrialID   string             `db:"trial_id"`
 }
 
 type TrialRoomPool struct {
@@ -383,4 +445,15 @@ type UpgradePriceItem struct {
 	RoomClassCode  string      `db:"room_class_code"`
 	StayDate       pgtype.Date `db:"stay_date"`
 	AmountCents    int64       `db:"amount_cents"`
+}
+
+type VoucherTerm struct {
+	Tenant    string             `db:"tenant"`
+	ID        string             `db:"id"`
+	Version   int64              `db:"version"`
+	Code      string             `db:"code"`
+	TermsText string             `db:"terms_text"`
+	ValidFrom pgtype.Date        `db:"valid_from"`
+	ValidTo   pgtype.Date        `db:"valid_to"`
+	UpdatedAt pgtype.Timestamptz `db:"updated_at"`
 }

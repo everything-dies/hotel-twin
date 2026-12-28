@@ -1,0 +1,14 @@
+{
+  "kind": "flow",
+  "tenant": {"from": "path", "param": "t"},
+  "permission": "write",
+  "maxAge": "24h",
+  "retain": "720h",
+  "stateVersion": 1,
+  "routes": {"submit": "POST /api/v1/brands/{t}/allotments", "status": "GET /api/v1/brands/{t}/allotments/{runId}"},
+  "completion": {"mode": "event", "topic": "allotment.completed"},
+  "attempts": 3,
+  "guard": {"row": "allotments", "from": "contract", "columns": ["status", "sort_order"]},
+  "publish": {"allotment.requested": ["allotment-requests"]},
+  "audit": {"action": "allotment"}
+}

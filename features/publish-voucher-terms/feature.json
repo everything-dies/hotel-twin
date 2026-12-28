@@ -1,0 +1,10 @@
+{
+  "route": "POST /api/v1/brands/{t}/voucher-terms/publish",
+  "tenant": {"from": "path", "param": "t"},
+  "permission": "write",
+  "work": "process",
+  "capacity": {"waiting": 10, "workers": 1},
+  "tracked": {"route": "GET /api/v1/brands/{t}/voucher-terms/publish/{operation}", "attempts": 3, "timeout": "2m", "retain": "720h"},
+  "request": {"format": "multipart", "bucket": "imports", "fileField": "file", "maxBytes": 10485760, "accept": ["text/csv"]},
+  "audit": {"action": "voucher-terms.published"}
+}

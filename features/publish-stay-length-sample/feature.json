@@ -1,0 +1,10 @@
+{
+  "route": "POST /api/v1/franchise/stay-length-sample/publish",
+  "work": "process",
+  "capacity": {"waiting": 10, "workers": 1},
+  "tracked": {"route": "GET /api/v1/franchise/stay-length-sample/publish/{operation}", "attempts": 3, "timeout": "2m", "retain": "720h"},
+  "roles": ["franchise-admin"],
+  "tenant": {"from": "none"},
+  "fanout": "tenants",
+  "audit": {"action": "stay-length-sample.published"}
+}

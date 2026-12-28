@@ -1,0 +1,6 @@
+{
+  "route": "DELETE /api/v1/brands/{t}/allotments/{p}",
+  "tenant": {"from": "path", "param": "t"},
+  "permission": "write",
+  "audit": {"action": "allotment.retired"}
+}

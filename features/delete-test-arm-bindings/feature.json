@@ -1,0 +1,7 @@
+{
+  "route": "DELETE /api/v1/brands/{t}/test-arm-binding",
+  "tenant": {"from": "path", "param": "t"},
+  "permission": "write",
+  "request": {"format": "json", "maxBytes": 1048576},
+  "audit": {"action": "test-arm-bindings.deleted"}
+}

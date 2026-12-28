@@ -3,23 +3,16 @@ package createplan
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/json"
-	"fmt"
 	"strings"
 
 	"example.com/hotel-twin/app"
-	syncplan "example.com/hotel-twin/services/plan-sync/client"
+	"example.com/hotel-twin/lib/plan"
 	"example.com/hotel-twin/store/tables"
 	"github.com/everything-dies/mechanization-takes-command/factory"
 	"github.com/everything-dies/mechanization-takes-command/platform"
 )
 
-type RateCode struct {
-	Code      string `json:"code"`
-	Currency  string `json:"currency"`
-	BaseCents int64  `json:"baseCents"`
-}
+type RateCode = plan.RateCode
 
 type Input struct {
 	Name      string     `json:"name"`
@@ -46,17 +39,7 @@ func Validate(input Input) error {
 	if strings.TrimSpace(input.Status) == "" {
 		return platform.FieldError{Field: "status", Message: "is required"}
 	}
-	if len(input.RateCodes) == 0 {
-		return platform.FieldError{Field: "rateCodes", Message: "is required"}
-	}
-	seen := make(map[string]bool, len(input.RateCodes))
-	for _, rate := range input.RateCodes {
-		if strings.TrimSpace(rate.Code) == "" || seen[rate.Code] || strings.TrimSpace(rate.Currency) == "" || rate.BaseCents < 0 {
-			return platform.FieldError{Field: "rateCodes", Message: "requires distinct codes, currencies and nonnegative rates"}
-		}
-		seen[rate.Code] = true
-	}
-	return nil
+	return plan.ValidateRates(input.RateCodes)
 }
 
 func Authorize(platform.Identity, Input) error { return nil }
@@ -67,35 +50,17 @@ func Begin(caller platform.Identity, input Input) State {
 }
 
 func StepSyncPlan(ctx context.Context, services app.Services, key string, state *State) error {
-	if services.PlanSync == nil {
-		return platform.ErrUnavailable
-	}
-	rates, err := json.Marshal(state.Request.RateCodes)
+	hash, err := plan.Hash(state.Request.RateCodes)
 	if err != nil {
 		return err
 	}
-	hash := sha256.Sum256(rates)
-	state.RateCodeHash = string(fmt.Appendf(nil, "%x", hash))
-	response, err := services.PlanSync.UpsertPlanState(ctx, &syncplan.UpsertPlanStateReq{
-		Tenant: state.Tenant, Status: state.Request.Status, RateCodeHash: state.RateCodeHash,
-	}, syncplan.UpsertPlanStateParams{ID: key, IdempotencyKey: key})
-	if err != nil {
-		return err
-	}
-	result, ok := response.(*syncplan.UpsertPlanStateOK)
-	if !ok {
-		return platform.ErrUnavailable
-	}
-	state.ExternalID = result.ExternalId
-	return nil
+	state.RateCodeHash = hash
+	state.ExternalID, err = plan.Sync(ctx, services, key, state.Tenant, state.Request.Status, hash)
+	return err
 }
 
 func UndoSyncPlan(ctx context.Context, services app.Services, key string, _ State) error {
-	if services.PlanSync == nil {
-		return platform.ErrUnavailable
-	}
-	_, err := services.PlanSync.DeletePlanState(ctx, syncplan.DeletePlanStateParams{ID: key, IdempotencyKey: key})
-	return err
+	return plan.Undo(ctx, services, key)
 }
 
 func Finish(ctx context.Context, env factory.Env, id string, state State) (Output, error) {
@@ -109,11 +74,8 @@ func Finish(ctx context.Context, env factory.Env, id string, state State) (Outpu
 	if _, err := tables.Plans.Put(ctx, env.Tx, row, platform.Absent); err != nil {
 		return Output{}, err
 	}
-	for _, rate := range state.Request.RateCodes {
-		child := tables.PlanRateCode{ID: env.NewID(), PlanID: id, Code: rate.Code, Currency: rate.Currency, BaseCents: rate.BaseCents, UpdatedAt: row.UpdatedAt}
-		if _, err := tables.PlanRateCodes.Put(ctx, env.Tx, child, platform.Absent); err != nil {
-			return Output{}, err
-		}
+	if err := plan.InsertRates(ctx, env, row, state.Request.RateCodes); err != nil {
+		return Output{}, err
 	}
 	return Output{ID: id, Status: row.Status}, nil
 }

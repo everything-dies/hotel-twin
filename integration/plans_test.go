@@ -91,3 +91,62 @@ func TestCreatePlan(t *testing.T) {
 		})
 	}
 }
+
+func TestChangePlan(t *testing.T) {
+	var mu sync.Mutex
+	var calls []string
+	var lastKey string
+	h := startHotel(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		key := r.Header.Get("Idempotency-Key")
+		if key == "" || r.URL.Path != "/plans/"+key {
+			t.Errorf("missing or inconsistent plan key")
+		}
+		calls = append(calls, r.Method)
+		if r.Method == http.MethodDelete {
+			if key != lastKey {
+				t.Error("undo key changed")
+			}
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		lastKey = key
+		var request struct{ Tenant, Status string }
+		if err := json.NewDecoder(r.Body).Decode(&request); err != nil || request.Tenant != "a" || request.Status == "active" {
+			t.Errorf("sync: %+v %v", request, err)
+		}
+		platform.WriteJSON(w, 200, map[string]string{"externalId": "changed"})
+	}))
+	checkCalls := func(want string) {
+		t.Helper()
+		mu.Lock()
+		defer mu.Unlock()
+		if got := strings.Join(calls, ","); got != want {
+			t.Fatalf("calls %q, want %q", got, want)
+		}
+	}
+	h.seed(`INSERT INTO public.plans(tenant,id,name,status,rate_code_hash,external_id,updated_at) VALUES
+ ('a','p','Plan','active','old','original',now()),('b','p','Plan','inactive','other','other',now());
+ INSERT INTO public.plan_rate_codes(tenant,id,plan_id,code,currency,base_cents,updated_at)
+ VALUES ('a','old','p','prior','EUR',50,now())`)
+	const path = "/api/v1/brands/a/plans/p"
+	h.request("a", "PATCH", path, planBody, "same", 200)
+	h.check(`SELECT status='active' AND external_id='original' AND name='Summer' FROM public.plans WHERE tenant='a'`)
+	h.check(`SELECT count(*)=2 AND sum(base_cents)=26500 FROM public.plan_rate_codes WHERE tenant='a'`)
+	checkCalls("")
+	for range 2 {
+		h.request("a", "PATCH", path, `{"status":"paused"}`, "change", 200)
+	}
+	checkCalls("PUT")
+	h.check(`SELECT status='paused' AND external_id='changed' FROM public.plans WHERE tenant='a'`)
+	h.seed(`ALTER TABLE public.plan_rate_codes ADD CHECK (code <> 'bad')`)
+	bad := strings.NewReplacer("active", "cancelled", "two", "bad").Replace(planBody)
+	for range 2 {
+		h.request("a", "PATCH", path, bad, "undo", 422)
+	}
+	checkCalls("PUT,PUT,DELETE")
+	h.check(`SELECT status='paused' AND version=3 FROM public.plans WHERE tenant='a'`)
+	h.check(`SELECT count(*)=2 AND sum(base_cents)=26500 FROM public.plan_rate_codes WHERE tenant='a'`)
+	h.check(`SELECT status='inactive' AND version=1 FROM public.plans WHERE tenant='b'`)
+}

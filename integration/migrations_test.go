@@ -33,12 +33,14 @@ func TestCatalogMigrations(t *testing.T) {
                               'early_booking_feed_snapshots','early_booking_latest_snapshots',
                               'trials','trial_room_pools','control_plan_pledges',
                               'upgrade_prices','upgrade_price_items','channel_weights',
-                              'allotments','allotment_orders')`).Scan(&tables, &foreignKeys, &secured)
-		if queryErr != nil || tables != want || (want > 0 && (foreignKeys != 17 || secured != 17)) {
+                              'allotments','allotment_orders','trial_revisions','test_arm_bindings',
+                              'room_upgrade_options','voucher_terms','stay_length_samples',
+                              'allotment_runs','group_booking_blocks')`).Scan(&tables, &foreignKeys, &secured)
+		if queryErr != nil || tables != want || (want > 0 && (foreignKeys != 24 || secured != 24)) {
 			t.Fatalf("hotel tables %d, tenant references %d, forced RLS %d: %v", tables, foreignKeys, secured, queryErr)
 		}
 	}
-	check(21)
+	check(28)
 	files, err := migrations.Files.ReadDir(".")
 	if err != nil {
 		t.Fatal(err)

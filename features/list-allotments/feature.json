@@ -1,0 +1,5 @@
+{
+  "route": "GET /api/v1/brands/{t}/allotments",
+  "tenant": {"from": "path", "param": "t"},
+  "permission": "read"
+}

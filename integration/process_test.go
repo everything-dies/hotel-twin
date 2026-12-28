@@ -11,7 +11,12 @@ import (
 	"github.com/everything-dies/mechanization-takes-command/platform"
 )
 
-func (h hotel) waitOperation(path string, accepted *httptest.ResponseRecorder, want string) {
+func (h hotel) waitOperation(path string, accepted *httptest.ResponseRecorder, want string) platform.Status {
+	h.t.Helper()
+	return h.waitStatus("reader", path, accepted, want)
+}
+
+func (h hotel) waitStatus(token, path string, accepted *httptest.ResponseRecorder, want string) platform.Status {
 	h.t.Helper()
 	location := accepted.Header().Get("Location")
 	result := decode[struct{ Operation string }](h.t, accepted)
@@ -20,12 +25,12 @@ func (h hotel) waitOperation(path string, accepted *httptest.ResponseRecorder, w
 	}
 	deadline := time.Now().Add(20 * time.Second)
 	for {
-		status := decode[platform.Status](h.t, h.request("reader", "GET", location, "", "", 200))
+		status := decode[platform.Status](h.t, h.request(token, "GET", location, "", "", 200))
 		if status.State == want && status.FinishedAt != nil {
 			if want == "failed" && (status.Error == nil || status.Error.Code != "refused") {
 				h.t.Fatalf("expected refusal, got %+v", status)
 			}
-			return
+			return status
 		}
 		if status.State == "failed" || status.State == "succeeded" || time.Now().After(deadline) {
 			h.t.Fatalf("wanted %s for %s, got %+v", want, location, status)
@@ -84,12 +89,16 @@ func TestResendRoomPoolInvites(t *testing.T) {
 	})
 	if _, err := h.admin.Exec(t.Context(), `INSERT INTO public.outbox_messages
 		(tenant,id,topic,body,body_bytes,trace_id,attempt,region) VALUES
+		('a','old','room-pool-invites','{}','{}','old',0,'eu-central'),
 		('a','invite','room-pool-invites','{"member":"m"}','{ "member": "m" }','original',0,'eu-central'),
 		('b','invite','room-pool-invites','{}','{}','other',0,'eu-central');
 		INSERT INTO public.outbox_deliveries (tenant,id,message_id,sink,job_id,state) VALUES
 		('a','first','invite','room-pool-invites',901,'sent'),
 		('a','wrong','invite','upgrade-events',902,'sent'),
-		('b','other','invite','room-pool-invites',903,'sent')`); err != nil {
+		('b','other','invite','room-pool-invites',903,'sent'),
+		('a','expired','old','room-pool-invites',904,'sent');
+		UPDATE public.outbox_deliveries SET created_at=now()-interval '91 days' WHERE id='expired';
+		UPDATE public.outbox_deliveries SET created_at=now()-interval '89 days' WHERE id='first'`); err != nil {
 		t.Fatal(err)
 	}
 	const path = "/api/v1/brands/a/room-pools/members/invite"
@@ -97,7 +106,7 @@ func TestResendRoomPoolInvites(t *testing.T) {
 	h.request("a", "POST", path, body, "", 400)
 	h.request("a", "POST", path, strings.Replace(body, "member request", " ", 1), "empty", 400)
 	h.request("a", "POST", path, strings.Replace(body, `"first"`, strings.Repeat(`"id",`, 1000)+`"first"`, 1), "many", 400)
-	for _, id := range []string{"wrong", "other", "missing", "first"} {
+	for _, id := range []string{"expired", "wrong", "other", "missing", "first"} {
 		batch := fmt.Sprintf(`{"deliveryIds":["first",%q],"reason":"retry"}`, id)
 		h.waitOperation(path, h.request("a", "POST", path, batch, id, 202), "failed")
 	}

@@ -30,6 +30,7 @@ type hotel struct {
 	http       http.Handler
 	admin      *pgxpool.Pool
 	store      platform.Store
+	files      platform.Files
 	pushToken  string
 	partnerKey string
 }
@@ -67,6 +68,7 @@ func startHotel(t *testing.T, outside http.Handler, configure ...func(*platform.
 	pool := storetest.New(t, `INSERT INTO public.tenants (id,region,name) VALUES
         ('a','eu-central','A'), ('b','eu-central','B')`)
 	deployment := platform.Deployment{Region: "eu-central", Intervals: map[string]time.Duration{
+		"allotments.sweep": time.Hour, "group-booking-blocks.sweep": time.Hour,
 		"meal-packages.poll": time.Second, "meal-packages.sweep": time.Hour,
 	}}
 	if outside != nil {
@@ -82,12 +84,15 @@ func startHotel(t *testing.T, outside http.Handler, configure ...func(*platform.
 		Store: store, Clock: platform.WallClock{}, Logger: &fake.Logger{}, Flags: hotelFlags(t),
 		Credentials: platform.FixedCredentials(&oauth2.Token{AccessToken: "hotel"}),
 		Jobs:        postgres.NewWorkerJobs(pool, river.Config{TestOnly: true, LeaderElectionDisabled: true}),
-		Operations:  postgres.Operations{}, Flows: postgres.Flows{}, Schedules: postgres.NewScheduleStore(pool),
-		Queue: &fake.Queue{}, PushProtocols: map[string]platform.PushProtocol{"cloudevents": protocol},
-		Partners: fake.Partners{"portal": {ID: "portal", Tenant: "a", Grants: map[string][]string{"a": {"write"}}, Secrets: []string{partnerKey}, Active: true}},
+		Files:       fake.NewFiles("results", "imports", "templates"), Deliveries: store,
+		Operations: postgres.Operations{}, Flows: postgres.Flows{}, Schedules: postgres.NewScheduleStore(pool),
+		Queue: &fake.Queue{Topics: map[string]bool{"allotment.completed": true}}, PushProtocols: map[string]platform.PushProtocol{"cloudevents": protocol},
+		Partners: fake.Partners{"group-booking-partner": {ID: "group-booking-partner", Tenant: "a", Grants: map[string][]string{"a": {"write"}}, Secrets: []string{partnerKey}, Active: true},
+			"portal": {ID: "portal", Tenant: "a", Grants: map[string][]string{"a": {"write"}}, Secrets: []string{partnerKey}, Active: true}},
 		Tokens: fake.Tokens{
 			"a":      {UserID: "alice", Tenant: "a", Grants: map[string][]string{"a": {"write"}}},
 			"b":      {UserID: "bob", Tenant: "b", Grants: map[string][]string{"b": {"write"}}},
+			"admin":  {UserID: "admin", Roles: []string{"franchise-admin"}},
 			"reader": {UserID: "reader", Tenant: "a", Grants: map[string][]string{"a": {"read"}}},
 		},
 	}
@@ -106,7 +111,7 @@ func startHotel(t *testing.T, outside http.Handler, configure ...func(*platform.
 			t.Error(err)
 		}
 	})
-	return hotel{t: t, http: instance.HTTP, admin: storetest.Admin(t, pool), store: store, pushToken: token, partnerKey: partnerKey}
+	return hotel{t: t, http: instance.HTTP, admin: storetest.Admin(t, pool), store: store, files: deps.Files, pushToken: token, partnerKey: partnerKey}
 }
 
 func (h hotel) send(req *http.Request, want int) *httptest.ResponseRecorder {
@@ -135,5 +140,12 @@ func (h hotel) check(query string, args ...any) {
 	var ok bool
 	if err := h.admin.QueryRow(h.t.Context(), query, args...).Scan(&ok); err != nil || !ok {
 		h.t.Fatalf("failed database assertion %s: %v", query, err)
+	}
+}
+
+func (h hotel) seed(sql string) {
+	h.t.Helper()
+	if _, err := h.admin.Exec(h.t.Context(), sql); err != nil {
+		h.t.Fatal(err)
 	}
 }

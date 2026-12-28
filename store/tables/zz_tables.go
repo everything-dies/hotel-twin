@@ -16,6 +16,9 @@ type Allotment = sqlc.Allotment
 // AllotmentOrder is the generated database row model.
 type AllotmentOrder = sqlc.AllotmentOrder
 
+// AllotmentRun is the generated database row model.
+type AllotmentRun = sqlc.AllotmentRun
+
 // CancellationPolicy is the generated database row model.
 type CancellationPolicy = sqlc.CancellationPolicy
 
@@ -33,6 +36,9 @@ type EarlyBookingFeedSnapshot = sqlc.EarlyBookingFeedSnapshot
 
 // EarlyBookingLatestSnapshot is the generated database row model.
 type EarlyBookingLatestSnapshot = sqlc.EarlyBookingLatestSnapshot
+
+// GroupBookingBlock is the generated database row model.
+type GroupBookingBlock = sqlc.GroupBookingBlock
 
 // Market is the generated database row model.
 type Market = sqlc.Market
@@ -70,6 +76,9 @@ type RoomClassUpgrade = sqlc.RoomClassUpgrade
 // RoomClassUpgradeRank is the generated database row model.
 type RoomClassUpgradeRank = sqlc.RoomClassUpgradeRank
 
+// RoomUpgradeOption is the generated database row model.
+type RoomUpgradeOption = sqlc.RoomUpgradeOption
+
 // ScheduleStateRow is the generated database row model.
 type ScheduleStateRow = sqlc.ScheduleStateRow
 
@@ -79,8 +88,14 @@ type Season = sqlc.Season
 // SeasonWindow is the generated database row model.
 type SeasonWindow = sqlc.SeasonWindow
 
+// StayLengthSample is the generated database row model.
+type StayLengthSample = sqlc.StayLengthSample
+
 // Tenant is the generated database row model.
 type Tenant = store.Tenant
+
+// TestArmBinding is the generated database row model.
+type TestArmBinding = sqlc.TestArmBinding
 
 // TrackedCapacitySlot is the generated database row model.
 type TrackedCapacitySlot = sqlc.TrackedCapacitySlot
@@ -91,6 +106,9 @@ type TrackedOperation = sqlc.TrackedOperation
 // Trial is the generated database row model.
 type Trial = sqlc.Trial
 
+// TrialRevision is the generated database row model.
+type TrialRevision = sqlc.TrialRevision
+
 // TrialRoomPool is the generated database row model.
 type TrialRoomPool = sqlc.TrialRoomPool
 
@@ -99,6 +117,9 @@ type UpgradePrice = sqlc.UpgradePrice
 
 // UpgradePriceItem is the generated database row model.
 type UpgradePriceItem = sqlc.UpgradePriceItem
+
+// VoucherTerm is the generated database row model.
+type VoucherTerm = sqlc.VoucherTerm
 
 type allotmentOrdersColumns struct {
 	// Tenant filters and sorts by tenant.
@@ -117,6 +138,37 @@ var AllotmentOrders = genruntime.NewTable[AllotmentOrder]("allotment_orders", tr
 	ID:        store.Text[AllotmentOrder]{Column: genruntime.NewColumn[string, AllotmentOrder]("id")},
 	Version:   genruntime.NewColumn[int64, AllotmentOrder]("version"),
 	UpdatedAt: genruntime.NewColumn[pgtype.Timestamptz, AllotmentOrder]("updated_at"),
+})
+
+type allotmentRunsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[AllotmentRun]
+	// ID filters and sorts by id.
+	ID store.Text[AllotmentRun]
+	// Version filters and sorts by version.
+	Version store.Column[int64, AllotmentRun]
+	// AllotmentID filters and sorts by allotment_id.
+	AllotmentID store.Text[AllotmentRun]
+	// Mode filters and sorts by mode.
+	Mode store.Text[AllotmentRun]
+	// Status filters and sorts by status.
+	Status store.Text[AllotmentRun]
+	// ResultPayload filters and sorts by result_payload.
+	ResultPayload store.Column[[]byte, AllotmentRun]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, AllotmentRun]
+}
+
+// AllotmentRuns is the typed handle for the allotment_runs table.
+var AllotmentRuns = genruntime.NewTable[AllotmentRun]("allotment_runs", true, allotmentRunsColumns{
+	Tenant:        store.Text[AllotmentRun]{Column: genruntime.NewColumn[string, AllotmentRun]("tenant")},
+	ID:            store.Text[AllotmentRun]{Column: genruntime.NewColumn[string, AllotmentRun]("id")},
+	Version:       genruntime.NewColumn[int64, AllotmentRun]("version"),
+	AllotmentID:   store.Text[AllotmentRun]{Column: genruntime.NewColumn[string, AllotmentRun]("allotment_id")},
+	Mode:          store.Text[AllotmentRun]{Column: genruntime.NewColumn[string, AllotmentRun]("mode")},
+	Status:        store.Text[AllotmentRun]{Column: genruntime.NewColumn[string, AllotmentRun]("status")},
+	ResultPayload: genruntime.NewColumn[[]byte, AllotmentRun]("result_payload"),
+	UpdatedAt:     genruntime.NewColumn[pgtype.Timestamptz, AllotmentRun]("updated_at"),
 })
 
 type allotmentsColumns struct {
@@ -288,6 +340,37 @@ var EarlyBookingLatestSnapshots = genruntime.NewTable[EarlyBookingLatestSnapshot
 	SnapshotID: store.Text[EarlyBookingLatestSnapshot]{Column: genruntime.NewColumn[string, EarlyBookingLatestSnapshot]("snapshot_id")},
 	Payload:    genruntime.NewColumn[[]byte, EarlyBookingLatestSnapshot]("payload"),
 	UpdatedAt:  genruntime.NewColumn[pgtype.Timestamptz, EarlyBookingLatestSnapshot]("updated_at"),
+})
+
+type groupBookingBlocksColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[GroupBookingBlock]
+	// ID filters and sorts by id.
+	ID store.Text[GroupBookingBlock]
+	// Version filters and sorts by version.
+	Version store.Column[int64, GroupBookingBlock]
+	// PlanID filters and sorts by plan_id.
+	PlanID store.Text[GroupBookingBlock]
+	// Status filters and sorts by status.
+	Status store.Text[GroupBookingBlock]
+	// ResultBucket filters and sorts by result_bucket.
+	ResultBucket store.Text[GroupBookingBlock]
+	// ResultObject filters and sorts by result_object.
+	ResultObject store.Text[GroupBookingBlock]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, GroupBookingBlock]
+}
+
+// GroupBookingBlocks is the typed handle for the group_booking_blocks table.
+var GroupBookingBlocks = genruntime.NewTable[GroupBookingBlock]("group_booking_blocks", true, groupBookingBlocksColumns{
+	Tenant:       store.Text[GroupBookingBlock]{Column: genruntime.NewColumn[string, GroupBookingBlock]("tenant")},
+	ID:           store.Text[GroupBookingBlock]{Column: genruntime.NewColumn[string, GroupBookingBlock]("id")},
+	Version:      genruntime.NewColumn[int64, GroupBookingBlock]("version"),
+	PlanID:       store.Text[GroupBookingBlock]{Column: genruntime.NewColumn[string, GroupBookingBlock]("plan_id")},
+	Status:       store.Text[GroupBookingBlock]{Column: genruntime.NewColumn[string, GroupBookingBlock]("status")},
+	ResultBucket: store.Text[GroupBookingBlock]{Column: genruntime.NewColumn[string, GroupBookingBlock]("result_bucket")},
+	ResultObject: store.Text[GroupBookingBlock]{Column: genruntime.NewColumn[string, GroupBookingBlock]("result_object")},
+	UpdatedAt:    genruntime.NewColumn[pgtype.Timestamptz, GroupBookingBlock]("updated_at"),
 })
 
 type marketsColumns struct {
@@ -520,6 +603,37 @@ var RoomClassUpgrades = genruntime.NewTable[RoomClassUpgrade]("room_class_upgrad
 	UpdatedAt: genruntime.NewColumn[pgtype.Timestamptz, RoomClassUpgrade]("updated_at"),
 })
 
+type roomUpgradeOptionsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[RoomUpgradeOption]
+	// ID filters and sorts by id.
+	ID store.Text[RoomUpgradeOption]
+	// Version filters and sorts by version.
+	Version store.Column[int64, RoomUpgradeOption]
+	// Code filters and sorts by code.
+	Code store.Text[RoomUpgradeOption]
+	// Position filters and sorts by position.
+	Position store.Column[int64, RoomUpgradeOption]
+	// BoardCents filters and sorts by board_cents.
+	BoardCents store.Column[int64, RoomUpgradeOption]
+	// ChildDiscountBps filters and sorts by child_discount_bps.
+	ChildDiscountBps store.Column[int32, RoomUpgradeOption]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, RoomUpgradeOption]
+}
+
+// RoomUpgradeOptions is the typed handle for the room_upgrade_options table.
+var RoomUpgradeOptions = genruntime.NewTable[RoomUpgradeOption]("room_upgrade_options", true, roomUpgradeOptionsColumns{
+	Tenant:           store.Text[RoomUpgradeOption]{Column: genruntime.NewColumn[string, RoomUpgradeOption]("tenant")},
+	ID:               store.Text[RoomUpgradeOption]{Column: genruntime.NewColumn[string, RoomUpgradeOption]("id")},
+	Version:          genruntime.NewColumn[int64, RoomUpgradeOption]("version"),
+	Code:             store.Text[RoomUpgradeOption]{Column: genruntime.NewColumn[string, RoomUpgradeOption]("code")},
+	Position:         genruntime.NewColumn[int64, RoomUpgradeOption]("position"),
+	BoardCents:       genruntime.NewColumn[int64, RoomUpgradeOption]("board_cents"),
+	ChildDiscountBps: genruntime.NewColumn[int32, RoomUpgradeOption]("child_discount_bps"),
+	UpdatedAt:        genruntime.NewColumn[pgtype.Timestamptz, RoomUpgradeOption]("updated_at"),
+})
+
 type seasonWindowsColumns struct {
 	// ID filters and sorts by id.
 	ID store.Text[SeasonWindow]
@@ -567,6 +681,28 @@ var Seasons = genruntime.NewTable[Season]("seasons", false, seasonsColumns{
 	UpdatedAt: genruntime.NewColumn[pgtype.Timestamptz, Season]("updated_at"),
 })
 
+type stayLengthSamplesColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[StayLengthSample]
+	// ID filters and sorts by id.
+	ID store.Text[StayLengthSample]
+	// Version filters and sorts by version.
+	Version store.Column[int64, StayLengthSample]
+	// Nights filters and sorts by nights.
+	Nights store.Column[int32, StayLengthSample]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, StayLengthSample]
+}
+
+// StayLengthSamples is the typed handle for the stay_length_samples table.
+var StayLengthSamples = genruntime.NewTable[StayLengthSample]("stay_length_samples", true, stayLengthSamplesColumns{
+	Tenant:    store.Text[StayLengthSample]{Column: genruntime.NewColumn[string, StayLengthSample]("tenant")},
+	ID:        store.Text[StayLengthSample]{Column: genruntime.NewColumn[string, StayLengthSample]("id")},
+	Version:   genruntime.NewColumn[int64, StayLengthSample]("version"),
+	Nights:    genruntime.NewColumn[int32, StayLengthSample]("nights"),
+	UpdatedAt: genruntime.NewColumn[pgtype.Timestamptz, StayLengthSample]("updated_at"),
+})
+
 type tenantsColumns struct {
 	// ID filters and sorts by id.
 	ID store.Text[Tenant]
@@ -587,6 +723,62 @@ var Tenants = genruntime.NewTable[Tenant]("tenants", false, tenantsColumns{
 	Name:     store.Text[Tenant]{Column: genruntime.NewColumn[string, Tenant]("name")},
 	Disabled: genruntime.NewColumn[bool, Tenant]("disabled"),
 	Version:  genruntime.NewColumn[int64, Tenant]("version"),
+})
+
+type testArmBindingsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[TestArmBinding]
+	// ID filters and sorts by id.
+	ID store.Text[TestArmBinding]
+	// Version filters and sorts by version.
+	Version store.Column[int64, TestArmBinding]
+	// TrialID filters and sorts by trial_id.
+	TrialID store.Text[TestArmBinding]
+	// ArmCode filters and sorts by arm_code.
+	ArmCode store.Text[TestArmBinding]
+	// RoomCode filters and sorts by room_code.
+	RoomCode store.Text[TestArmBinding]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, TestArmBinding]
+}
+
+// TestArmBindings is the typed handle for the test_arm_bindings table.
+var TestArmBindings = genruntime.NewTable[TestArmBinding]("test_arm_bindings", true, testArmBindingsColumns{
+	Tenant:    store.Text[TestArmBinding]{Column: genruntime.NewColumn[string, TestArmBinding]("tenant")},
+	ID:        store.Text[TestArmBinding]{Column: genruntime.NewColumn[string, TestArmBinding]("id")},
+	Version:   genruntime.NewColumn[int64, TestArmBinding]("version"),
+	TrialID:   store.Text[TestArmBinding]{Column: genruntime.NewColumn[string, TestArmBinding]("trial_id")},
+	ArmCode:   store.Text[TestArmBinding]{Column: genruntime.NewColumn[string, TestArmBinding]("arm_code")},
+	RoomCode:  store.Text[TestArmBinding]{Column: genruntime.NewColumn[string, TestArmBinding]("room_code")},
+	UpdatedAt: genruntime.NewColumn[pgtype.Timestamptz, TestArmBinding]("updated_at"),
+})
+
+type trialRevisionsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[TrialRevision]
+	// ID filters and sorts by id.
+	ID store.Text[TrialRevision]
+	// Version filters and sorts by version.
+	Version store.Column[int64, TrialRevision]
+	// Revision filters and sorts by revision.
+	Revision store.Column[int32, TrialRevision]
+	// Snapshot filters and sorts by snapshot.
+	Snapshot store.Column[[]byte, TrialRevision]
+	// CreatedAt filters and sorts by created_at.
+	CreatedAt store.Column[pgtype.Timestamptz, TrialRevision]
+	// TrialID filters and sorts by trial_id.
+	TrialID store.Text[TrialRevision]
+}
+
+// TrialRevisions is the typed handle for the trial_revisions table.
+var TrialRevisions = genruntime.NewTable[TrialRevision]("trial_revisions", true, trialRevisionsColumns{
+	Tenant:    store.Text[TrialRevision]{Column: genruntime.NewColumn[string, TrialRevision]("tenant")},
+	ID:        store.Text[TrialRevision]{Column: genruntime.NewColumn[string, TrialRevision]("id")},
+	Version:   genruntime.NewColumn[int64, TrialRevision]("version"),
+	Revision:  genruntime.NewColumn[int32, TrialRevision]("revision"),
+	Snapshot:  genruntime.NewColumn[[]byte, TrialRevision]("snapshot"),
+	CreatedAt: genruntime.NewColumn[pgtype.Timestamptz, TrialRevision]("created_at"),
+	TrialID:   store.Text[TrialRevision]{Column: genruntime.NewColumn[string, TrialRevision]("trial_id")},
 })
 
 type trialRoomPoolsColumns struct {
@@ -693,4 +885,35 @@ var UpgradePrices = genruntime.NewTable[UpgradePrice]("upgrade_prices", true, up
 	Name:      store.Text[UpgradePrice]{Column: genruntime.NewColumn[string, UpgradePrice]("name")},
 	Currency:  store.Text[UpgradePrice]{Column: genruntime.NewColumn[string, UpgradePrice]("currency")},
 	UpdatedAt: genruntime.NewColumn[pgtype.Timestamptz, UpgradePrice]("updated_at"),
+})
+
+type voucherTermsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[VoucherTerm]
+	// ID filters and sorts by id.
+	ID store.Text[VoucherTerm]
+	// Version filters and sorts by version.
+	Version store.Column[int64, VoucherTerm]
+	// Code filters and sorts by code.
+	Code store.Text[VoucherTerm]
+	// TermsText filters and sorts by terms_text.
+	TermsText store.Text[VoucherTerm]
+	// ValidFrom filters and sorts by valid_from.
+	ValidFrom store.Column[pgtype.Date, VoucherTerm]
+	// ValidTo filters and sorts by valid_to.
+	ValidTo store.Column[pgtype.Date, VoucherTerm]
+	// UpdatedAt filters and sorts by updated_at.
+	UpdatedAt store.Column[pgtype.Timestamptz, VoucherTerm]
+}
+
+// VoucherTerms is the typed handle for the voucher_terms table.
+var VoucherTerms = genruntime.NewTable[VoucherTerm]("voucher_terms", true, voucherTermsColumns{
+	Tenant:    store.Text[VoucherTerm]{Column: genruntime.NewColumn[string, VoucherTerm]("tenant")},
+	ID:        store.Text[VoucherTerm]{Column: genruntime.NewColumn[string, VoucherTerm]("id")},
+	Version:   genruntime.NewColumn[int64, VoucherTerm]("version"),
+	Code:      store.Text[VoucherTerm]{Column: genruntime.NewColumn[string, VoucherTerm]("code")},
+	TermsText: store.Text[VoucherTerm]{Column: genruntime.NewColumn[string, VoucherTerm]("terms_text")},
+	ValidFrom: genruntime.NewColumn[pgtype.Date, VoucherTerm]("valid_from"),
+	ValidTo:   genruntime.NewColumn[pgtype.Date, VoucherTerm]("valid_to"),
+	UpdatedAt: genruntime.NewColumn[pgtype.Timestamptz, VoucherTerm]("updated_at"),
 })

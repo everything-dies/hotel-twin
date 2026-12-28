@@ -1,0 +1,6 @@
+{
+  "route": "GET /api/v3/brands/{t}/plans/{p}/effective-rates",
+  "tenant": {"from": "path", "param": "t"},
+  "permission": "read",
+  "files": ["templates"]
+}

@@ -6,6 +6,6 @@
   "capacity": {"waiting": 20, "workers": 1},
   "tracked": {"route": "GET /api/v1/brands/{brand}/room-pools/members/invite/{operation}", "attempts": 3, "timeout": "2m", "retain": "720h"},
   "idempotent": true,
-  "replay": {"sink": "room-pool-invites", "maxItems": 1000},
+  "replay": {"sink": "room-pool-invites", "maxItems": 1000, "maxAge": "2160h"},
   "audit": {"action": "room-pool-invites.resent"}
 }

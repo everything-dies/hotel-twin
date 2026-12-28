@@ -1,6 +1,7 @@
 {
   "flags": {"scope": "region"},
   "results": {"scope": "tenant"},
+  "imports": {"scope": "tenant"},
   "templates": {"scope": "tenant"},
   "defaults": {"scope": "region"}
 }

@@ -24,7 +24,7 @@ func Mount(runtime *factory.Runtime, service *factory.Service, services app.Serv
 		Same:          Same,
 		Capacity:      &factory.Capacity{Waiting: 20, Workers: 1},
 		Tracked:       &factory.TrackedSettings{Route: "GET /api/v1/brands/{brand}/room-pools/members/invite/{operation}", Attempts: 3, Timeout: 120 * time.Second, Retain: 2592000 * time.Second},
-		Replay:        &factory.ReplaySettings{Sink: "room-pool-invites", MaxItems: 1000, Attempts: 8},
+		Replay:        &factory.ReplaySettings{Sink: "room-pool-invites", MaxItems: 1000, Attempts: 8, MaxAge: 7776000 * time.Second},
 		Validate:      Validate,
 		Authorize:     func(caller platform.Identity, _ struct{}, input Input) error { return Authorize(caller, input) },
 		Process:       Process,

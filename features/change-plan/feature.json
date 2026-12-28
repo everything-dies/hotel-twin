@@ -1,0 +1,10 @@
+{
+  "kind": "saga",
+  "route": "PATCH /api/v1/brands/{t}/plans/{p}",
+  "tenant": {"from": "path", "param": "t"},
+  "permission": "write",
+  "status": 200,
+  "deadline": "10s",
+  "steps": [{"name": "sync-plan", "undo": true}],
+  "audit": {"action": "plan.changed"}
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "flow",
+  "tenant": {"from": "path", "param": "t"},
+  "permission": "write",
+  "maxAge": "24h",
+  "retain": "720h",
+  "stateVersion": 1,
+  "routes": {"submit": "POST /api/v3/brands/{t}/plans/{p}/group-bookings/blocks", "callback": "POST /api/v3/brands/{t}/group-bookings/requests"},
+  "completion": {"mode": "callback"},
+  "callbackAuth": {"kind": "hmac", "partner": "group-booking-partner", "maxSkew": "5m"},
+  "callbackFile": {"bucket": "results", "maxBytes": 10485760, "types": ["application/json"]},
+  "publish": {"group-booking.completed": ["group-booking-notices"]},
+  "audit": {"action": "group-booking"}
+}
