@@ -1,0 +1,7 @@
+{
+  "protocol": "http",
+  "contract": "openapi.yaml",
+  "auth": {"audience": "quote-engine"},
+  "calls": {"attempts": 2, "base": "50ms", "max": "250ms", "timeout": "2s", "failures": 5, "cooldown": "30s"},
+  "repeatable": ["EstimateWeekendPackageCost", "EstimateWeekendTwoNightTotal", "PreviewQuoteV1", "CompareBundlesV1", "PreviewForecast", "PreviewQuoteV2", "CompareBundlesV2", "PreviewAllotment", "EstimateBoardAmountV2"]
+}

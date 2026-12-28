@@ -1,0 +1,98 @@
+openapi: 3.0.3
+info: {title: Hotel quotes, version: 1.0.0}
+paths:
+  /room-class-upgrades/rebuild-ranks:
+    post:
+      operationId: RebuildUpgradeRanks
+      requestBody: {$ref: '#/components/requestBodies/Request'}
+      responses:
+        '503': {description: Temporarily unavailable}
+        '204': {description: Ranks rebuilt}
+  /weekend-package-cost:
+    post:
+      operationId: EstimateWeekendPackageCost
+      requestBody: {$ref: '#/components/requestBodies/Request'}
+      responses:
+        '503': {description: Temporarily unavailable}
+        '200': {$ref: '#/components/responses/Quote'}
+  /weekend-two-night-total:
+    post:
+      operationId: EstimateWeekendTwoNightTotal
+      requestBody: {$ref: '#/components/requestBodies/Request'}
+      responses:
+        '503': {description: Temporarily unavailable}
+        '200': {$ref: '#/components/responses/Quote'}
+  /v1/preview:
+    post:
+      operationId: PreviewQuoteV1
+      requestBody: {$ref: '#/components/requestBodies/Request'}
+      responses:
+        '503': {description: Temporarily unavailable}
+        '200': {$ref: '#/components/responses/Quote'}
+  /v1/bundles/compare:
+    post:
+      operationId: CompareBundlesV1
+      requestBody: {$ref: '#/components/requestBodies/Request'}
+      responses:
+        '503': {description: Temporarily unavailable}
+        '200': {$ref: '#/components/responses/Quote'}
+  /forecasts/preview:
+    get:
+      operationId: PreviewForecast
+      parameters:
+        - {name: tenant, in: query, required: true, schema: {type: string}}
+      responses:
+        '503': {description: Temporarily unavailable}
+        '200': {$ref: '#/components/responses/Quote'}
+  /v2/preview:
+    post:
+      operationId: PreviewQuoteV2
+      requestBody: {$ref: '#/components/requestBodies/Request'}
+      responses:
+        '503': {description: Temporarily unavailable}
+        '200': {$ref: '#/components/responses/Quote'}
+  /v2/bundles/compare:
+    post:
+      operationId: CompareBundlesV2
+      requestBody: {$ref: '#/components/requestBodies/Request'}
+      responses:
+        '503': {description: Temporarily unavailable}
+        '200': {$ref: '#/components/responses/Quote'}
+  /allotments/preview:
+    get:
+      operationId: PreviewAllotment
+      parameters:
+        - {name: tenant, in: query, required: true, schema: {type: string}}
+      responses:
+        '503': {description: Temporarily unavailable}
+        '200': {$ref: '#/components/responses/Quote'}
+  /estimate-board-amount-v2:
+    post:
+      operationId: EstimateBoardAmountV2
+      requestBody: {$ref: '#/components/requestBodies/Request'}
+      responses:
+        '503': {description: Temporarily unavailable}
+        '200': {$ref: '#/components/responses/Quote'}
+components:
+  requestBodies:
+    Request:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [tenant, payload]
+            properties:
+              tenant: {type: string}
+              payload: {type: object, additionalProperties: true}
+  responses:
+    Quote:
+      description: Quote result
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [amountCents, currency]
+            properties:
+              amountCents: {type: integer, format: int64}
+              currency: {type: string}

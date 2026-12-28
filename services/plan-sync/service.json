@@ -1,0 +1,7 @@
+{
+  "protocol": "http",
+  "contract": "openapi.yaml",
+  "auth": {"audience": "plan-sync"},
+  "calls": {"attempts": 2, "base": "50ms", "max": "250ms", "timeout": "3s", "failures": 5, "cooldown": "30s"},
+  "repeatable": ["UpsertPlanState", "DeletePlanState"]
+}

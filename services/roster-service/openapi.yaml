@@ -1,0 +1,19 @@
+openapi: 3.0.3
+info: {title: Room pool roster, version: 1.0.0}
+paths:
+  /room-pools/roster/validate:
+    post:
+      operationId: ValidateRoomPoolRoster
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tenant, memberCodes]
+              properties:
+                tenant: {type: string}
+                memberCodes: {type: array, items: {type: string}}
+      responses:
+        '204': {description: Valid roster}
+        '422': {description: Invalid roster}

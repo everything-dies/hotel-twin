@@ -1,0 +1,5 @@
+{
+  "stay-length-bands-from-table": {"type": "bool", "default": false, "note": "Read stay length bands from the table."},
+  "destination-area-pricing": {"type": "bool", "default": false, "note": "Price by destination area."},
+  "group-booking-blocks-enabled": {"type": "bool", "default": false, "note": "Enable group booking blocks."}
+}

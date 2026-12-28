@@ -1,0 +1,7 @@
+{
+  "protocol": "http",
+  "contract": "openapi.yaml",
+  "auth": {"audience": "roster-service"},
+  "calls": {"attempts": 2, "base": "100ms", "max": "500ms", "timeout": "5s", "failures": 5, "cooldown": "30s"},
+  "repeatable": ["ValidateRoomPoolRoster"]
+}

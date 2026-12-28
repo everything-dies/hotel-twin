@@ -1,0 +1,58 @@
+openapi: 3.0.3
+info: {title: Meal packages, version: 1.0.0}
+paths:
+  /meal-packages:
+    post:
+      operationId: StartMealPackageRun
+      parameters:
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tenant, planId]
+              properties:
+                tenant: {type: string}
+                planId: {type: string}
+      responses:
+        '503': {description: Temporarily unavailable}
+        '202':
+          description: Run accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [jobId]
+                properties:
+                  jobId: {type: string}
+  /meal-packages/{jobId}:
+    get:
+      operationId: PollMealPackageRun
+      parameters:
+        - {name: jobId, in: path, required: true, schema: {type: string}}
+      responses:
+        '503': {description: Temporarily unavailable}
+        '200': {$ref: '#/components/responses/Result'}
+  /meal-packages/preview:
+    get:
+      operationId: PreviewMealPackages
+      parameters:
+        - {name: tenant, in: query, required: true, schema: {type: string}}
+        - {name: planId, in: query, required: true, schema: {type: string}}
+      responses:
+        '503': {description: Temporarily unavailable}
+        '200': {$ref: '#/components/responses/Result'}
+components:
+  responses:
+    Result:
+      description: Meal package result
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status]
+            properties:
+              status: {type: string}
+              resultPayload: {type: object, additionalProperties: true}

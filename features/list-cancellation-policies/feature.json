@@ -1,0 +1,14 @@
+{
+  "route": "GET /api/v1/brands/{brand}/cancellation-policies",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "read",
+  "work": "list",
+  "list": {
+    "row": "cancellation_policies",
+    "sorts": {"name": ["name"]},
+    "sort": "name",
+    "size": 50,
+    "max": 200,
+    "count": true
+  }
+}

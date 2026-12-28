@@ -1,0 +1,10 @@
+{
+  "audit": {"type": "http", "handle": "hotel-audit", "attempts": 8, "workers": 2},
+  "allotment-completions": {"type": "push", "handle": "allotmentCompleted", "attempts": 8, "workers": 2, "timeout": "5s", "failures": 5, "cooldown": "30s"},
+  "group-booking-notices": {"type": "push", "handle": "groupBookingNotices", "attempts": 8, "workers": 2, "timeout": "5s", "failures": 5, "cooldown": "30s"},
+  "room-pool-invites": {"type": "push", "handle": "roomPoolInvites", "attempts": 8, "workers": 2, "timeout": "5s", "failures": 5, "cooldown": "30s"},
+  "upgrade-events": {"type": "broker", "handle": "roomClassUpgrades", "attempts": 8, "workers": 2, "timeout": "5s", "failures": 5, "cooldown": "30s"},
+  "allotment-requests": {"type": "broker", "handle": "allotmentRequests", "attempts": 8, "workers": 2, "timeout": "5s", "failures": 5, "cooldown": "30s"},
+  "forecast-events": {"type": "broker", "handle": "forecastEvents", "attempts": 8, "workers": 2, "timeout": "5s", "failures": 5, "cooldown": "30s"},
+  "draft-revision-events": {"type": "broker", "handle": "draftRevisionEvents", "attempts": 8, "workers": 2, "timeout": "5s", "failures": 5, "cooldown": "30s"}
+}

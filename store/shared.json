@@ -1,0 +1,3 @@
+{
+  "shared": ["tenants", "tracked_capacity_slots", "flow_run_tenants", "markets", "resort_amenities", "seasons", "season_windows"]
+}

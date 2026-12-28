@@ -1,0 +1,36 @@
+openapi: 3.0.3
+info: {title: Plan sync, version: 1.0.0}
+paths:
+  /plans/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+      - {name: Idempotency-Key, in: header, required: true, schema: {type: string}}
+    put:
+      operationId: UpsertPlanState
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tenant, status, rateCodeHash]
+              properties:
+                tenant: {type: string}
+                status: {type: string}
+                rateCodeHash: {type: string}
+      responses:
+        '503': {description: Temporarily unavailable}
+        '200':
+          description: Stored plan
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [externalId]
+                properties:
+                  externalId: {type: string}
+    delete:
+      operationId: DeletePlanState
+      responses:
+        '503': {description: Temporarily unavailable}
+        '204': {description: Plan removed or already absent}
