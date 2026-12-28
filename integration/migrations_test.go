@@ -17,12 +17,12 @@ func TestCatalogMigrations(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer tx.Rollback(context.WithoutCancel(ctx))
+	defer func() { _ = tx.Rollback(context.WithoutCancel(ctx)) }()
 
 	check := func(want int) {
 		t.Helper()
 		var tables, foreignKeys, secured int
-		err := tx.QueryRow(ctx, `SELECT count(DISTINCT c.oid), count(f.oid),
+		queryErr := tx.QueryRow(ctx, `SELECT count(DISTINCT c.oid), count(f.oid),
             count(*) FILTER (WHERE c.relrowsecurity AND c.relforcerowsecurity)
             FROM pg_class c LEFT JOIN pg_constraint f
             ON f.conrelid=c.oid AND f.confrelid='public.tenants'::regclass
@@ -32,8 +32,8 @@ func TestCatalogMigrations(t *testing.T) {
                               'room_class_upgrades','room_class_upgrade_ranks','plan_rate_codes','meal_package_runs',
                               'early_booking_feed_snapshots','early_booking_latest_snapshots',
                               'trials','trial_room_pools','control_plan_pledges')`).Scan(&tables, &foreignKeys, &secured)
-		if err != nil || tables != want || (want == 16 && (foreignKeys != 12 || secured != 12)) {
-			t.Fatalf("hotel tables %d, tenant references %d, forced RLS %d: %v", tables, foreignKeys, secured, err)
+		if queryErr != nil || tables != want || (want == 16 && (foreignKeys != 12 || secured != 12)) {
+			t.Fatalf("hotel tables %d, tenant references %d, forced RLS %d: %v", tables, foreignKeys, secured, queryErr)
 		}
 	}
 	check(16)

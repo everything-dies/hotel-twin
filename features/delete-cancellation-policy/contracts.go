@@ -1,3 +1,4 @@
+// Package deletecancellationpolicy implements delete cancellation policy.
 package deletecancellationpolicy
 
 import (

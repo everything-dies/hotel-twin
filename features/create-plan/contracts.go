@@ -1,3 +1,4 @@
+// Package createplan implements create plan.
 package createplan
 
 import (
@@ -74,7 +75,7 @@ func StepSyncPlan(ctx context.Context, services app.Services, key string, state 
 		return err
 	}
 	hash := sha256.Sum256(rates)
-	state.RateCodeHash = fmt.Sprintf("%x", hash)
+	state.RateCodeHash = string(fmt.Appendf(nil, "%x", hash))
 	response, err := services.PlanSync.UpsertPlanState(ctx, &syncplan.UpsertPlanStateReq{
 		Tenant: state.Tenant, Status: state.Request.Status, RateCodeHash: state.RateCodeHash,
 	}, syncplan.UpsertPlanStateParams{ID: key, IdempotencyKey: key})
@@ -121,5 +122,5 @@ func Audit(_ State, output Output) factory.Change {
 	return factory.Change{Subject: "plans/" + output.ID}
 }
 
-// The generated client already retries each keyed write under the plan-sync policy.
+// Transient returns false because the client already retries keyed writes.
 func Transient(error) bool { return false }

@@ -36,8 +36,8 @@ func TestCreatePlan(t *testing.T) {
 				if key == "" || key != r.Header.Get("Idempotency-Key") || path != r.URL.Path || !strings.HasPrefix(path, "/plans/") {
 					t.Errorf("inconsistent plan reference %q, key %q, original %q %q", r.URL.Path, r.Header.Get("Idempotency-Key"), path, key)
 				}
-				if r.Method == "DELETE" {
-					w.WriteHeader(204)
+				if r.Method == http.MethodDelete {
+					w.WriteHeader(http.StatusNoContent)
 					return
 				}
 				var input struct{ Tenant, Status, RateCodeHash string }
@@ -46,7 +46,7 @@ func TestCreatePlan(t *testing.T) {
 				}
 				hash = input.RateCodeHash
 				if tc.status == 503 {
-					w.WriteHeader(503)
+					w.WriteHeader(http.StatusServiceUnavailable)
 					return
 				}
 				platform.WriteJSON(w, 200, map[string]string{"externalId": tc.externalID})

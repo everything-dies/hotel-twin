@@ -1,3 +1,4 @@
+// Package createcancellationpolicy implements create cancellation policy.
 package createcancellationpolicy
 
 import (

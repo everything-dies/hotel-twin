@@ -1,3 +1,4 @@
+// Package previewquote implements preview quote.
 package previewquote
 
 import (

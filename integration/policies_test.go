@@ -127,11 +127,11 @@ func TestCancellationPolicies(t *testing.T) {
 		t.Fatalf("stored after stale write: %+v", got)
 	}
 
-	if _, err := admin.Exec(ctx, `INSERT INTO public.plans (tenant,id,name,status,rate_code_hash,updated_at)
+	if _, err = admin.Exec(ctx, `INSERT INTO public.plans (tenant,id,name,status,rate_code_hash,updated_at)
         VALUES ('a','p','Plan','active','hash',now())`); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := admin.Exec(ctx, `INSERT INTO public.plan_rule_links (tenant,id,plan_id,rule_kind,rule_id)
+	if _, err = admin.Exec(ctx, `INSERT INTO public.plan_rule_links (tenant,id,plan_id,rule_kind,rule_id)
         VALUES ('a','link','p','cancellation-policy',$1)`, next.ID); err != nil {
 		t.Fatal(err)
 	}
@@ -143,7 +143,7 @@ func TestCancellationPolicies(t *testing.T) {
 		t.Fatalf("active policies: %+v", p)
 	}
 	var deleted bool
-	if err := admin.QueryRow(ctx, `SELECT NOT active AND version=3 FROM public.cancellation_policies WHERE tenant='a' AND id=$1`, created.ID).Scan(&deleted); err != nil || !deleted {
+	if err = admin.QueryRow(ctx, `SELECT NOT active AND version=3 FROM public.cancellation_policies WHERE tenant='a' AND id=$1`, created.ID).Scan(&deleted); err != nil || !deleted {
 		t.Fatalf("soft delete: %t, %v", deleted, err)
 	}
 

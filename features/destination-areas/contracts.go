@@ -1,3 +1,4 @@
+// Package destinationareas implements destination areas.
 package destinationareas
 
 import (

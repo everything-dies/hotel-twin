@@ -1,3 +1,4 @@
+// Package hoteltwin contains generation directives for the service.
 package hoteltwin
 
 //go:generate go tool mtc -schema store

@@ -1,3 +1,4 @@
+// Package changecancellationpolicy implements change cancellation policy.
 package changecancellationpolicy
 
 import (

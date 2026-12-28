@@ -1,3 +1,4 @@
+// Package createroomclassupgrade implements create room class upgrade.
 package createroomclassupgrade
 
 import (

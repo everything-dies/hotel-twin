@@ -1,3 +1,4 @@
+// Package receiveearlybookingrules implements receive early booking rules.
 package receiveearlybookingrules
 
 import (

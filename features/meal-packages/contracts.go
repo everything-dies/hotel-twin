@@ -1,3 +1,4 @@
+// Package mealpackages implements meal packages.
 package mealpackages
 
 import (

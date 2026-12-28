@@ -1,3 +1,4 @@
+// Package showcancellationpolicy implements show cancellation policy.
 package showcancellationpolicy
 
 import (
