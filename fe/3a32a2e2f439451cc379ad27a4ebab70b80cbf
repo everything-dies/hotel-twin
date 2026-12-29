@@ -1,0 +1,24 @@
+.github/workflows/ci.yml
+  h_c82b19fdcb9818 40-46
+README.md
+  h_c82b19fdcb9818 3,13
+go.mod
+  h_c82b19fdcb9818 6
+go.sum
+  h_c82b19fdcb9818 159-160
+openapi.json
+  h_c82b19fdcb9818 1-37060
+topology.mmd
+  h_c82b19fdcb9818 1-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "fe3a32a2e2f439451cc379ad27a4ebab70b80cbf",
+  "prompts": {},
+  "humans": {
+    "h_c82b19fdcb9818": {
+      "author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
