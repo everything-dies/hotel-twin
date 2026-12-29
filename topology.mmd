@@ -2,6 +2,7 @@ flowchart LR
   feat_allotments["allotments (flow)"] -. guards .-> tbl_allotments[("table: allotments")]
   feat_allotments["allotments (flow)"] --> topic_allotment_requested(("topic: allotment.requested"))
   topic_allotment_requested --> sink_allotment_requests{{"sink: allotment-requests"}}
+  topic_allotment_completed(("topic: allotment.completed")) --> feat_allotments["allotments (flow)"]
   feat_change_forecast["change-forecast (http)"] --> topic_forecast_changed(("topic: forecast.changed"))
   topic_forecast_changed --> sink_forecast_events{{"sink: forecast-events"}}
   feat_complete_allotment["complete-allotment (http)"] --> topic_allotment_completed(("topic: allotment.completed"))

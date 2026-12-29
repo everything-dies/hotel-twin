@@ -37,12 +37,14 @@ jobs:
         run: |
           go mod download
           go mod tidy -diff
-      - name: Architecture audit & zero-drift OpenAPI/topology check
+      - name: Architecture audit & zero-drift OpenAPI/topology/anatomy check
         run: |
           go tool mtc -audit
           go tool mtc -openapi > /tmp/openapi.check.json
           diff -u openapi.json /tmp/openapi.check.json
           go tool mtc -graph > /tmp/topology.check.mmd
           diff -u topology.mmd /tmp/topology.check.mmd
+          go tool mtc -anatomy > /tmp/anatomy.check.html
+          diff -u anatomy.html /tmp/anatomy.check.html
       - run: ./verify.sh
       - run: ./lint.sh

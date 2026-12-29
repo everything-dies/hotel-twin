@@ -630,7 +630,7 @@
         },
         "security": [
           {
-            "bearerAuth": []
+            "partnerHmac": []
           }
         ],
         "tags": [
@@ -887,7 +887,7 @@
         },
         "security": [
           {
-            "bearerAuth": []
+            "partnerHmac": []
           }
         ],
         "tags": [
@@ -1027,7 +1027,7 @@
         },
         "security": [
           {
-            "bearerAuth": []
+            "partnerHmac": []
           }
         ],
         "tags": [
@@ -1153,7 +1153,7 @@
         },
         "security": [
           {
-            "bearerAuth": []
+            "partnerHmac": []
           }
         ],
         "tags": [

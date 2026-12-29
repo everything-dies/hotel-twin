@@ -1,6 +1,6 @@
 # hotel-twin
 
-A 229-endpoint, 80-table multi-tenant Go backend reference service built on [`github.com/everything-dies/mechanization-takes-command`](https://github.com/everything-dies/mechanization-takes-command) (`mtc@v0.2.0`), PostgreSQL 17, PostGIS 3.5, `sqlc`, and River.
+A 229-endpoint, 80-table multi-tenant Go backend reference service built on [`github.com/everything-dies/mechanization-takes-command`](https://github.com/everything-dies/mechanization-takes-command) (`mtc@v0.3.0`), PostgreSQL 17, PostGIS 3.5, `sqlc`, and River.
 
 This repository consumes the published `mtc` Go module directly with **zero `replace` directives** (`GOWORK=off`). Every feature lives under `features/<name>/` as a `feature.json` declaration, handwritten Go decisions in `contracts.go`, and generated zero-reflection wiring in `zz_generated.go`.
 
@@ -10,7 +10,7 @@ This repository consumes the published `mtc` Go module directly with **zero `rep
 - **80** relational domain tables with reversible migrations, forced PostgreSQL 17 Row-Level Security (`FORCE ROW LEVEL SECURITY`), deferred cyclic foreign keys, and PostGIS 3.5 geometry support
 - **12,362** lines across 229 `contracts.go` files (**54.0** avg handwritten Go lines/endpoint) + **2,240** lines across 229 `feature.json` files (**9.8** avg JSON lines/endpoint)
 - **0** `golangci-lint` (`v2.16.0`) issues, **0** `staticcheck` (`v0.8.2`) issues, **0** `//nolint` directives
-- **Zero-drift generated specs:** [`openapi.json`](openapi.json) (OpenAPI 3.1.0, 244 operations across 175 paths, 312 resolved Go schemas via `go tool mtc -openapi`) and [`topology.mmd`](topology.mmd) (via `go tool mtc -graph`), both verified zero-diff in CI alongside `go tool mtc -audit`
+- **Zero-drift generated specs & interactive anatomy:** [`anatomy.html`](anatomy.html) (single-file zero-CDN WebGL2 constellation, 5-column blast-radius, Schema & FORCE RLS atlas, static contention/forensics heatmap, embedded OpenAPI 3.1 workbench, and 4-phase Request/OTel span waterfall via `go tool mtc -anatomy`), [`openapi.json`](openapi.json) (OpenAPI 3.1.0, 244 operations across 175 paths, 312 resolved Go schemas via `go tool mtc -openapi`), and [`topology.mmd`](topology.mmd) (via `go tool mtc -graph`) — all verified zero-diff in CI alongside `go tool mtc -audit`
 
 ## Commit Structure
 
