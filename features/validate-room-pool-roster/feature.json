@@ -1,0 +1,24 @@
+{
+  "work": "process",
+  "route": "POST /api/v1/brands/{t}/room-pools/roster/validate",
+  "tenant": {
+    "from": "none"
+  },
+  "roles": [
+    "franchise-admin"
+  ],
+  "fanout": "tenants",
+  "capacity": {
+    "waiting": 10,
+    "workers": 1
+  },
+  "tracked": {
+    "route": "GET /api/v1/brands/{t}/room-pools/roster/validate/{operation}",
+    "attempts": 3,
+    "timeout": "2m",
+    "retain": "720h"
+  },
+  "audit": {
+    "action": "room-pool-roster.validated"
+  }
+}

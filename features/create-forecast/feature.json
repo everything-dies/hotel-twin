@@ -1,0 +1,17 @@
+{
+  "route": "POST /api/v1/brands/{brand}/forecasts",
+  "tenant": {
+    "from": "path",
+    "param": "brand"
+  },
+  "permission": "write",
+  "status": 201,
+  "publish": {
+    "forecast.created": [
+      "forecast-events"
+    ]
+  },
+  "audit": {
+    "action": "forecast.created"
+  }
+}

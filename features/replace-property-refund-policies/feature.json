@@ -1,0 +1,12 @@
+{
+  "route": "PUT /api/v1/brands/{t}/properties/refund-policies",
+  "tenant": {
+    "from": "path",
+    "param": "t"
+  },
+  "permission": "write",
+  "isolation": "serializable",
+  "audit": {
+    "action": "property-refund-policies.replaced"
+  }
+}

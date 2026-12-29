@@ -6,6 +6,7 @@ package service
 import (
 	"example.com/hotel-twin/app"
 	allotments "example.com/hotel-twin/features/allotments"
+	assignupgradequeue "example.com/hotel-twin/features/assign-upgrade-queue"
 	blockavailability "example.com/hotel-twin/features/block-availability"
 	changebreakfastboardrule "example.com/hotel-twin/features/change-breakfast-board-rule"
 	changecancellationpolicy "example.com/hotel-twin/features/change-cancellation-policy"
@@ -13,6 +14,7 @@ import (
 	changecontrolrules "example.com/hotel-twin/features/change-control-rules"
 	changeearlybookingrule "example.com/hotel-twin/features/change-early-booking-rule"
 	changeextrachildboardrule "example.com/hotel-twin/features/change-extra-child-board-rule"
+	changeforecast "example.com/hotel-twin/features/change-forecast"
 	changeguestsegment "example.com/hotel-twin/features/change-guest-segment"
 	changelatecheckoutrule "example.com/hotel-twin/features/change-late-check-out-rule"
 	changelinenboardrule "example.com/hotel-twin/features/change-linen-board-rule"
@@ -21,17 +23,23 @@ import (
 	changenonrefundablerule "example.com/hotel-twin/features/change-nonrefundable-rule"
 	changepetboardingboardrule "example.com/hotel-twin/features/change-pet-boarding-board-rule"
 	changeplan "example.com/hotel-twin/features/change-plan"
+	changeplanv2 "example.com/hotel-twin/features/change-plan-v2"
+	changeplanv3 "example.com/hotel-twin/features/change-plan-v3"
 	changeresortlevy "example.com/hotel-twin/features/change-resort-levy"
 	changeroomclassexclusion "example.com/hotel-twin/features/change-room-class-exclusion"
 	changeserviceboardrule "example.com/hotel-twin/features/change-service-board-rule"
 	changeweekendrule "example.com/hotel-twin/features/change-weekend-rule"
+	completeallotment "example.com/hotel-twin/features/complete-allotment"
 	confirmcontrolplanpledges "example.com/hotel-twin/features/confirm-control-plan-pledges"
+	copydefaultearlybookingrules "example.com/hotel-twin/features/copy-default-early-booking-rules"
 	createbreakfastboardrule "example.com/hotel-twin/features/create-breakfast-board-rule"
+	createbreakfastroomclassupgradesv2 "example.com/hotel-twin/features/create-breakfast-room-class-upgrades-v2"
 	createcancellationpolicy "example.com/hotel-twin/features/create-cancellation-policy"
 	createcleaningboardrule "example.com/hotel-twin/features/create-cleaning-board-rule"
 	createcontrolplanpledges "example.com/hotel-twin/features/create-control-plan-pledges"
 	createearlybookingrule "example.com/hotel-twin/features/create-early-booking-rule"
 	createextrachildboardrule "example.com/hotel-twin/features/create-extra-child-board-rule"
+	createforecast "example.com/hotel-twin/features/create-forecast"
 	createguestsegment "example.com/hotel-twin/features/create-guest-segment"
 	createlatecheckoutrule "example.com/hotel-twin/features/create-late-check-out-rule"
 	createlinenboardrule "example.com/hotel-twin/features/create-linen-board-rule"
@@ -40,9 +48,12 @@ import (
 	createnonrefundablerule "example.com/hotel-twin/features/create-nonrefundable-rule"
 	createpetboardingboardrule "example.com/hotel-twin/features/create-pet-boarding-board-rule"
 	createplan "example.com/hotel-twin/features/create-plan"
+	createplanv2 "example.com/hotel-twin/features/create-plan-v2"
+	createplanv3 "example.com/hotel-twin/features/create-plan-v3"
 	createresortlevy "example.com/hotel-twin/features/create-resort-levy"
 	createroomclassexclusion "example.com/hotel-twin/features/create-room-class-exclusion"
 	createroomclassupgrade "example.com/hotel-twin/features/create-room-class-upgrade"
+	createroomclassupgradev3 "example.com/hotel-twin/features/create-room-class-upgrade-v3"
 	createsandboxroom "example.com/hotel-twin/features/create-sandbox-room"
 	createsandboxseason "example.com/hotel-twin/features/create-sandbox-season"
 	createserviceboardrule "example.com/hotel-twin/features/create-service-board-rule"
@@ -61,6 +72,7 @@ import (
 	deleteearlybookingwaiver "example.com/hotel-twin/features/delete-early-booking-waiver"
 	deleteextrachildboardrule "example.com/hotel-twin/features/delete-extra-child-board-rule"
 	deleteextrachildboardwaiver "example.com/hotel-twin/features/delete-extra-child-board-waiver"
+	deleteforecast "example.com/hotel-twin/features/delete-forecast"
 	deletelatecheckoutrule "example.com/hotel-twin/features/delete-late-check-out-rule"
 	deletelinenboardrule "example.com/hotel-twin/features/delete-linen-board-rule"
 	deleteloyaltyexclusion "example.com/hotel-twin/features/delete-loyalty-exclusion"
@@ -77,6 +89,7 @@ import (
 	deleteroomclassexclusion "example.com/hotel-twin/features/delete-room-class-exclusion"
 	deleteroomclassupgradeloyaltyexclusion "example.com/hotel-twin/features/delete-room-class-upgrade-loyalty-exclusion"
 	deleteroomclassupgraderoomclassexclusion "example.com/hotel-twin/features/delete-room-class-upgrade-room-class-exclusion"
+	deleteroomclassupgradev2 "example.com/hotel-twin/features/delete-room-class-upgrade-v2"
 	deletesandboxroom "example.com/hotel-twin/features/delete-sandbox-room"
 	deletesandboxseason "example.com/hotel-twin/features/delete-sandbox-season"
 	deleteserviceboardrule "example.com/hotel-twin/features/delete-service-board-rule"
@@ -148,6 +161,7 @@ import (
 	previewallotment "example.com/hotel-twin/features/preview-allotment"
 	previewmealpackages "example.com/hotel-twin/features/preview-meal-packages"
 	previewquote "example.com/hotel-twin/features/preview-quote"
+	publishfranchisedraftrevisions "example.com/hotel-twin/features/publish-franchise-draft-revisions"
 	publishstaylengthsample "example.com/hotel-twin/features/publish-stay-length-sample"
 	publishvoucherterms "example.com/hotel-twin/features/publish-voucher-terms"
 	quotecomparebundlesv1 "example.com/hotel-twin/features/quote-compare-bundles-v1"
@@ -159,10 +173,15 @@ import (
 	rebuildroomclassupgraderanks "example.com/hotel-twin/features/rebuild-room-class-upgrade-ranks"
 	receiveearlybookingrules "example.com/hotel-twin/features/receive-early-booking-rules"
 	repairallotmentorder "example.com/hotel-twin/features/repair-allotment-order"
+	replacepropertyrefundpolicies "example.com/hotel-twin/features/replace-property-refund-policies"
+	replaceroomclassupgradev2 "example.com/hotel-twin/features/replace-room-class-upgrade-v2"
+	replaceroomclassupgradev3 "example.com/hotel-twin/features/replace-room-class-upgrade-v3"
+	replaceupgradeprice "example.com/hotel-twin/features/replace-upgrade-price"
 	resendroompoolinvites "example.com/hotel-twin/features/resend-room-pool-invites"
 	resortleviesimports "example.com/hotel-twin/features/resort-levies-imports"
 	restoretrialhistory "example.com/hotel-twin/features/restore-trial-history"
 	retireallotment "example.com/hotel-twin/features/retire-allotment"
+	retireroomclassupgradesv2 "example.com/hotel-twin/features/retire-room-class-upgrades-v2"
 	roomclassexclusionconflicts "example.com/hotel-twin/features/room-class-exclusion-conflicts"
 	roomclassupgradeimportrunvalues "example.com/hotel-twin/features/room-class-upgrade-import-run-values"
 	roomclassupgradeimportruns "example.com/hotel-twin/features/room-class-upgrade-import-runs"
@@ -208,7 +227,13 @@ import (
 	trialspause "example.com/hotel-twin/features/trials-pause"
 	trialsroompools "example.com/hotel-twin/features/trials-room-pools"
 	undotestarmbindings "example.com/hotel-twin/features/undo-test-arm-bindings"
+	undoupgradequeueassignment "example.com/hotel-twin/features/undo-upgrade-queue-assignment"
+	undoupgradequeueassignmentbatch "example.com/hotel-twin/features/undo-upgrade-queue-assignment-batch"
 	updatechannelweights "example.com/hotel-twin/features/update-channel-weights"
+	updatetrialvariantpriorities "example.com/hotel-twin/features/update-trial-variant-priorities"
+	updatetrialvariantweights "example.com/hotel-twin/features/update-trial-variant-weights"
+	validateroompoolroster "example.com/hotel-twin/features/validate-room-pool-roster"
+	verifychilddiscountroomupgradeoptions "example.com/hotel-twin/features/verify-child-discount-room-upgrade-options"
 	"github.com/everything-dies/mechanization-takes-command/factory"
 	"github.com/everything-dies/mechanization-takes-command/platform"
 )
@@ -226,6 +251,7 @@ func NewService(deps platform.Dependencies) (factory.Service, error) {
 func NewServiceWithServices(deps platform.Dependencies, services app.Services) (factory.Service, error) {
 	return factory.BuildWithServices(deps, services,
 		allotments.Mount,
+		assignupgradequeue.Mount,
 		blockavailability.Mount,
 		changebreakfastboardrule.Mount,
 		changecancellationpolicy.Mount,
@@ -233,6 +259,7 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		changecontrolrules.Mount,
 		changeearlybookingrule.Mount,
 		changeextrachildboardrule.Mount,
+		changeforecast.Mount,
 		changeguestsegment.Mount,
 		changelatecheckoutrule.Mount,
 		changelinenboardrule.Mount,
@@ -240,18 +267,24 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		changememberdiscountrule.Mount,
 		changenonrefundablerule.Mount,
 		changepetboardingboardrule.Mount,
+		changeplanv2.Mount,
+		changeplanv3.Mount,
 		changeplan.Mount,
 		changeresortlevy.Mount,
 		changeroomclassexclusion.Mount,
 		changeserviceboardrule.Mount,
 		changeweekendrule.Mount,
+		completeallotment.Mount,
 		confirmcontrolplanpledges.Mount,
+		copydefaultearlybookingrules.Mount,
 		createbreakfastboardrule.Mount,
+		createbreakfastroomclassupgradesv2.Mount,
 		createcancellationpolicy.Mount,
 		createcleaningboardrule.Mount,
 		createcontrolplanpledges.Mount,
 		createearlybookingrule.Mount,
 		createextrachildboardrule.Mount,
+		createforecast.Mount,
 		createguestsegment.Mount,
 		createlatecheckoutrule.Mount,
 		createlinenboardrule.Mount,
@@ -259,9 +292,12 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		creatememberdiscountrule.Mount,
 		createnonrefundablerule.Mount,
 		createpetboardingboardrule.Mount,
+		createplanv2.Mount,
+		createplanv3.Mount,
 		createplan.Mount,
 		createresortlevy.Mount,
 		createroomclassexclusion.Mount,
+		createroomclassupgradev3.Mount,
 		createroomclassupgrade.Mount,
 		createsandboxroom.Mount,
 		createsandboxseason.Mount,
@@ -281,6 +317,7 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		deleteearlybookingwaiver.Mount,
 		deleteextrachildboardrule.Mount,
 		deleteextrachildboardwaiver.Mount,
+		deleteforecast.Mount,
 		deletelatecheckoutrule.Mount,
 		deletelinenboardrule.Mount,
 		deleteloyaltyexclusion.Mount,
@@ -297,6 +334,7 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		deleteroomclassexclusion.Mount,
 		deleteroomclassupgradeloyaltyexclusion.Mount,
 		deleteroomclassupgraderoomclassexclusion.Mount,
+		deleteroomclassupgradev2.Mount,
 		deletesandboxroom.Mount,
 		deletesandboxseason.Mount,
 		deleteserviceboardrule.Mount,
@@ -368,6 +406,7 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		previewallotment.Mount,
 		previewmealpackages.Mount,
 		previewquote.Mount,
+		publishfranchisedraftrevisions.Mount,
 		publishstaylengthsample.Mount,
 		publishvoucherterms.Mount,
 		quotecomparebundlesv1.Mount,
@@ -379,10 +418,15 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		rebuildroomclassupgraderanks.Mount,
 		receiveearlybookingrules.Mount,
 		repairallotmentorder.Mount,
+		replacepropertyrefundpolicies.Mount,
+		replaceroomclassupgradev2.Mount,
+		replaceroomclassupgradev3.Mount,
+		replaceupgradeprice.Mount,
 		resendroompoolinvites.Mount,
 		resortleviesimports.Mount,
 		restoretrialhistory.Mount,
 		retireallotment.Mount,
+		retireroomclassupgradesv2.Mount,
 		roomclassexclusionconflicts.Mount,
 		roomclassupgradeimportrunvalues.Mount,
 		roomclassupgradeimportruns.Mount,
@@ -428,12 +472,26 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		trialspause.Mount,
 		trialsroompools.Mount,
 		undotestarmbindings.Mount,
+		undoupgradequeueassignmentbatch.Mount,
+		undoupgradequeueassignment.Mount,
 		updatechannelweights.Mount,
+		updatetrialvariantpriorities.Mount,
+		updatetrialvariantweights.Mount,
+		validateroompoolroster.Mount,
+		verifychilddiscountroomupgradeoptions.Mount,
 		func(_ *factory.Runtime, service *factory.Service, _ app.Services) error {
+			service.OutboxRoutes["allotment.completed"] = []string{"allotment-completions"}
 			service.OutboxRoutes["allotment.requested"] = []string{"allotment-requests"}
 			service.OutboxRoutes["audit"] = []string{"audit"}
+			service.OutboxRoutes["forecast.changed"] = []string{"forecast-events"}
+			service.OutboxRoutes["forecast.created"] = []string{"forecast-events"}
+			service.OutboxRoutes["forecast.deleted"] = []string{"forecast-events"}
 			service.OutboxRoutes["group-booking.completed"] = []string{"group-booking-notices"}
 			service.OutboxRoutes["room-class-upgrade.v2-created"] = []string{"upgrade-events"}
+			service.OutboxRoutes["room-class-upgrade.v2-deleted"] = []string{"upgrade-events"}
+			service.OutboxRoutes["room-class-upgrade.v2-replaced"] = []string{"upgrade-events"}
+			service.OutboxRoutes["room-class-upgrade.v3-created"] = []string{"upgrade-events"}
+			service.OutboxRoutes["room-class-upgrade.v3-replaced"] = []string{"upgrade-events"}
 			service.OutboxAttempts["allotment-completions"] = 8
 			service.OutboxWorkers["allotment-completions"] = 2
 			service.OutboxAttempts["allotment-requests"] = 8

@@ -1,0 +1,17 @@
+{
+  "route": "PUT /api/v2/brands/{brand}/room-class-upgrades/{id}",
+  "tenant": {
+    "from": "path",
+    "param": "brand"
+  },
+  "permission": "write",
+  "isolation": "serializable",
+  "publish": {
+    "room-class-upgrade.v2-replaced": [
+      "upgrade-events"
+    ]
+  },
+  "audit": {
+    "action": "room-class-upgrade.v2-replaced"
+  }
+}

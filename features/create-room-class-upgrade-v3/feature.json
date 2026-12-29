@@ -1,0 +1,18 @@
+{
+  "route": "POST /api/v3/brands/{brand}/room-class-upgrades",
+  "tenant": {
+    "from": "path",
+    "param": "brand"
+  },
+  "permission": "write",
+  "status": 201,
+  "isolation": "serializable",
+  "publish": {
+    "room-class-upgrade.v3-created": [
+      "upgrade-events"
+    ]
+  },
+  "audit": {
+    "action": "room-class-upgrade.v3-created"
+  }
+}

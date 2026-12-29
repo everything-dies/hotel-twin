@@ -1,0 +1,13 @@
+{
+  "route": "POST /api/v2/brands/{brand}/room-class-upgrades/breakfast",
+  "tenant": {
+    "from": "path",
+    "param": "brand"
+  },
+  "permission": "write",
+  "status": 201,
+  "isolation": "serializable",
+  "audit": {
+    "action": "room-class-upgrades.v2-breakfast-created"
+  }
+}

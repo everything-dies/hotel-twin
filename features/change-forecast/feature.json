@@ -1,0 +1,21 @@
+{
+  "work": "apply",
+  "route": "PATCH /api/v1/brands/{brand}/forecasts/{id}",
+  "tenant": {
+    "from": "path",
+    "param": "brand"
+  },
+  "permission": "write",
+  "publish": {
+    "forecast.changed": [
+      "forecast-events"
+    ]
+  },
+  "audit": {
+    "action": "forecast.changed"
+  },
+  "resource": {
+    "row": "forecasts",
+    "param": "id"
+  }
+}

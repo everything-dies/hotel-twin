@@ -1,0 +1,16 @@
+{
+  "route": "PUT /api/v1/brands/{t}/allotments/{p}",
+  "tenant": {
+    "from": "path",
+    "param": "t"
+  },
+  "permission": "write",
+  "publish": {
+    "allotment.completed": [
+      "allotment-completions"
+    ]
+  },
+  "audit": {
+    "action": "allotment.completed"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "route": "PATCH /api/v2/brands/{brand}/room-class-upgrades/priority",
+  "tenant": {
+    "from": "path",
+    "param": "brand"
+  },
+  "permission": "write",
+  "audit": {
+    "action": "room-class-upgrades.v2-priority-updated"
+  }
+}

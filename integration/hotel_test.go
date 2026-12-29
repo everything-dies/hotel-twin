@@ -15,6 +15,7 @@ import (
 	"example.com/hotel-twin/service"
 	"example.com/hotel-twin/store/migrations"
 	"github.com/everything-dies/mechanization-takes-command/platform"
+	"github.com/everything-dies/mechanization-takes-command/platform/blobfiles"
 	"github.com/everything-dies/mechanization-takes-command/platform/cloudevents"
 	"github.com/everything-dies/mechanization-takes-command/platform/fake"
 	"github.com/everything-dies/mechanization-takes-command/platform/postgres"
@@ -22,6 +23,8 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/riverqueue/river"
+	"gocloud.dev/blob"
+	"gocloud.dev/blob/memblob"
 	"golang.org/x/oauth2"
 )
 
@@ -84,7 +87,20 @@ func startHotel(t *testing.T, outside http.Handler, configure ...func(*platform.
 		Store: store, Clock: platform.WallClock{}, Logger: &fake.Logger{}, Flags: hotelFlags(t),
 		Credentials: platform.FixedCredentials(&oauth2.Token{AccessToken: "hotel"}),
 		Jobs:        postgres.NewWorkerJobs(pool, river.Config{TestOnly: true, LeaderElectionDisabled: true}),
-		Files:       fake.NewFiles("results", "imports", "templates"), Deliveries: store,
+		Files: blobfiles.New(
+			map[string]*blob.Bucket{
+				"results":   memblob.OpenBucket(nil),
+				"imports":   memblob.OpenBucket(nil),
+				"templates": memblob.OpenBucket(nil),
+				"defaults":  memblob.OpenBucket(nil),
+			},
+			map[string]string{
+				"results":   "tenant",
+				"imports":   "tenant",
+				"templates": "tenant",
+				"defaults":  "region",
+			},
+		), Deliveries: store,
 		Operations: postgres.Operations{}, Flows: postgres.Flows{}, Schedules: postgres.NewScheduleStore(pool),
 		Queue: &fake.Queue{Topics: map[string]bool{"allotment.completed": true}}, PushProtocols: map[string]platform.PushProtocol{"cloudevents": protocol},
 		Partners: fake.Partners{"group-booking-partner": {ID: "group-booking-partner", Tenant: "a", Grants: map[string][]string{"a": {"write"}}, Secrets: []string{partnerKey}, Active: true},

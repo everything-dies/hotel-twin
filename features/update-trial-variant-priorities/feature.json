@@ -1,0 +1,11 @@
+{
+  "route": "PATCH /api/v1/brands/{t}/trials/variant-priority",
+  "tenant": {
+    "from": "path",
+    "param": "t"
+  },
+  "permission": "write",
+  "audit": {
+    "action": "trials.variant-priority-updated"
+  }
+}

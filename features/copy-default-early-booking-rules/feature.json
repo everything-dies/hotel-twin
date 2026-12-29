@@ -1,0 +1,22 @@
+{
+  "work": "process",
+  "route": "POST /api/v1/brands/{t}/early-booking-rules/copy-defaults",
+  "tenant": {
+    "from": "path",
+    "param": "t"
+  },
+  "permission": "write",
+  "capacity": {
+    "waiting": 200,
+    "workers": 1
+  },
+  "tracked": {
+    "route": "GET /api/v1/brands/{t}/early-booking-rules/copy-defaults/{operation}",
+    "attempts": 3,
+    "timeout": "2m",
+    "retain": "720h"
+  },
+  "audit": {
+    "action": "early-booking-rules.copied"
+  }
+}

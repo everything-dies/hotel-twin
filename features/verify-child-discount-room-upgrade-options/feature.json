@@ -1,0 +1,23 @@
+{
+  "work": "process",
+  "route": "POST /api/desk/v1/{t}/room-upgrade-options/verify-child-discount",
+  "tenant": {
+    "from": "path",
+    "param": "t"
+  },
+  "permission": "write",
+  "capacity": {
+    "waiting": 200,
+    "workers": 1
+  },
+  "isolation": "serializable",
+  "tracked": {
+    "route": "GET /api/desk/v1/{t}/room-upgrade-options/verify-child-discount/{operation}",
+    "attempts": 3,
+    "timeout": "2m",
+    "retain": "720h"
+  },
+  "audit": {
+    "action": "room-upgrade-options.verified"
+  }
+}

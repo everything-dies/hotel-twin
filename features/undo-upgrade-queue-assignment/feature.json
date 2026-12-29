@@ -1,0 +1,24 @@
+{
+  "work": "process",
+  "route": "POST /api/v1/brands/{t}/upgrade-queue/undo-assignment",
+  "tenant": {
+    "from": "none"
+  },
+  "roles": [
+    "franchise-admin"
+  ],
+  "fanout": "tenants",
+  "capacity": {
+    "waiting": 10,
+    "workers": 1
+  },
+  "tracked": {
+    "route": "GET /api/v1/brands/{t}/upgrade-queue/undo-assignment/{operation}",
+    "attempts": 3,
+    "timeout": "2m",
+    "retain": "720h"
+  },
+  "audit": {
+    "action": "upgrade-queue.undone"
+  }
+}

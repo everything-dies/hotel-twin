@@ -1,0 +1,11 @@
+{
+  "route": "PATCH /api/v1/brands/{t}/trials/variant-weight",
+  "tenant": {
+    "from": "path",
+    "param": "t"
+  },
+  "permission": "write",
+  "audit": {
+    "action": "trials.variant-weight-updated"
+  }
+}
