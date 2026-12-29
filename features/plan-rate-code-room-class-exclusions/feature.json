@@ -1,0 +1,6 @@
+{
+  "route": "GET /api/v3/brands/{t}/plans/{p}/rate-codes/{code}/room-class-exclusions",
+  "tenant": {"from": "path", "param": "t"},
+  "permission": "read",
+  "readonly": true
+}

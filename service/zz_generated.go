@@ -25,12 +25,16 @@ import (
 	deletestayrehearsal "example.com/hotel-twin/features/delete-stay-rehearsal"
 	deletetestarmbindings "example.com/hotel-twin/features/delete-test-arm-bindings"
 	destinationareas "example.com/hotel-twin/features/destination-areas"
+	draftupgrades "example.com/hotel-twin/features/draft-upgrades"
+	earlybookingguestsegments "example.com/hotel-twin/features/early-booking-guest-segments"
 	effectiverates "example.com/hotel-twin/features/effective-rates"
 	eligibleguests "example.com/hotel-twin/features/eligible-guests"
 	estimateboard "example.com/hotel-twin/features/estimate-board"
 	estimateboardamountv2 "example.com/hotel-twin/features/estimate-board-amount-v2"
 	forecasthistory "example.com/hotel-twin/features/forecast-history"
+	forecasthistoryvalues "example.com/hotel-twin/features/forecast-history-values"
 	groupbookingblocks "example.com/hotel-twin/features/group-booking-blocks"
+	groupbookingsplans "example.com/hotel-twin/features/group-bookings-plans"
 	guestsegmentsschema "example.com/hotel-twin/features/guest-segments-schema"
 	importchannelweights "example.com/hotel-twin/features/import-channel-weights"
 	listallotments "example.com/hotel-twin/features/list-allotments"
@@ -42,11 +46,18 @@ import (
 	listlinenboardrules "example.com/hotel-twin/features/list-linen-board-rules"
 	listmarkets "example.com/hotel-twin/features/list-markets"
 	listpettypes "example.com/hotel-twin/features/list-pet-types"
+	listplansv2 "example.com/hotel-twin/features/list-plans-v2"
 	listresortamenities "example.com/hotel-twin/features/list-resort-amenities"
 	listsandboxseasons "example.com/hotel-twin/features/list-sandbox-seasons"
 	listserviceboardrules "example.com/hotel-twin/features/list-service-board-rules"
 	listtrialshistory "example.com/hotel-twin/features/list-trials-history"
+	loyaltyexclusionconflicts "example.com/hotel-twin/features/loyalty-exclusion-conflicts"
 	mealpackages "example.com/hotel-twin/features/meal-packages"
+	plangroupbookingblocks "example.com/hotel-twin/features/plan-group-booking-blocks"
+	planmealpackages "example.com/hotel-twin/features/plan-meal-packages"
+	planmealpackagessummary "example.com/hotel-twin/features/plan-meal-packages-summary"
+	planratecodeloyaltyexclusions "example.com/hotel-twin/features/plan-rate-code-loyalty-exclusions"
+	planratecoderoomclassexclusions "example.com/hotel-twin/features/plan-rate-code-room-class-exclusions"
 	previewallotment "example.com/hotel-twin/features/preview-allotment"
 	previewmealpackages "example.com/hotel-twin/features/preview-meal-packages"
 	previewquote "example.com/hotel-twin/features/preview-quote"
@@ -63,7 +74,13 @@ import (
 	repairallotmentorder "example.com/hotel-twin/features/repair-allotment-order"
 	resendroompoolinvites "example.com/hotel-twin/features/resend-room-pool-invites"
 	retireallotment "example.com/hotel-twin/features/retire-allotment"
+	roomclassexclusionconflicts "example.com/hotel-twin/features/room-class-exclusion-conflicts"
+	roomclassupgradeimportrunvalues "example.com/hotel-twin/features/room-class-upgrade-import-run-values"
 	roomclassupgradeimportruns "example.com/hotel-twin/features/room-class-upgrade-import-runs"
+	roomclassupgradeloyaltyexclusions "example.com/hotel-twin/features/room-class-upgrade-loyalty-exclusions"
+	roomclassupgraderoomclassexclusions "example.com/hotel-twin/features/room-class-upgrade-room-class-exclusions"
+	roomclassupgradesquote "example.com/hotel-twin/features/room-class-upgrades-quote"
+	saveplantemplate "example.com/hotel-twin/features/save-plan-template"
 	seedsampleinventory "example.com/hotel-twin/features/seed-sample-inventory"
 	showbreakfastboardrule "example.com/hotel-twin/features/show-breakfast-board-rule"
 	showcancellationpolicy "example.com/hotel-twin/features/show-cancellation-policy"
@@ -130,12 +147,16 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		deletestayrehearsal.Mount,
 		deletetestarmbindings.Mount,
 		destinationareas.Mount,
+		draftupgrades.Mount,
+		earlybookingguestsegments.Mount,
 		effectiverates.Mount,
 		eligibleguests.Mount,
 		estimateboardamountv2.Mount,
 		estimateboard.Mount,
+		forecasthistoryvalues.Mount,
 		forecasthistory.Mount,
 		groupbookingblocks.Mount,
+		groupbookingsplans.Mount,
 		guestsegmentsschema.Mount,
 		importchannelweights.Mount,
 		listallotments.Mount,
@@ -147,11 +168,18 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		listlinenboardrules.Mount,
 		listmarkets.Mount,
 		listpettypes.Mount,
+		listplansv2.Mount,
 		listresortamenities.Mount,
 		listsandboxseasons.Mount,
 		listserviceboardrules.Mount,
 		listtrialshistory.Mount,
+		loyaltyexclusionconflicts.Mount,
 		mealpackages.Mount,
+		plangroupbookingblocks.Mount,
+		planmealpackagessummary.Mount,
+		planmealpackages.Mount,
+		planratecodeloyaltyexclusions.Mount,
+		planratecoderoomclassexclusions.Mount,
 		previewallotment.Mount,
 		previewmealpackages.Mount,
 		previewquote.Mount,
@@ -168,7 +196,13 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		repairallotmentorder.Mount,
 		resendroompoolinvites.Mount,
 		retireallotment.Mount,
+		roomclassexclusionconflicts.Mount,
+		roomclassupgradeimportrunvalues.Mount,
 		roomclassupgradeimportruns.Mount,
+		roomclassupgradeloyaltyexclusions.Mount,
+		roomclassupgraderoomclassexclusions.Mount,
+		roomclassupgradesquote.Mount,
+		saveplantemplate.Mount,
 		seedsampleinventory.Mount,
 		showbreakfastboardrule.Mount,
 		showcancellationpolicy.Mount,

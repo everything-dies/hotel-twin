@@ -1,0 +1,6 @@
+{
+  "route": "GET /api/v3/brands/{brand}/plans/{planId}/meal-packages/summary",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "read",
+  "readonly": true
+}

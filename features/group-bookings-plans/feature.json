@@ -1,0 +1,6 @@
+{
+  "route": "GET /api/v3/brands/{t}/group-bookings/plans",
+  "tenant": {"from": "path", "param": "t"},
+  "permission": "read",
+  "readonly": true
+}

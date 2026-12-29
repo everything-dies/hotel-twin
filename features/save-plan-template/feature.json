@@ -1,0 +1,6 @@
+{
+  "route": "POST /api/v3/brands/{t}/plans/{p}/save/template",
+  "tenant": {"from": "path", "param": "t"},
+  "permission": "read",
+  "readonly": true
+}
