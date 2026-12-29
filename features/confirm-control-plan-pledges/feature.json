@@ -1,0 +1,19 @@
+{
+  "route": "POST /api/portal/v1/brands/{brand}/room-pools/control-plan/pledges/{p}/confirm",
+  "auth": {
+    "kind": "hmac",
+    "maxSkew": "5m"
+  },
+  "roles": [
+    "partner"
+  ],
+  "tenant": {
+    "from": "path",
+    "param": "brand"
+  },
+  "permission": "write",
+  "status": 200,
+  "audit": {
+    "action": "control-plan-pledges.confirmed"
+  }
+}

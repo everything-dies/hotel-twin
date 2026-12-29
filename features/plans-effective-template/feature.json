@@ -1,0 +1,18 @@
+{
+  "route": "POST /api/v3/brands/{t}/plans/effective-template",
+  "tenant": {
+    "from": "path",
+    "param": "t"
+  },
+  "permission": "read",
+  "readonly": true,
+  "request": {
+    "format": "multipart",
+    "fileField": "file",
+    "maxBytes": 10485760,
+    "accept": [
+      "text/csv",
+      "application/octet-stream"
+    ]
+  }
+}

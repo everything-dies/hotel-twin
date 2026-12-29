@@ -1,0 +1,9 @@
+{
+  "route": "GET /api/v1/brands/{brand}/loyalty-exclusions",
+  "tenant": {
+    "from": "path",
+    "param": "brand"
+  },
+  "permission": "read",
+  "readonly": true
+}

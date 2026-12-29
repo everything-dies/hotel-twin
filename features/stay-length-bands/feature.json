@@ -1,0 +1,15 @@
+{
+  "route": "GET /api/v1/brands/{brand}/stay-length/bands",
+  "tenant": {
+    "from": "path",
+    "param": "brand"
+  },
+  "permission": "read",
+  "readonly": true,
+  "flags": [
+    "stay-length-bands-from-table"
+  ],
+  "files": [
+    "templates"
+  ]
+}

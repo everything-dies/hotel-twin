@@ -1,0 +1,13 @@
+{
+  "route": "POST /api/v1/brands/{t}/trials/history/restore",
+  "tenant": {
+    "from": "path",
+    "param": "t"
+  },
+  "permission": "read",
+  "readonly": true,
+  "cache": {
+    "ttl": "30s",
+    "entries": 2000
+  }
+}

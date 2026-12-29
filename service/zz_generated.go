@@ -9,6 +9,7 @@ import (
 	blockavailability "example.com/hotel-twin/features/block-availability"
 	changecancellationpolicy "example.com/hotel-twin/features/change-cancellation-policy"
 	changeplan "example.com/hotel-twin/features/change-plan"
+	confirmcontrolplanpledges "example.com/hotel-twin/features/confirm-control-plan-pledges"
 	createcancellationpolicy "example.com/hotel-twin/features/create-cancellation-policy"
 	createcontrolplanpledges "example.com/hotel-twin/features/create-control-plan-pledges"
 	createplan "example.com/hotel-twin/features/create-plan"
@@ -33,10 +34,13 @@ import (
 	estimateboardamountv2 "example.com/hotel-twin/features/estimate-board-amount-v2"
 	forecasthistory "example.com/hotel-twin/features/forecast-history"
 	forecasthistoryvalues "example.com/hotel-twin/features/forecast-history-values"
+	forecastsimports "example.com/hotel-twin/features/forecasts-imports"
 	groupbookingblocks "example.com/hotel-twin/features/group-booking-blocks"
 	groupbookingsplans "example.com/hotel-twin/features/group-bookings-plans"
+	guestsegmentsimports "example.com/hotel-twin/features/guest-segments-imports"
 	guestsegmentsschema "example.com/hotel-twin/features/guest-segments-schema"
 	importchannelweights "example.com/hotel-twin/features/import-channel-weights"
+	importtestarmbindings "example.com/hotel-twin/features/import-test-arm-bindings"
 	listallotments "example.com/hotel-twin/features/list-allotments"
 	listbreakfastboardrules "example.com/hotel-twin/features/list-breakfast-board-rules"
 	listcancellationpolicies "example.com/hotel-twin/features/list-cancellation-policies"
@@ -49,6 +53,7 @@ import (
 	listextrachildboardrules "example.com/hotel-twin/features/list-extra-child-board-rules"
 	listlatecheckoutrules "example.com/hotel-twin/features/list-late-check-out-rules"
 	listlinenboardrules "example.com/hotel-twin/features/list-linen-board-rules"
+	listloyaltyexclusions "example.com/hotel-twin/features/list-loyalty-exclusions"
 	listmarkets "example.com/hotel-twin/features/list-markets"
 	listmemberdiscountrules "example.com/hotel-twin/features/list-member-discount-rules"
 	listnonrefundablerules "example.com/hotel-twin/features/list-nonrefundable-rules"
@@ -57,8 +62,10 @@ import (
 	listplansv2 "example.com/hotel-twin/features/list-plans-v2"
 	listpropertyrefundpolicies "example.com/hotel-twin/features/list-property-refund-policies"
 	listresortamenities "example.com/hotel-twin/features/list-resort-amenities"
+	listresortlevies "example.com/hotel-twin/features/list-resort-levies"
 	listresortlevyrevisions "example.com/hotel-twin/features/list-resort-levy-revisions"
 	listresortlevyrevisionsv2 "example.com/hotel-twin/features/list-resort-levy-revisions-v2"
+	listroomclassexclusions "example.com/hotel-twin/features/list-room-class-exclusions"
 	listsandboxseasons "example.com/hotel-twin/features/list-sandbox-seasons"
 	listseasons "example.com/hotel-twin/features/list-seasons"
 	listserviceboardrules "example.com/hotel-twin/features/list-service-board-rules"
@@ -74,6 +81,10 @@ import (
 	planmealpackagessummary "example.com/hotel-twin/features/plan-meal-packages-summary"
 	planratecodeloyaltyexclusions "example.com/hotel-twin/features/plan-rate-code-loyalty-exclusions"
 	planratecoderoomclassexclusions "example.com/hotel-twin/features/plan-rate-code-room-class-exclusions"
+	planseffectivetemplate "example.com/hotel-twin/features/plans-effective-template"
+	plansimports "example.com/hotel-twin/features/plans-imports"
+	portalcontrolplanpledgesimports "example.com/hotel-twin/features/portal-control-plan-pledges-imports"
+	portalroompoolcontrolplanforecasts "example.com/hotel-twin/features/portal-room-pool-control-plan-forecasts"
 	previewallotment "example.com/hotel-twin/features/preview-allotment"
 	previewmealpackages "example.com/hotel-twin/features/preview-meal-packages"
 	previewquote "example.com/hotel-twin/features/preview-quote"
@@ -89,14 +100,18 @@ import (
 	receiveearlybookingrules "example.com/hotel-twin/features/receive-early-booking-rules"
 	repairallotmentorder "example.com/hotel-twin/features/repair-allotment-order"
 	resendroompoolinvites "example.com/hotel-twin/features/resend-room-pool-invites"
+	resortleviesimports "example.com/hotel-twin/features/resort-levies-imports"
+	restoretrialhistory "example.com/hotel-twin/features/restore-trial-history"
 	retireallotment "example.com/hotel-twin/features/retire-allotment"
 	roomclassexclusionconflicts "example.com/hotel-twin/features/room-class-exclusion-conflicts"
 	roomclassupgradeimportrunvalues "example.com/hotel-twin/features/room-class-upgrade-import-run-values"
 	roomclassupgradeimportruns "example.com/hotel-twin/features/room-class-upgrade-import-runs"
 	roomclassupgradeloyaltyexclusions "example.com/hotel-twin/features/room-class-upgrade-loyalty-exclusions"
 	roomclassupgraderoomclassexclusions "example.com/hotel-twin/features/room-class-upgrade-room-class-exclusions"
+	roomclassupgradesimports "example.com/hotel-twin/features/room-class-upgrades-imports"
 	roomclassupgradesquote "example.com/hotel-twin/features/room-class-upgrades-quote"
 	saveplantemplate "example.com/hotel-twin/features/save-plan-template"
+	searchtrials "example.com/hotel-twin/features/search-trials"
 	seedsampleinventory "example.com/hotel-twin/features/seed-sample-inventory"
 	showbreakfastboardrule "example.com/hotel-twin/features/show-breakfast-board-rule"
 	showcancellationpolicy "example.com/hotel-twin/features/show-cancellation-policy"
@@ -126,7 +141,13 @@ import (
 	showtrial "example.com/hotel-twin/features/show-trial"
 	showupgradeprice "example.com/hotel-twin/features/show-upgrade-price"
 	showweekendrule "example.com/hotel-twin/features/show-weekend-rule"
+	staylengthbands "example.com/hotel-twin/features/stay-length-bands"
+	stayrehearsalsimports "example.com/hotel-twin/features/stay-rehearsals-imports"
 	trialhistory "example.com/hotel-twin/features/trial-history"
+	trialsallocation "example.com/hotel-twin/features/trials-allocation"
+	trialspause "example.com/hotel-twin/features/trials-pause"
+	trialsroompools "example.com/hotel-twin/features/trials-room-pools"
+	updatechannelweights "example.com/hotel-twin/features/update-channel-weights"
 	"github.com/everything-dies/mechanization-takes-command/factory"
 	"github.com/everything-dies/mechanization-takes-command/platform"
 )
@@ -147,6 +168,7 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		blockavailability.Mount,
 		changecancellationpolicy.Mount,
 		changeplan.Mount,
+		confirmcontrolplanpledges.Mount,
 		createcancellationpolicy.Mount,
 		createcontrolplanpledges.Mount,
 		createplan.Mount,
@@ -171,10 +193,13 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		estimateboard.Mount,
 		forecasthistoryvalues.Mount,
 		forecasthistory.Mount,
+		forecastsimports.Mount,
 		groupbookingblocks.Mount,
 		groupbookingsplans.Mount,
+		guestsegmentsimports.Mount,
 		guestsegmentsschema.Mount,
 		importchannelweights.Mount,
+		importtestarmbindings.Mount,
 		listallotments.Mount,
 		listbreakfastboardrules.Mount,
 		listcancellationpoliciesv2.Mount,
@@ -187,6 +212,7 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		listextrachildboardrules.Mount,
 		listlatecheckoutrules.Mount,
 		listlinenboardrules.Mount,
+		listloyaltyexclusions.Mount,
 		listmarkets.Mount,
 		listmemberdiscountrules.Mount,
 		listnonrefundablerules.Mount,
@@ -195,8 +221,10 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		listplansv2.Mount,
 		listpropertyrefundpolicies.Mount,
 		listresortamenities.Mount,
+		listresortlevies.Mount,
 		listresortlevyrevisionsv2.Mount,
 		listresortlevyrevisions.Mount,
+		listroomclassexclusions.Mount,
 		listsandboxseasons.Mount,
 		listseasons.Mount,
 		listserviceboardrules.Mount,
@@ -212,6 +240,10 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		planmealpackages.Mount,
 		planratecodeloyaltyexclusions.Mount,
 		planratecoderoomclassexclusions.Mount,
+		planseffectivetemplate.Mount,
+		plansimports.Mount,
+		portalcontrolplanpledgesimports.Mount,
+		portalroompoolcontrolplanforecasts.Mount,
 		previewallotment.Mount,
 		previewmealpackages.Mount,
 		previewquote.Mount,
@@ -227,14 +259,18 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		receiveearlybookingrules.Mount,
 		repairallotmentorder.Mount,
 		resendroompoolinvites.Mount,
+		resortleviesimports.Mount,
+		restoretrialhistory.Mount,
 		retireallotment.Mount,
 		roomclassexclusionconflicts.Mount,
 		roomclassupgradeimportrunvalues.Mount,
 		roomclassupgradeimportruns.Mount,
 		roomclassupgradeloyaltyexclusions.Mount,
 		roomclassupgraderoomclassexclusions.Mount,
+		roomclassupgradesimports.Mount,
 		roomclassupgradesquote.Mount,
 		saveplantemplate.Mount,
+		searchtrials.Mount,
 		seedsampleinventory.Mount,
 		showbreakfastboardrule.Mount,
 		showcancellationpolicy.Mount,
@@ -264,7 +300,13 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		showtrial.Mount,
 		showupgradeprice.Mount,
 		showweekendrule.Mount,
+		staylengthbands.Mount,
+		stayrehearsalsimports.Mount,
 		trialhistory.Mount,
+		trialsallocation.Mount,
+		trialspause.Mount,
+		trialsroompools.Mount,
+		updatechannelweights.Mount,
 		func(_ *factory.Runtime, service *factory.Service, _ app.Services) error {
 			service.OutboxRoutes["allotment.requested"] = []string{"allotment-requests"}
 			service.OutboxRoutes["audit"] = []string{"audit"}

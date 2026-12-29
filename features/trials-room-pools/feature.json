@@ -1,0 +1,9 @@
+{
+  "route": "POST /api/v1/brands/{t}/trials/room-pools",
+  "tenant": {
+    "from": "path",
+    "param": "t"
+  },
+  "permission": "read",
+  "readonly": true
+}

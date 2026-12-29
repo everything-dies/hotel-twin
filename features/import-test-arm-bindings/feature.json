@@ -1,0 +1,21 @@
+{
+  "route": "POST /api/v1/brands/{t}/test-arm-binding",
+  "tenant": {
+    "from": "path",
+    "param": "t"
+  },
+  "permission": "write",
+  "status": 201,
+  "request": {
+    "format": "multipart",
+    "fileField": "file",
+    "maxBytes": 10485760,
+    "accept": [
+      "text/csv",
+      "application/octet-stream"
+    ]
+  },
+  "audit": {
+    "action": "test-arm-bindings.imported"
+  }
+}

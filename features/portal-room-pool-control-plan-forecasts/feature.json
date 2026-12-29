@@ -1,0 +1,16 @@
+{
+  "route": "GET /api/portal/brands/{brand}/room-pools/{p}/control-plan/forecasts",
+  "auth": {
+    "kind": "hmac",
+    "maxSkew": "5m"
+  },
+  "roles": [
+    "partner"
+  ],
+  "tenant": {
+    "from": "path",
+    "param": "brand"
+  },
+  "permission": "read",
+  "readonly": true
+}
