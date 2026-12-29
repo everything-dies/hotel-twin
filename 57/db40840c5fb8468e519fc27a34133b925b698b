@@ -1,0 +1,23 @@
+.github/workflows/ci.yml
+  s_f572e7421f8970::t_3e8790b5a304af 1-41
+README.md
+  s_f572e7421f8970::t_591d317bfc02f5 1-39
+lint.sh
+  s_f572e7421f8970::t_94d1f419aed542 1-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "57db40840c5fb8468e519fc27a34133b925b698b",
+  "prompts": {},
+  "sessions": {
+    "s_f572e7421f8970": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a273e1-878c-74d2-8b30-7cca6be9e340",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
