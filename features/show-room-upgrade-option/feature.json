@@ -1,0 +1,13 @@
+{
+  "route": "GET /api/desk/v1/{brand}/room-upgrade-options/{id}",
+  "tenant": {
+    "from": "path",
+    "param": "brand"
+  },
+  "permission": "read",
+  "resource": {
+    "row": "room_upgrade_options",
+    "param": "id"
+  },
+  "readonly": true
+}

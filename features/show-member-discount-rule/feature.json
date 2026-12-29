@@ -1,0 +1,13 @@
+{
+  "route": "GET /api/v1/brands/{brand}/member-discount-rules/{id}",
+  "tenant": {
+    "from": "path",
+    "param": "brand"
+  },
+  "permission": "read",
+  "resource": {
+    "row": "member_discount_rules",
+    "param": "id"
+  },
+  "readonly": true
+}

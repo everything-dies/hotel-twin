@@ -65,8 +65,34 @@ import (
 	retireallotment "example.com/hotel-twin/features/retire-allotment"
 	roomclassupgradeimportruns "example.com/hotel-twin/features/room-class-upgrade-import-runs"
 	seedsampleinventory "example.com/hotel-twin/features/seed-sample-inventory"
+	showbreakfastboardrule "example.com/hotel-twin/features/show-breakfast-board-rule"
 	showcancellationpolicy "example.com/hotel-twin/features/show-cancellation-policy"
+	showcleaningboardrule "example.com/hotel-twin/features/show-cleaning-board-rule"
+	showcontrolrules "example.com/hotel-twin/features/show-control-rules"
+	showearlybookingrule "example.com/hotel-twin/features/show-early-booking-rule"
+	showextrachildboardrule "example.com/hotel-twin/features/show-extra-child-board-rule"
+	showforecast "example.com/hotel-twin/features/show-forecast"
+	showguestsegment "example.com/hotel-twin/features/show-guest-segment"
+	showlatecheckoutrule "example.com/hotel-twin/features/show-late-check-out-rule"
+	showlinenboardrule "example.com/hotel-twin/features/show-linen-board-rule"
+	showloyaltyexclusion "example.com/hotel-twin/features/show-loyalty-exclusion"
+	showmemberdiscountrule "example.com/hotel-twin/features/show-member-discount-rule"
+	shownonrefundablerule "example.com/hotel-twin/features/show-nonrefundable-rule"
+	showpetboardingboardrule "example.com/hotel-twin/features/show-pet-boarding-board-rule"
+	showplan "example.com/hotel-twin/features/show-plan"
+	showplanchangerequests "example.com/hotel-twin/features/show-plan-change-requests"
+	showplanv3 "example.com/hotel-twin/features/show-plan-v3"
+	showresortlevy "example.com/hotel-twin/features/show-resort-levy"
+	showresortlevyv2 "example.com/hotel-twin/features/show-resort-levy-v2"
+	showroomclassexclusion "example.com/hotel-twin/features/show-room-class-exclusion"
+	showroomclassupgrade "example.com/hotel-twin/features/show-room-class-upgrade"
+	showroomupgradeoption "example.com/hotel-twin/features/show-room-upgrade-option"
 	showsandboxroom "example.com/hotel-twin/features/show-sandbox-room"
+	showserviceboardrule "example.com/hotel-twin/features/show-service-board-rule"
+	showstaylengthbandexception "example.com/hotel-twin/features/show-stay-length-band-exception"
+	showtrial "example.com/hotel-twin/features/show-trial"
+	showupgradeprice "example.com/hotel-twin/features/show-upgrade-price"
+	showweekendrule "example.com/hotel-twin/features/show-weekend-rule"
 	trialhistory "example.com/hotel-twin/features/trial-history"
 	"github.com/everything-dies/mechanization-takes-command/factory"
 	"github.com/everything-dies/mechanization-takes-command/platform"
@@ -144,8 +170,34 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		retireallotment.Mount,
 		roomclassupgradeimportruns.Mount,
 		seedsampleinventory.Mount,
+		showbreakfastboardrule.Mount,
 		showcancellationpolicy.Mount,
+		showcleaningboardrule.Mount,
+		showcontrolrules.Mount,
+		showearlybookingrule.Mount,
+		showextrachildboardrule.Mount,
+		showforecast.Mount,
+		showguestsegment.Mount,
+		showlatecheckoutrule.Mount,
+		showlinenboardrule.Mount,
+		showloyaltyexclusion.Mount,
+		showmemberdiscountrule.Mount,
+		shownonrefundablerule.Mount,
+		showpetboardingboardrule.Mount,
+		showplanchangerequests.Mount,
+		showplanv3.Mount,
+		showplan.Mount,
+		showresortlevyv2.Mount,
+		showresortlevy.Mount,
+		showroomclassexclusion.Mount,
+		showroomclassupgrade.Mount,
+		showroomupgradeoption.Mount,
 		showsandboxroom.Mount,
+		showserviceboardrule.Mount,
+		showstaylengthbandexception.Mount,
+		showtrial.Mount,
+		showupgradeprice.Mount,
+		showweekendrule.Mount,
 		trialhistory.Mount,
 		func(_ *factory.Runtime, service *factory.Service, _ app.Services) error {
 			service.OutboxRoutes["allotment.requested"] = []string{"allotment-requests"}

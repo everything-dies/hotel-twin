@@ -1,0 +1,13 @@
+{
+  "route": "GET /api/v1/brands/{brand}/upgrade-prices/{id}",
+  "tenant": {
+    "from": "path",
+    "param": "brand"
+  },
+  "permission": "read",
+  "resource": {
+    "row": "upgrade_prices",
+    "param": "id"
+  },
+  "readonly": true
+}

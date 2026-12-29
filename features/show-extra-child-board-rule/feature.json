@@ -1,0 +1,13 @@
+{
+  "route": "GET /api/v1/brands/{brand}/extra-child-board-rules/{id}",
+  "tenant": {
+    "from": "path",
+    "param": "brand"
+  },
+  "permission": "read",
+  "resource": {
+    "row": "extra_child_board_rules",
+    "param": "id"
+  },
+  "readonly": true
+}

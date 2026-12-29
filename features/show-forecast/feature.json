@@ -1,0 +1,13 @@
+{
+  "route": "GET /api/v1/brands/{brand}/forecasts/{id}",
+  "tenant": {
+    "from": "path",
+    "param": "brand"
+  },
+  "permission": "read",
+  "resource": {
+    "row": "forecasts",
+    "param": "id"
+  },
+  "readonly": true
+}
