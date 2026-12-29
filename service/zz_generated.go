@@ -7,17 +7,50 @@ import (
 	"example.com/hotel-twin/app"
 	allotments "example.com/hotel-twin/features/allotments"
 	blockavailability "example.com/hotel-twin/features/block-availability"
+	changebreakfastboardrule "example.com/hotel-twin/features/change-breakfast-board-rule"
 	changecancellationpolicy "example.com/hotel-twin/features/change-cancellation-policy"
+	changecleaningboardrule "example.com/hotel-twin/features/change-cleaning-board-rule"
+	changecontrolrules "example.com/hotel-twin/features/change-control-rules"
+	changeearlybookingrule "example.com/hotel-twin/features/change-early-booking-rule"
+	changeextrachildboardrule "example.com/hotel-twin/features/change-extra-child-board-rule"
+	changeguestsegment "example.com/hotel-twin/features/change-guest-segment"
+	changelatecheckoutrule "example.com/hotel-twin/features/change-late-check-out-rule"
+	changelinenboardrule "example.com/hotel-twin/features/change-linen-board-rule"
+	changeloyaltyexclusion "example.com/hotel-twin/features/change-loyalty-exclusion"
+	changememberdiscountrule "example.com/hotel-twin/features/change-member-discount-rule"
+	changenonrefundablerule "example.com/hotel-twin/features/change-nonrefundable-rule"
+	changepetboardingboardrule "example.com/hotel-twin/features/change-pet-boarding-board-rule"
 	changeplan "example.com/hotel-twin/features/change-plan"
+	changeresortlevy "example.com/hotel-twin/features/change-resort-levy"
+	changeroomclassexclusion "example.com/hotel-twin/features/change-room-class-exclusion"
+	changeserviceboardrule "example.com/hotel-twin/features/change-service-board-rule"
+	changeweekendrule "example.com/hotel-twin/features/change-weekend-rule"
 	confirmcontrolplanpledges "example.com/hotel-twin/features/confirm-control-plan-pledges"
+	createbreakfastboardrule "example.com/hotel-twin/features/create-breakfast-board-rule"
 	createcancellationpolicy "example.com/hotel-twin/features/create-cancellation-policy"
+	createcleaningboardrule "example.com/hotel-twin/features/create-cleaning-board-rule"
 	createcontrolplanpledges "example.com/hotel-twin/features/create-control-plan-pledges"
+	createearlybookingrule "example.com/hotel-twin/features/create-early-booking-rule"
+	createextrachildboardrule "example.com/hotel-twin/features/create-extra-child-board-rule"
+	createguestsegment "example.com/hotel-twin/features/create-guest-segment"
+	createlatecheckoutrule "example.com/hotel-twin/features/create-late-check-out-rule"
+	createlinenboardrule "example.com/hotel-twin/features/create-linen-board-rule"
+	createloyaltyexclusion "example.com/hotel-twin/features/create-loyalty-exclusion"
+	creatememberdiscountrule "example.com/hotel-twin/features/create-member-discount-rule"
+	createnonrefundablerule "example.com/hotel-twin/features/create-nonrefundable-rule"
+	createpetboardingboardrule "example.com/hotel-twin/features/create-pet-boarding-board-rule"
 	createplan "example.com/hotel-twin/features/create-plan"
+	createresortlevy "example.com/hotel-twin/features/create-resort-levy"
+	createroomclassexclusion "example.com/hotel-twin/features/create-room-class-exclusion"
 	createroomclassupgrade "example.com/hotel-twin/features/create-room-class-upgrade"
 	createsandboxroom "example.com/hotel-twin/features/create-sandbox-room"
 	createsandboxseason "example.com/hotel-twin/features/create-sandbox-season"
+	createserviceboardrule "example.com/hotel-twin/features/create-service-board-rule"
+	createtsevendayestimate "example.com/hotel-twin/features/create-seven-day-estimate"
 	createstayrehearsal "example.com/hotel-twin/features/create-stay-rehearsal"
 	createupgradeprice "example.com/hotel-twin/features/create-upgrade-price"
+	createweekendrule "example.com/hotel-twin/features/create-weekend-rule"
+	createyieldprojection "example.com/hotel-twin/features/create-yield-projection"
 	currencies "example.com/hotel-twin/features/currencies"
 	currencyoptions "example.com/hotel-twin/features/currency-options"
 	deletecancellationpolicy "example.com/hotel-twin/features/delete-cancellation-policy"
@@ -147,6 +180,7 @@ import (
 	trialsallocation "example.com/hotel-twin/features/trials-allocation"
 	trialspause "example.com/hotel-twin/features/trials-pause"
 	trialsroompools "example.com/hotel-twin/features/trials-room-pools"
+	undotestarmbindings "example.com/hotel-twin/features/undo-test-arm-bindings"
 	updatechannelweights "example.com/hotel-twin/features/update-channel-weights"
 	"github.com/everything-dies/mechanization-takes-command/factory"
 	"github.com/everything-dies/mechanization-takes-command/platform"
@@ -166,17 +200,50 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 	return factory.BuildWithServices(deps, services,
 		allotments.Mount,
 		blockavailability.Mount,
+		changebreakfastboardrule.Mount,
 		changecancellationpolicy.Mount,
+		changecleaningboardrule.Mount,
+		changecontrolrules.Mount,
+		changeearlybookingrule.Mount,
+		changeextrachildboardrule.Mount,
+		changeguestsegment.Mount,
+		changelatecheckoutrule.Mount,
+		changelinenboardrule.Mount,
+		changeloyaltyexclusion.Mount,
+		changememberdiscountrule.Mount,
+		changenonrefundablerule.Mount,
+		changepetboardingboardrule.Mount,
 		changeplan.Mount,
+		changeresortlevy.Mount,
+		changeroomclassexclusion.Mount,
+		changeserviceboardrule.Mount,
+		changeweekendrule.Mount,
 		confirmcontrolplanpledges.Mount,
+		createbreakfastboardrule.Mount,
 		createcancellationpolicy.Mount,
+		createcleaningboardrule.Mount,
 		createcontrolplanpledges.Mount,
+		createearlybookingrule.Mount,
+		createextrachildboardrule.Mount,
+		createguestsegment.Mount,
+		createlatecheckoutrule.Mount,
+		createlinenboardrule.Mount,
+		createloyaltyexclusion.Mount,
+		creatememberdiscountrule.Mount,
+		createnonrefundablerule.Mount,
+		createpetboardingboardrule.Mount,
 		createplan.Mount,
+		createresortlevy.Mount,
+		createroomclassexclusion.Mount,
 		createroomclassupgrade.Mount,
 		createsandboxroom.Mount,
 		createsandboxseason.Mount,
+		createserviceboardrule.Mount,
+		createtsevendayestimate.Mount,
 		createstayrehearsal.Mount,
 		createupgradeprice.Mount,
+		createweekendrule.Mount,
+		createyieldprojection.Mount,
 		currencies.Mount,
 		currencyoptions.Mount,
 		deletecancellationpolicy.Mount,
@@ -306,6 +373,7 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		trialsallocation.Mount,
 		trialspause.Mount,
 		trialsroompools.Mount,
+		undotestarmbindings.Mount,
 		updatechannelweights.Mount,
 		func(_ *factory.Runtime, service *factory.Service, _ app.Services) error {
 			service.OutboxRoutes["allotment.requested"] = []string{"allotment-requests"}

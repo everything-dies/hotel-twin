@@ -1,0 +1,6 @@
+{
+  "route": "PATCH /api/v1/brands/{brand}/control-rules",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "audit": {"action": "control-rules.changed"}
+}

@@ -1,0 +1,8 @@
+{
+  "route": "PUT /api/v1/brands/{brand}/member-discount-rules/{id}",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "resource": {"row": "member_discount_rules", "param": "id"},
+  "work": "apply",
+  "audit": {"action": "member-discount-rule.changed"}
+}

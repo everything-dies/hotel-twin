@@ -1,0 +1,8 @@
+{
+  "route": "PUT /api/v1/brands/{brand}/linen-board-rules/{id}",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "resource": {"row": "linen_board_rules", "param": "id"},
+  "work": "apply",
+  "audit": {"action": "linen-board-rule.changed"}
+}

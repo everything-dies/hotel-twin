@@ -1,0 +1,8 @@
+{
+  "route": "PUT /api/v1/brands/{brand}/service-board-rules/{id}",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "resource": {"row": "service_board_rules", "param": "id"},
+  "work": "apply",
+  "audit": {"action": "service-board-rule.changed"}
+}

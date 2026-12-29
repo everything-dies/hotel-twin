@@ -1,0 +1,8 @@
+{
+  "route": "PUT /api/v1/brands/{brand}/loyalty-exclusions/{id}",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "resource": {"row": "loyalty_exclusions", "param": "id"},
+  "work": "apply",
+  "audit": {"action": "loyalty-exclusion.changed"}
+}

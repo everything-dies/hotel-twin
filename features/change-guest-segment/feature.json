@@ -1,0 +1,8 @@
+{
+  "route": "PATCH /api/v1/brands/{brand}/early-booking-rules/guest-segments/{id}",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "resource": {"row": "guest_segments", "param": "id"},
+  "work": "apply",
+  "audit": {"action": "guest-segment.changed"}
+}

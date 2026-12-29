@@ -1,0 +1,7 @@
+{
+  "route": "POST /api/v1/brands/{t}/undo-test-arm-bindings",
+  "tenant": {"from": "path", "param": "t"},
+  "permission": "write",
+  "status": 201,
+  "audit": {"action": "test-arm-bindings.copied"}
+}

@@ -1,0 +1,8 @@
+{
+  "route": "PUT /api/v1/brands/{brand}/late-check-out-rules/{id}",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "resource": {"row": "late_check_out_rules", "param": "id"},
+  "work": "apply",
+  "audit": {"action": "late-check-out-rule.changed"}
+}

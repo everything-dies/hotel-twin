@@ -1,0 +1,8 @@
+{
+  "route": "PUT /api/v1/brands/{brand}/weekend-rules/{id}",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "resource": {"row": "weekend_rules", "param": "id"},
+  "work": "apply",
+  "audit": {"action": "weekend-rule.changed"}
+}

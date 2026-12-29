@@ -1,0 +1,8 @@
+{
+  "route": "PUT /api/v1/brands/{brand}/room-class-exclusions/{id}",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "resource": {"row": "room_class_exclusions", "param": "id"},
+  "work": "apply",
+  "audit": {"action": "room-class-exclusion.changed"}
+}

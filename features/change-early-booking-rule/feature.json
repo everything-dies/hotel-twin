@@ -1,0 +1,8 @@
+{
+  "route": "PUT /api/v1/brands/{brand}/early-booking-rules/{id}",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "resource": {"row": "early_booking_rules", "param": "id"},
+  "work": "apply",
+  "audit": {"action": "early-booking-rule.changed"}
+}
