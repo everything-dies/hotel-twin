@@ -1,0 +1,14 @@
+{
+  "route": "GET /api/v1/brands/{brand}/eligible-loyalty/guests",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "read",
+  "work": "list",
+  "list": {
+    "row": "eligible_loyalty_guests",
+    "sorts": {"guest_code": ["guest_code"]},
+    "sort": "guest_code",
+    "size": 50,
+    "max": 200,
+    "count": true
+  }
+}

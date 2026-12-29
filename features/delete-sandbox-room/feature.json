@@ -1,0 +1,8 @@
+{
+  "route": "DELETE /api/v1/sandbox/room",
+  "environments": ["local", "test"],
+  "tenant": {"from": "token"},
+  "permission": "write",
+  "audit": false,
+  "request": {"format": "json", "maxBytes": 1048576}
+}

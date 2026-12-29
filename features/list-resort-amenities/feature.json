@@ -1,0 +1,15 @@
+{
+  "route": "GET /api/v1/brands/{brand}/resort-amenities",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "read",
+  "work": "list",
+  "shared": ["resort_amenities"],
+  "list": {
+    "row": "resort_amenities",
+    "sorts": {"name": ["name"]},
+    "sort": "name",
+    "size": 50,
+    "max": 200,
+    "count": true
+  }
+}

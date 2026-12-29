@@ -1,0 +1,7 @@
+{
+  "route": "POST /api/v1/brands/{brand}/room-class-upgrades/rebuild-ranks",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "work": "ask",
+  "calls": {"quote-engine": {"attempts": 2}}
+}

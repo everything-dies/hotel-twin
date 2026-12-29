@@ -1,0 +1,8 @@
+{
+  "route": "GET /api/v1/sandbox/seasons",
+  "environments": ["local", "test"],
+  "tenant": {"from": "none"},
+  "roles": ["sandbox-admin"],
+  "readonly": true,
+  "shared": ["seasons"]
+}

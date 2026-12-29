@@ -1,0 +1,9 @@
+{
+  "route": "POST /api/v1/sandbox/seasons",
+  "environments": ["local", "test"],
+  "tenant": {"from": "none"},
+  "roles": ["sandbox-admin"],
+  "audit": false,
+  "shared": ["seasons", "season_windows"],
+  "request": {"format": "json", "maxBytes": 1048576}
+}

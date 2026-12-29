@@ -1,0 +1,14 @@
+{
+  "route": "GET /api/v1/brands/{brand}/child-ages",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "read",
+  "work": "list",
+  "list": {
+    "row": "child_ages",
+    "sorts": {"label": ["label"]},
+    "sort": "label",
+    "size": 50,
+    "max": 200,
+    "count": true
+  }
+}

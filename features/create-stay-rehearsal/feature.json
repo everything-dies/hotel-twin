@@ -1,0 +1,8 @@
+{
+  "route": "POST /api/v1/sandbox/stay-rehearsals",
+  "environments": ["local", "test"],
+  "tenant": {"from": "token"},
+  "permission": "write",
+  "audit": false,
+  "request": {"format": "json", "maxBytes": 1048576}
+}

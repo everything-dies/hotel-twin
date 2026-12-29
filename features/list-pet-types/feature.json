@@ -1,0 +1,14 @@
+{
+  "route": "GET /api/v1/brands/{brand}/pet-types",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "read",
+  "work": "list",
+  "list": {
+    "row": "pet_types",
+    "sorts": {"name": ["name"]},
+    "sort": "name",
+    "size": 50,
+    "max": 200,
+    "count": true
+  }
+}

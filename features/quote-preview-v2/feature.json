@@ -1,0 +1,7 @@
+{
+  "route": "POST /api/v2/brands/{brand}/quote-engine/preview",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "read",
+  "work": "ask",
+  "calls": {"quote-engine": {"attempts": 2}}
+}

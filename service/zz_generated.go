@@ -13,25 +13,60 @@ import (
 	createcontrolplanpledges "example.com/hotel-twin/features/create-control-plan-pledges"
 	createplan "example.com/hotel-twin/features/create-plan"
 	createroomclassupgrade "example.com/hotel-twin/features/create-room-class-upgrade"
+	createsandboxroom "example.com/hotel-twin/features/create-sandbox-room"
+	createsandboxseason "example.com/hotel-twin/features/create-sandbox-season"
+	createstayrehearsal "example.com/hotel-twin/features/create-stay-rehearsal"
 	createupgradeprice "example.com/hotel-twin/features/create-upgrade-price"
+	currencies "example.com/hotel-twin/features/currencies"
+	currencyoptions "example.com/hotel-twin/features/currency-options"
 	deletecancellationpolicy "example.com/hotel-twin/features/delete-cancellation-policy"
+	deletesandboxroom "example.com/hotel-twin/features/delete-sandbox-room"
+	deletesandboxseason "example.com/hotel-twin/features/delete-sandbox-season"
+	deletestayrehearsal "example.com/hotel-twin/features/delete-stay-rehearsal"
 	deletetestarmbindings "example.com/hotel-twin/features/delete-test-arm-bindings"
 	destinationareas "example.com/hotel-twin/features/destination-areas"
 	effectiverates "example.com/hotel-twin/features/effective-rates"
+	eligibleguests "example.com/hotel-twin/features/eligible-guests"
 	estimateboard "example.com/hotel-twin/features/estimate-board"
+	estimateboardamountv2 "example.com/hotel-twin/features/estimate-board-amount-v2"
+	forecasthistory "example.com/hotel-twin/features/forecast-history"
 	groupbookingblocks "example.com/hotel-twin/features/group-booking-blocks"
+	guestsegmentsschema "example.com/hotel-twin/features/guest-segments-schema"
 	importchannelweights "example.com/hotel-twin/features/import-channel-weights"
 	listallotments "example.com/hotel-twin/features/list-allotments"
+	listbreakfastboardrules "example.com/hotel-twin/features/list-breakfast-board-rules"
 	listcancellationpolicies "example.com/hotel-twin/features/list-cancellation-policies"
+	listchildages "example.com/hotel-twin/features/list-child-ages"
+	listcleaningboardrules "example.com/hotel-twin/features/list-cleaning-board-rules"
+	listeligibleloyaltyguests "example.com/hotel-twin/features/list-eligible-loyalty-guests"
+	listlinenboardrules "example.com/hotel-twin/features/list-linen-board-rules"
+	listmarkets "example.com/hotel-twin/features/list-markets"
+	listpettypes "example.com/hotel-twin/features/list-pet-types"
+	listresortamenities "example.com/hotel-twin/features/list-resort-amenities"
+	listsandboxseasons "example.com/hotel-twin/features/list-sandbox-seasons"
+	listserviceboardrules "example.com/hotel-twin/features/list-service-board-rules"
+	listtrialshistory "example.com/hotel-twin/features/list-trials-history"
 	mealpackages "example.com/hotel-twin/features/meal-packages"
+	previewallotment "example.com/hotel-twin/features/preview-allotment"
+	previewmealpackages "example.com/hotel-twin/features/preview-meal-packages"
 	previewquote "example.com/hotel-twin/features/preview-quote"
 	publishstaylengthsample "example.com/hotel-twin/features/publish-stay-length-sample"
 	publishvoucherterms "example.com/hotel-twin/features/publish-voucher-terms"
+	quotecomparebundlesv1 "example.com/hotel-twin/features/quote-compare-bundles-v1"
+	quotecomparebundlesv2 "example.com/hotel-twin/features/quote-compare-bundles-v2"
+	quotepreviewforecast "example.com/hotel-twin/features/quote-preview-forecast"
+	quotepreviewv2 "example.com/hotel-twin/features/quote-preview-v2"
+	quoteweekendpackagecost "example.com/hotel-twin/features/quote-weekend-package-cost"
+	quoteweekendtwonighttotal "example.com/hotel-twin/features/quote-weekend-two-night-total"
+	rebuildroomclassupgraderanks "example.com/hotel-twin/features/rebuild-room-class-upgrade-ranks"
 	receiveearlybookingrules "example.com/hotel-twin/features/receive-early-booking-rules"
 	repairallotmentorder "example.com/hotel-twin/features/repair-allotment-order"
 	resendroompoolinvites "example.com/hotel-twin/features/resend-room-pool-invites"
 	retireallotment "example.com/hotel-twin/features/retire-allotment"
+	roomclassupgradeimportruns "example.com/hotel-twin/features/room-class-upgrade-import-runs"
+	seedsampleinventory "example.com/hotel-twin/features/seed-sample-inventory"
 	showcancellationpolicy "example.com/hotel-twin/features/show-cancellation-policy"
+	showsandboxroom "example.com/hotel-twin/features/show-sandbox-room"
 	trialhistory "example.com/hotel-twin/features/trial-history"
 	"github.com/everything-dies/mechanization-takes-command/factory"
 	"github.com/everything-dies/mechanization-takes-command/platform"
@@ -57,25 +92,60 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		createcontrolplanpledges.Mount,
 		createplan.Mount,
 		createroomclassupgrade.Mount,
+		createsandboxroom.Mount,
+		createsandboxseason.Mount,
+		createstayrehearsal.Mount,
 		createupgradeprice.Mount,
+		currencies.Mount,
+		currencyoptions.Mount,
 		deletecancellationpolicy.Mount,
+		deletesandboxroom.Mount,
+		deletesandboxseason.Mount,
+		deletestayrehearsal.Mount,
 		deletetestarmbindings.Mount,
 		destinationareas.Mount,
 		effectiverates.Mount,
+		eligibleguests.Mount,
+		estimateboardamountv2.Mount,
 		estimateboard.Mount,
+		forecasthistory.Mount,
 		groupbookingblocks.Mount,
+		guestsegmentsschema.Mount,
 		importchannelweights.Mount,
 		listallotments.Mount,
+		listbreakfastboardrules.Mount,
 		listcancellationpolicies.Mount,
+		listchildages.Mount,
+		listcleaningboardrules.Mount,
+		listeligibleloyaltyguests.Mount,
+		listlinenboardrules.Mount,
+		listmarkets.Mount,
+		listpettypes.Mount,
+		listresortamenities.Mount,
+		listsandboxseasons.Mount,
+		listserviceboardrules.Mount,
+		listtrialshistory.Mount,
 		mealpackages.Mount,
+		previewallotment.Mount,
+		previewmealpackages.Mount,
 		previewquote.Mount,
 		publishstaylengthsample.Mount,
 		publishvoucherterms.Mount,
+		quotecomparebundlesv1.Mount,
+		quotecomparebundlesv2.Mount,
+		quotepreviewforecast.Mount,
+		quotepreviewv2.Mount,
+		quoteweekendpackagecost.Mount,
+		quoteweekendtwonighttotal.Mount,
+		rebuildroomclassupgraderanks.Mount,
 		receiveearlybookingrules.Mount,
 		repairallotmentorder.Mount,
 		resendroompoolinvites.Mount,
 		retireallotment.Mount,
+		roomclassupgradeimportruns.Mount,
+		seedsampleinventory.Mount,
 		showcancellationpolicy.Mount,
+		showsandboxroom.Mount,
 		trialhistory.Mount,
 		func(_ *factory.Runtime, service *factory.Service, _ app.Services) error {
 			service.OutboxRoutes["allotment.requested"] = []string{"allotment-requests"}

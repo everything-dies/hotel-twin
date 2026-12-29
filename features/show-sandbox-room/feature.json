@@ -1,0 +1,7 @@
+{
+  "route": "GET /api/v1/sandbox/room",
+  "environments": ["local", "test"],
+  "tenant": {"from": "token"},
+  "permission": "read",
+  "readonly": true
+}

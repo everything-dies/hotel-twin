@@ -1,0 +1,7 @@
+{
+  "route": "POST /api/v1/brands/{brand}/resort-charges/estimate-board-amount-v2",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "read",
+  "work": "ask",
+  "calls": {"quote-engine": {"attempts": 2}}
+}
