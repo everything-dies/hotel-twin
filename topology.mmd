@@ -1,0 +1,38 @@
+flowchart LR
+  feat_allotments["allotments (flow)"] -. guards .-> tbl_allotments[("table: allotments")]
+  feat_allotments["allotments (flow)"] --> topic_allotment_requested(("topic: allotment.requested"))
+  topic_allotment_requested --> sink_allotment_requests{{"sink: allotment-requests"}}
+  feat_change_forecast["change-forecast (http)"] --> topic_forecast_changed(("topic: forecast.changed"))
+  topic_forecast_changed --> sink_forecast_events{{"sink: forecast-events"}}
+  feat_complete_allotment["complete-allotment (http)"] --> topic_allotment_completed(("topic: allotment.completed"))
+  topic_allotment_completed --> sink_allotment_completions{{"sink: allotment-completions"}}
+  feat_create_forecast["create-forecast (http)"] --> topic_forecast_created(("topic: forecast.created"))
+  topic_forecast_created --> sink_forecast_events{{"sink: forecast-events"}}
+  feat_create_room_class_upgrade["create-room-class-upgrade (http)"] --> topic_room_class_upgrade_v2_created(("topic: room-class-upgrade.v2-created"))
+  topic_room_class_upgrade_v2_created --> sink_upgrade_events{{"sink: upgrade-events"}}
+  feat_create_room_class_upgrade_v3["create-room-class-upgrade-v3 (http)"] --> topic_room_class_upgrade_v3_created(("topic: room-class-upgrade.v3-created"))
+  topic_room_class_upgrade_v3_created --> sink_upgrade_events{{"sink: upgrade-events"}}
+  feat_delete_forecast["delete-forecast (http)"] --> topic_forecast_deleted(("topic: forecast.deleted"))
+  topic_forecast_deleted --> sink_forecast_events{{"sink: forecast-events"}}
+  feat_delete_room_class_upgrade_v2["delete-room-class-upgrade-v2 (http)"] --> topic_room_class_upgrade_v2_deleted(("topic: room-class-upgrade.v2-deleted"))
+  topic_room_class_upgrade_v2_deleted --> sink_upgrade_events{{"sink: upgrade-events"}}
+  feat_estimate_board_amount_v2["estimate-board-amount-v2 (http)"] --> svc_quote_engine[["service: quote-engine"]]
+  feat_group_booking_blocks["group-booking-blocks (flow)"] --> topic_group_booking_completed(("topic: group-booking.completed"))
+  topic_group_booking_completed --> sink_group_booking_notices{{"sink: group-booking-notices"}}
+  feat_meal_packages["meal-packages (flow)"] -. guards .-> tbl_plans[("table: plans")]
+  feat_meal_packages["meal-packages (flow)"] --> svc_meal_package_engine[["service: meal-package-engine"]]
+  feat_preview_allotment["preview-allotment (http)"] --> svc_quote_engine[["service: quote-engine"]]
+  feat_preview_meal_packages["preview-meal-packages (http)"] --> svc_meal_package_engine[["service: meal-package-engine"]]
+  feat_preview_quote["preview-quote (http)"] --> svc_quote_engine[["service: quote-engine"]]
+  feat_quote_compare_bundles_v1["quote-compare-bundles-v1 (http)"] --> svc_quote_engine[["service: quote-engine"]]
+  feat_quote_compare_bundles_v2["quote-compare-bundles-v2 (http)"] --> svc_quote_engine[["service: quote-engine"]]
+  feat_quote_preview_forecast["quote-preview-forecast (http)"] --> svc_quote_engine[["service: quote-engine"]]
+  feat_quote_preview_v2["quote-preview-v2 (http)"] --> svc_quote_engine[["service: quote-engine"]]
+  feat_quote_weekend_package_cost["quote-weekend-package-cost (http)"] --> svc_quote_engine[["service: quote-engine"]]
+  feat_quote_weekend_two_night_total["quote-weekend-two-night-total (http)"] --> svc_quote_engine[["service: quote-engine"]]
+  feat_rebuild_room_class_upgrade_ranks["rebuild-room-class-upgrade-ranks (http)"] --> svc_quote_engine[["service: quote-engine"]]
+  topic_early_booking_rules_feed(("topic: early-booking-rules.feed")) --> feat_receive_early_booking_rules["receive-early-booking-rules (consumer)"]
+  feat_replace_room_class_upgrade_v2["replace-room-class-upgrade-v2 (http)"] --> topic_room_class_upgrade_v2_replaced(("topic: room-class-upgrade.v2-replaced"))
+  topic_room_class_upgrade_v2_replaced --> sink_upgrade_events{{"sink: upgrade-events"}}
+  feat_replace_room_class_upgrade_v3["replace-room-class-upgrade-v3 (http)"] --> topic_room_class_upgrade_v3_replaced(("topic: room-class-upgrade.v3-replaced"))
+  topic_room_class_upgrade_v3_replaced --> sink_upgrade_events{{"sink: upgrade-events"}}
