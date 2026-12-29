@@ -1,5 +1,7 @@
 # hotel-twin
 
+**[Live Interactive System Anatomy X-Ray → `fernandocamargo.github.io/hotel-twin`](https://fernandocamargo.github.io/hotel-twin/)** (auto-built from `go tool mtc -anatomy` via GitHub Actions; also serves [`openapi.json`](https://fernandocamargo.github.io/hotel-twin/openapi.json) and [`anatomy.json`](https://fernandocamargo.github.io/hotel-twin/anatomy.json))
+
 A 229-endpoint, 80-table multi-tenant Go backend reference service built on [`github.com/everything-dies/mechanization-takes-command`](https://github.com/everything-dies/mechanization-takes-command) (`mtc@v0.3.0`), PostgreSQL 17, PostGIS 3.5, `sqlc`, and River.
 
 This repository consumes the published `mtc` Go module directly with **zero `replace` directives** (`GOWORK=off`). Every feature lives under `features/<name>/` as a `feature.json` declaration, handwritten Go decisions in `contracts.go`, and generated zero-reflection wiring in `zz_generated.go`.
