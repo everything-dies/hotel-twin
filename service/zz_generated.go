@@ -40,17 +40,33 @@ import (
 	listallotments "example.com/hotel-twin/features/list-allotments"
 	listbreakfastboardrules "example.com/hotel-twin/features/list-breakfast-board-rules"
 	listcancellationpolicies "example.com/hotel-twin/features/list-cancellation-policies"
+	listcancellationpoliciesv2 "example.com/hotel-twin/features/list-cancellation-policies-v2"
 	listchildages "example.com/hotel-twin/features/list-child-ages"
 	listcleaningboardrules "example.com/hotel-twin/features/list-cleaning-board-rules"
+	listearlybookingrules "example.com/hotel-twin/features/list-early-booking-rules"
+	listearlybookingrulesv2 "example.com/hotel-twin/features/list-early-booking-rules-v2"
 	listeligibleloyaltyguests "example.com/hotel-twin/features/list-eligible-loyalty-guests"
+	listextrachildboardrules "example.com/hotel-twin/features/list-extra-child-board-rules"
+	listlatecheckoutrules "example.com/hotel-twin/features/list-late-check-out-rules"
 	listlinenboardrules "example.com/hotel-twin/features/list-linen-board-rules"
 	listmarkets "example.com/hotel-twin/features/list-markets"
+	listmemberdiscountrules "example.com/hotel-twin/features/list-member-discount-rules"
+	listnonrefundablerules "example.com/hotel-twin/features/list-nonrefundable-rules"
+	listpetboardingboardrules "example.com/hotel-twin/features/list-pet-boarding-board-rules"
 	listpettypes "example.com/hotel-twin/features/list-pet-types"
 	listplansv2 "example.com/hotel-twin/features/list-plans-v2"
+	listpropertyrefundpolicies "example.com/hotel-twin/features/list-property-refund-policies"
 	listresortamenities "example.com/hotel-twin/features/list-resort-amenities"
+	listresortlevyrevisions "example.com/hotel-twin/features/list-resort-levy-revisions"
+	listresortlevyrevisionsv2 "example.com/hotel-twin/features/list-resort-levy-revisions-v2"
 	listsandboxseasons "example.com/hotel-twin/features/list-sandbox-seasons"
+	listseasons "example.com/hotel-twin/features/list-seasons"
 	listserviceboardrules "example.com/hotel-twin/features/list-service-board-rules"
+	listtrialrevisionsv3 "example.com/hotel-twin/features/list-trial-revisions-v3"
 	listtrialshistory "example.com/hotel-twin/features/list-trials-history"
+	listupgradeprices "example.com/hotel-twin/features/list-upgrade-prices"
+	listweekendrules "example.com/hotel-twin/features/list-weekend-rules"
+	listweekendrulesv2 "example.com/hotel-twin/features/list-weekend-rules-v2"
 	loyaltyexclusionconflicts "example.com/hotel-twin/features/loyalty-exclusion-conflicts"
 	mealpackages "example.com/hotel-twin/features/meal-packages"
 	plangroupbookingblocks "example.com/hotel-twin/features/plan-group-booking-blocks"
@@ -161,18 +177,34 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		importchannelweights.Mount,
 		listallotments.Mount,
 		listbreakfastboardrules.Mount,
+		listcancellationpoliciesv2.Mount,
 		listcancellationpolicies.Mount,
 		listchildages.Mount,
 		listcleaningboardrules.Mount,
+		listearlybookingrulesv2.Mount,
+		listearlybookingrules.Mount,
 		listeligibleloyaltyguests.Mount,
+		listextrachildboardrules.Mount,
+		listlatecheckoutrules.Mount,
 		listlinenboardrules.Mount,
 		listmarkets.Mount,
+		listmemberdiscountrules.Mount,
+		listnonrefundablerules.Mount,
+		listpetboardingboardrules.Mount,
 		listpettypes.Mount,
 		listplansv2.Mount,
+		listpropertyrefundpolicies.Mount,
 		listresortamenities.Mount,
+		listresortlevyrevisionsv2.Mount,
+		listresortlevyrevisions.Mount,
 		listsandboxseasons.Mount,
+		listseasons.Mount,
 		listserviceboardrules.Mount,
+		listtrialrevisionsv3.Mount,
 		listtrialshistory.Mount,
+		listupgradeprices.Mount,
+		listweekendrulesv2.Mount,
+		listweekendrules.Mount,
 		loyaltyexclusionconflicts.Mount,
 		mealpackages.Mount,
 		plangroupbookingblocks.Mount,

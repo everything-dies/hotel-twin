@@ -1,0 +1,6 @@
+{
+  "route": "GET /api/v1/brands/{brand}/member-discount-rules",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "read",
+  "readonly": true
+}
