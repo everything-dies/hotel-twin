@@ -1,0 +1,7 @@
+{
+  "route": "DELETE /api/v1/brands/{brand}/plans/{id}",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "resource": {"row": "plans", "param": "id"},
+  "audit": {"action": "plan.deleted"}
+}

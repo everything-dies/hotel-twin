@@ -1,0 +1,6 @@
+{
+  "route": "DELETE /api/v2/brands/{brand}/room-class-upgrades/{id}/ranks/{rankId}/loyalty-exclusions/{exclusionId}",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "audit": {"action": "room-class-upgrade-loyalty-exclusion.deleted"}
+}

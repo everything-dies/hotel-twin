@@ -53,11 +53,38 @@ import (
 	createyieldprojection "example.com/hotel-twin/features/create-yield-projection"
 	currencies "example.com/hotel-twin/features/currencies"
 	currencyoptions "example.com/hotel-twin/features/currency-options"
+	deletebreakfastboardrule "example.com/hotel-twin/features/delete-breakfast-board-rule"
 	deletecancellationpolicy "example.com/hotel-twin/features/delete-cancellation-policy"
+	deletechildage "example.com/hotel-twin/features/delete-child-age"
+	deletecleaningboardrule "example.com/hotel-twin/features/delete-cleaning-board-rule"
+	deleteearlybookingrule "example.com/hotel-twin/features/delete-early-booking-rule"
+	deleteearlybookingwaiver "example.com/hotel-twin/features/delete-early-booking-waiver"
+	deleteextrachildboardrule "example.com/hotel-twin/features/delete-extra-child-board-rule"
+	deleteextrachildboardwaiver "example.com/hotel-twin/features/delete-extra-child-board-waiver"
+	deletelatecheckoutrule "example.com/hotel-twin/features/delete-late-check-out-rule"
+	deletelinenboardrule "example.com/hotel-twin/features/delete-linen-board-rule"
+	deleteloyaltyexclusion "example.com/hotel-twin/features/delete-loyalty-exclusion"
+	deletememberdiscountrule "example.com/hotel-twin/features/delete-member-discount-rule"
+	deletememberdiscountwaiver "example.com/hotel-twin/features/delete-member-discount-waiver"
+	deletenonrefundablerule "example.com/hotel-twin/features/delete-nonrefundable-rule"
+	deletenonrefundablewaiver "example.com/hotel-twin/features/delete-nonrefundable-waiver"
+	deletepetboardingboardrule "example.com/hotel-twin/features/delete-pet-boarding-board-rule"
+	deleteplan "example.com/hotel-twin/features/delete-plan"
+	deleteplanmealpackageenrollment "example.com/hotel-twin/features/delete-plan-meal-package-enrollment"
+	deleteplanratecodeloyaltyexclusion "example.com/hotel-twin/features/delete-plan-rate-code-loyalty-exclusion"
+	deleteplanratecoderoomclassexclusion "example.com/hotel-twin/features/delete-plan-rate-code-room-class-exclusion"
+	deleteresortlevy "example.com/hotel-twin/features/delete-resort-levy"
+	deleteroomclassexclusion "example.com/hotel-twin/features/delete-room-class-exclusion"
+	deleteroomclassupgradeloyaltyexclusion "example.com/hotel-twin/features/delete-room-class-upgrade-loyalty-exclusion"
+	deleteroomclassupgraderoomclassexclusion "example.com/hotel-twin/features/delete-room-class-upgrade-room-class-exclusion"
 	deletesandboxroom "example.com/hotel-twin/features/delete-sandbox-room"
 	deletesandboxseason "example.com/hotel-twin/features/delete-sandbox-season"
+	deleteserviceboardrule "example.com/hotel-twin/features/delete-service-board-rule"
+	deletestaylengthbandexception "example.com/hotel-twin/features/delete-stay-length-band-exception"
 	deletestayrehearsal "example.com/hotel-twin/features/delete-stay-rehearsal"
 	deletetestarmbindings "example.com/hotel-twin/features/delete-test-arm-bindings"
+	deleteupgradeprice "example.com/hotel-twin/features/delete-upgrade-price"
+	deleteweekendrule "example.com/hotel-twin/features/delete-weekend-rule"
 	destinationareas "example.com/hotel-twin/features/destination-areas"
 	draftupgrades "example.com/hotel-twin/features/draft-upgrades"
 	earlybookingguestsegments "example.com/hotel-twin/features/early-booking-guest-segments"
@@ -246,11 +273,38 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		createyieldprojection.Mount,
 		currencies.Mount,
 		currencyoptions.Mount,
+		deletebreakfastboardrule.Mount,
 		deletecancellationpolicy.Mount,
+		deletechildage.Mount,
+		deletecleaningboardrule.Mount,
+		deleteearlybookingrule.Mount,
+		deleteearlybookingwaiver.Mount,
+		deleteextrachildboardrule.Mount,
+		deleteextrachildboardwaiver.Mount,
+		deletelatecheckoutrule.Mount,
+		deletelinenboardrule.Mount,
+		deleteloyaltyexclusion.Mount,
+		deletememberdiscountrule.Mount,
+		deletememberdiscountwaiver.Mount,
+		deletenonrefundablerule.Mount,
+		deletenonrefundablewaiver.Mount,
+		deletepetboardingboardrule.Mount,
+		deleteplanmealpackageenrollment.Mount,
+		deleteplanratecodeloyaltyexclusion.Mount,
+		deleteplanratecoderoomclassexclusion.Mount,
+		deleteplan.Mount,
+		deleteresortlevy.Mount,
+		deleteroomclassexclusion.Mount,
+		deleteroomclassupgradeloyaltyexclusion.Mount,
+		deleteroomclassupgraderoomclassexclusion.Mount,
 		deletesandboxroom.Mount,
 		deletesandboxseason.Mount,
+		deleteserviceboardrule.Mount,
+		deletestaylengthbandexception.Mount,
 		deletestayrehearsal.Mount,
 		deletetestarmbindings.Mount,
+		deleteupgradeprice.Mount,
+		deleteweekendrule.Mount,
 		destinationareas.Mount,
 		draftupgrades.Mount,
 		earlybookingguestsegments.Mount,

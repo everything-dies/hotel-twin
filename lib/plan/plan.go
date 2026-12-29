@@ -77,3 +77,35 @@ func InsertRates(ctx context.Context, env factory.Env, row tables.Plan, rates []
 	}
 	return nil
 }
+
+// TouchPlan touches a plan's rate_code_hash and updated_at, refusing if the plan is guarded by an open flow.
+func TouchPlan(ctx context.Context, env factory.Env, planID string) error {
+	guarded, err := env.Flows().IsGuarded(ctx, "plans", planID)
+	if err != nil {
+		return err
+	}
+	if guarded {
+		return platform.ErrGuarded
+	}
+	p, err := tables.Plans.Get(ctx, env.Tx, planID)
+	if err != nil {
+		return err
+	}
+	rc := tables.PlanRateCodes.C
+	codes, err := tables.PlanRateCodes.Find(ctx, env.Tx, rc.PlanID.Is(planID), rc.Code.Up())
+	if err != nil {
+		return err
+	}
+	rates := make([]RateCode, len(codes))
+	for i, c := range codes {
+		rates[i] = RateCode{Code: c.Code, Currency: c.Currency, BaseCents: c.BaseCents}
+	}
+	hash, err := Hash(rates)
+	if err != nil {
+		return err
+	}
+	p.RateCodeHash = hash
+	p.UpdatedAt.Time, p.UpdatedAt.Valid = env.Clock.Now(), true
+	_, err = tables.Plans.Put(ctx, env.Tx, p, p.Version)
+	return err
+}

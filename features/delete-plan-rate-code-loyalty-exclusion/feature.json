@@ -1,0 +1,6 @@
+{
+  "route": "DELETE /api/v3/brands/{t}/plans/{p}/rate-codes/{code}/loyalty-exclusions/{id}",
+  "tenant": {"from": "path", "param": "t"},
+  "permission": "write",
+  "audit": {"action": "plan-rate-code-loyalty-exclusion.deleted"}
+}

@@ -1,0 +1,7 @@
+{
+  "route": "DELETE /api/v1/brands/{brand}/member-discount-rules/{id}",
+  "tenant": {"from": "path", "param": "brand"},
+  "permission": "write",
+  "resource": {"row": "member_discount_rules", "param": "id"},
+  "audit": {"action": "member-discount-rule.deleted"}
+}

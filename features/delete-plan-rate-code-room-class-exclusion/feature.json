@@ -1,0 +1,6 @@
+{
+  "route": "DELETE /api/v3/brands/{t}/plans/{p}/rate-codes/{code}/room-class-exclusions/{id}",
+  "tenant": {"from": "path", "param": "t"},
+  "permission": "write",
+  "audit": {"action": "plan-rate-code-room-class-exclusion.deleted"}
+}

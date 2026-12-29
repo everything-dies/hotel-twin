@@ -5,6 +5,7 @@ import (
 	"context"
 	"strings"
 
+	"example.com/hotel-twin/lib/plan"
 	"example.com/hotel-twin/store/tables"
 	"github.com/everything-dies/mechanization-takes-command/factory"
 	"github.com/everything-dies/mechanization-takes-command/platform"
@@ -53,4 +54,90 @@ func CheckUnused(ctx context.Context, tx platform.Tx, id string) error {
 		return factory.Conflict("a plan uses this cancellation policy")
 	}
 	return nil
+}
+
+// CheckRuleUnused verifies that no plan is linked to ruleID of the given ruleKind.
+func CheckRuleUnused(ctx context.Context, tx platform.Tx, ruleKind, ruleID, description string) error {
+	links := tables.PlanRuleLinks.C
+	count, err := tables.PlanRuleLinks.Count(ctx, tx, store.All(links.RuleKind.Is(ruleKind), links.RuleID.Is(ruleID)))
+	if err != nil {
+		return err
+	}
+	if count > 0 {
+		return factory.Conflict(description)
+	}
+	return nil
+}
+
+// CleanupRuleLinksAndTouchPlans removes all plan_rule_links for the given ruleKind and ruleID,
+// refusing with platform.ErrGuarded if any linked plan is currently guarded, and touching affected plans.
+func CleanupRuleLinksAndTouchPlans(ctx context.Context, env factory.Env, ruleKind, ruleID string) error {
+	links := tables.PlanRuleLinks.C
+	rows, err := tables.PlanRuleLinks.Find(ctx, env.Tx, store.All(links.RuleKind.Is(ruleKind), links.RuleID.Is(ruleID)))
+	if err != nil {
+		return err
+	}
+	if len(rows) == 0 {
+		return nil
+	}
+	seen := make(map[string]bool)
+	for _, r := range rows {
+		seen[r.PlanID] = true
+	}
+	for planID := range seen {
+		if err := plan.TouchPlan(ctx, env, planID); err != nil {
+			return err
+		}
+	}
+	return tables.PlanRuleLinks.DeleteWhere(ctx, env.Tx, store.All(links.RuleKind.Is(ruleKind), links.RuleID.Is(ruleID)))
+}
+
+// CleanupLoyaltyExclusionLinksAndTouchPlans removes all plan and upgrade links for a loyalty exclusion.
+func CleanupLoyaltyExclusionLinksAndTouchPlans(ctx context.Context, env factory.Env, exclusionID string) error {
+	c := tables.PlanLoyaltyExclusions.C
+	rows, err := tables.PlanLoyaltyExclusions.Find(ctx, env.Tx, c.ExclusionID.Is(exclusionID))
+	if err != nil {
+		return err
+	}
+	seen := make(map[string]bool)
+	for _, r := range rows {
+		seen[r.PlanID] = true
+	}
+	for planID := range seen {
+		if err := plan.TouchPlan(ctx, env, planID); err != nil {
+			return err
+		}
+	}
+	if err := tables.PlanLoyaltyExclusions.DeleteWhere(ctx, env.Tx, c.ExclusionID.Is(exclusionID)); err != nil {
+		return err
+	}
+	if err := tables.RoomClassUpgradeLoyaltyExclusions.DeleteWhere(ctx, env.Tx, tables.RoomClassUpgradeLoyaltyExclusions.C.ExclusionID.Is(exclusionID)); err != nil {
+		return err
+	}
+	return tables.PlanRuleLinks.DeleteWhere(ctx, env.Tx, tables.PlanRuleLinks.C.RuleID.Is(exclusionID))
+}
+
+// CleanupRoomClassExclusionLinksAndTouchPlans removes all plan and upgrade links for a room class exclusion.
+func CleanupRoomClassExclusionLinksAndTouchPlans(ctx context.Context, env factory.Env, exclusionID string) error {
+	c := tables.PlanRoomClassExclusions.C
+	rows, err := tables.PlanRoomClassExclusions.Find(ctx, env.Tx, c.ExclusionID.Is(exclusionID))
+	if err != nil {
+		return err
+	}
+	seen := make(map[string]bool)
+	for _, r := range rows {
+		seen[r.PlanID] = true
+	}
+	for planID := range seen {
+		if err := plan.TouchPlan(ctx, env, planID); err != nil {
+			return err
+		}
+	}
+	if err := tables.PlanRoomClassExclusions.DeleteWhere(ctx, env.Tx, c.ExclusionID.Is(exclusionID)); err != nil {
+		return err
+	}
+	if err := tables.RoomClassUpgradeRoomExclusions.DeleteWhere(ctx, env.Tx, tables.RoomClassUpgradeRoomExclusions.C.ExclusionID.Is(exclusionID)); err != nil {
+		return err
+	}
+	return tables.PlanRuleLinks.DeleteWhere(ctx, env.Tx, tables.PlanRuleLinks.C.RuleID.Is(exclusionID))
 }
