@@ -34,6 +34,7 @@ jobs:
           diff -u anatomy.html _site/index.html
           go tool mtc -anatomy-json -anatomy-trace "Live PG 17 Trace (hotel-twin)=docs/live-pg17-trace.json" > _site/anatomy.json
           cp openapi.json _site/openapi.json
+          cp client.ts _site/client.ts
           cp topology.mmd _site/topology.mmd
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
