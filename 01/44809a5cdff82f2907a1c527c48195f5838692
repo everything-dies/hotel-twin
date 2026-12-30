@@ -1,0 +1,19 @@
+go.mod
+  s_f074b028b76aa7::t_988661488c1c1e 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "0144809a5cdff82f2907a1c527c48195f5838692",
+  "prompts": {},
+  "sessions": {
+    "s_f074b028b76aa7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "34a3e205-8a8a-461b-a1c0-b8984740f783",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
