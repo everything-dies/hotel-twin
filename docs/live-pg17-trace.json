@@ -1,0 +1,1002 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "example.com/hotel-twin"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "hotel-twin"
+          },
+          "spans": [
+            {
+              "traceId": "b817d037c8584a89aa1e64b1adba3c15",
+              "spanId": "14a0ba22b8e6c8a6",
+              "name": "mtc.tx create-plan",
+              "startTimeUnixNano": "1798588013602884000",
+              "endTimeUnixNano": "1798588013624366750",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "create-plan"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "a"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "e969b82700054ea9fb7c5c02538e7cc8",
+              "spanId": "76bc7c052f9255fa",
+              "name": "mtc.tx create-plan",
+              "startTimeUnixNano": "1798588013624603000",
+              "endTimeUnixNano": "1798588013712113542",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "create-plan"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "a"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "8e55cbaa0c7ce3ae575d2078b53166d2",
+              "spanId": "d56e5f219940f2f0",
+              "name": "mtc.saga.step sync-plan",
+              "startTimeUnixNano": "1798588013712190000",
+              "endTimeUnixNano": "1798588013713484375",
+              "attributes": [
+                {
+                  "key": "mtc.saga",
+                  "value": {
+                    "stringValue": "create-plan"
+                  }
+                },
+                {
+                  "key": "mtc.saga.step",
+                  "value": {
+                    "stringValue": "sync-plan"
+                  }
+                },
+                {
+                  "key": "mtc.saga.undo",
+                  "value": {
+                    "boolValue": false
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "c6144e574ed38e52b22a777ab26149fc",
+              "spanId": "1c0f4398bf0454fd",
+              "name": "mtc.tx allotments",
+              "startTimeUnixNano": "1798588013673369000",
+              "endTimeUnixNano": "1798588013728222542",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "allotments"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "a"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "05ce6e401c95952c340717bc667be99b",
+              "spanId": "2954486fbf4b04f2",
+              "name": "mtc.tx meal-packages",
+              "startTimeUnixNano": "1798588013677321000",
+              "endTimeUnixNano": "1798588013732967500",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "meal-packages"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "a"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "386cff97732176993f48f98272bcc1e9",
+              "spanId": "a82b8fd8a3a36d53",
+              "name": "mtc.tx meal-packages",
+              "startTimeUnixNano": "1798588013687231000",
+              "endTimeUnixNano": "1798588013734465292",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "meal-packages"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "a"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "eb9534af5a4e8d11aa45023422817d90",
+              "spanId": "2e734ab4ae78e06e",
+              "name": "mtc.tx group-booking-blocks",
+              "startTimeUnixNano": "1798588013694892000",
+              "endTimeUnixNano": "1798588013737159541",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "group-booking-blocks"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "a"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "9126e536ce5a186f003612a1ff46a514",
+              "spanId": "11a6a29a44ddd677",
+              "name": "mtc.tx allotments.sweep",
+              "startTimeUnixNano": "1798588013728242000",
+              "endTimeUnixNano": "1798588013765175541",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "allotments.sweep"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "a"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "de9d9295ee4433d2f6b89347553282ff",
+              "spanId": "ce743d3dd76f0630",
+              "name": "mtc.tx meal-packages.sweep",
+              "startTimeUnixNano": "1798588013734481000",
+              "endTimeUnixNano": "1798588013776906167",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "meal-packages.sweep"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "a"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "cbab32fcdefd7836a40d7edadd567db8",
+              "spanId": "126eb975ce62ea5c",
+              "name": "mtc.tx group-booking-blocks.sweep",
+              "startTimeUnixNano": "1798588013737171000",
+              "endTimeUnixNano": "1798588013784171084",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "group-booking-blocks.sweep"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "a"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "c5e50d7fa3f797d11c521c7b3b5c8e30",
+              "spanId": "a8e1a434d7707101",
+              "name": "mtc.tx create-plan",
+              "startTimeUnixNano": "1798588013745490000",
+              "endTimeUnixNano": "1798588013861218583",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "create-plan"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "a"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "7fa3b19ce536a0a88805c50fe7ba8765",
+              "spanId": "b9e43676ada842b1",
+              "parentSpanId": "d2aa78bc8a75d5c8",
+              "name": "mtc.tx show-plan",
+              "startTimeUnixNano": "1798588013861373000",
+              "endTimeUnixNano": "1798588013871133917",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "show-plan"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "a"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "7fa3b19ce536a0a88805c50fe7ba8765",
+              "spanId": "d2aa78bc8a75d5c8",
+              "name": "mtc.http show-plan",
+              "startTimeUnixNano": "1798588013861327000",
+              "endTimeUnixNano": "1798588013871150916",
+              "attributes": [
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "show-plan"
+                  }
+                },
+                {
+                  "key": "http.route",
+                  "value": {
+                    "stringValue": "GET /api/v1/brands/{brand}/plans/{id}"
+                  }
+                },
+                {
+                  "key": "mtc.trace_id",
+                  "value": {
+                    "stringValue": "d13aaf6a03bfb709"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "a"
+                  }
+                },
+                {
+                  "key": "http.response.status_code",
+                  "value": {
+                    "intValue": "200"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "6343be6307d7b708c637152b8af46a8f",
+              "spanId": "46ed1386dfd7b566",
+              "name": "mtc.tx change-plan",
+              "startTimeUnixNano": "1798588013871199000",
+              "endTimeUnixNano": "1798588013872162125",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "change-plan"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "a"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "e9ec4506540b9ce05bc37b61d28e4662",
+              "spanId": "d00459ebd2058be8",
+              "name": "mtc.tx change-plan",
+              "startTimeUnixNano": "1798588013875932000",
+              "endTimeUnixNano": "1798588013879950625",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "change-plan"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "a"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "224fd0a7b3cb3cc0c8b89140821cd211",
+              "spanId": "f785724d86aa0e89",
+              "name": "mtc.tx change-plan",
+              "startTimeUnixNano": "1798588013879964000",
+              "endTimeUnixNano": "1798588013882903667",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "change-plan"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "a"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "125cc4c715278b65f9d13423008f0f8a",
+              "spanId": "bb2d06400fcf8c0a",
+              "name": "mtc.saga.step sync-plan",
+              "startTimeUnixNano": "1798588013882982000",
+              "endTimeUnixNano": "1798588013883804292",
+              "attributes": [
+                {
+                  "key": "mtc.saga",
+                  "value": {
+                    "stringValue": "change-plan"
+                  }
+                },
+                {
+                  "key": "mtc.saga.step",
+                  "value": {
+                    "stringValue": "sync-plan"
+                  }
+                },
+                {
+                  "key": "mtc.saga.undo",
+                  "value": {
+                    "boolValue": false
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "8e4ee4909a7b996799b51284f0aa12d2",
+              "spanId": "3fd618ac5010b1c9",
+              "name": "mtc.tx allotments",
+              "startTimeUnixNano": "1798588013899923000",
+              "endTimeUnixNano": "1798588013911360792",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "allotments"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "b"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "b5eca7e1286f6969f7f313215d6bfa36",
+              "spanId": "94c83324ce424ca4",
+              "name": "mtc.tx meal-packages",
+              "startTimeUnixNano": "1798588013910480000",
+              "endTimeUnixNano": "1798588013921128292",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "meal-packages"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "b"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "64d19f0f15df72c351aeb5aec5ccaa7a",
+              "spanId": "f913c08c50ac0ab9",
+              "name": "mtc.tx allotments.sweep",
+              "startTimeUnixNano": "1798588013911375000",
+              "endTimeUnixNano": "1798588013923492583",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "allotments.sweep"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "b"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "5258c477bb723a3ef023bf7b7ea37b51",
+              "spanId": "8768d8a22473e330",
+              "name": "mtc.tx meal-packages",
+              "startTimeUnixNano": "1798588013925015000",
+              "endTimeUnixNano": "1798588013934447625",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "meal-packages"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "b"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "954da5b1b8558eeefaf5f547e8bedf74",
+              "spanId": "d77740833da46235",
+              "name": "mtc.tx meal-packages.sweep",
+              "startTimeUnixNano": "1798588013934463000",
+              "endTimeUnixNano": "1798588013939123333",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "meal-packages.sweep"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "b"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "9cd504d7a46e8694b510248e2c867bb6",
+              "spanId": "f8aed8bc50137959",
+              "name": "mtc.tx group-booking-blocks",
+              "startTimeUnixNano": "1798588013933774000",
+              "endTimeUnixNano": "1798588013940343750",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "group-booking-blocks"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "b"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "fae3fff0aed894ced75c37642de93698",
+              "spanId": "c840b96b93b31a09",
+              "name": "mtc.tx group-booking-blocks.sweep",
+              "startTimeUnixNano": "1798588013940372000",
+              "endTimeUnixNano": "1798588013946487333",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "group-booking-blocks.sweep"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "b"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            },
+            {
+              "traceId": "131ad60a34c3a362e350a187a561c282",
+              "spanId": "50ce85f417e7c1cf",
+              "name": "mtc.tx change-plan",
+              "startTimeUnixNano": "1798588013937720000",
+              "endTimeUnixNano": "1798588013965510125",
+              "attributes": [
+                {
+                  "key": "db.system",
+                  "value": {
+                    "stringValue": "postgresql"
+                  }
+                },
+                {
+                  "key": "mtc.feature",
+                  "value": {
+                    "stringValue": "change-plan"
+                  }
+                },
+                {
+                  "key": "mtc.tenant",
+                  "value": {
+                    "stringValue": "a"
+                  }
+                },
+                {
+                  "key": "mtc.tx.readonly",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "mtc.tx.isolation",
+                  "value": {
+                    "stringValue": "read_committed"
+                  }
+                }
+              ],
+              "status": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

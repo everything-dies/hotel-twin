@@ -44,7 +44,7 @@ jobs:
           diff -u openapi.json /tmp/openapi.check.json
           go tool mtc -graph > /tmp/topology.check.mmd
           diff -u topology.mmd /tmp/topology.check.mmd
-          go tool mtc -anatomy > /tmp/anatomy.check.html
+          go tool mtc -anatomy -anatomy-trace "Live PG 17 Trace (hotel-twin)=docs/live-pg17-trace.json" > /tmp/anatomy.check.html
           diff -u anatomy.html /tmp/anatomy.check.html
       - run: ./verify.sh
       - run: ./lint.sh
