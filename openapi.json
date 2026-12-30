@@ -3,7 +3,7 @@
   "info": {
     "title": "hotel-twin",
     "version": "generated",
-    "description": "Generated directly from feature.json manifests and Go contract types by go tool mtc -openapi (244 routes, 312 component schemas)."
+    "description": "Generated directly from feature.json manifests and Go contract types by go tool mtc -openapi (244 routes, 313 component schemas)."
   },
   "paths": {
     "/api/desk/v1/{brand}/room-upgrade-options/{id}": {
@@ -33128,7 +33128,20 @@
       },
       "ErrorResponse": {
         "properties": {
+          "code": {
+            "type": "string"
+          },
+          "currentVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
           "error": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "nextAction": {
             "type": "string"
           }
         },
@@ -35165,6 +35178,30 @@
         "required": [
           "forecasts",
           "roomPoolId"
+        ],
+        "type": "object"
+      },
+      "Problem": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "currentVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "nextAction": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
         ],
         "type": "object"
       },

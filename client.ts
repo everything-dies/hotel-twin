@@ -26,6 +26,24 @@ export class MTCError extends Error {
   }
 }
 
+export interface MTCResponse<T> {
+  data: T;
+  status: number;
+  etag: string | null;
+  location: string | null;
+  retryAfter: string | null;
+  traceId: string | null;
+  headers: Headers;
+}
+
+export interface MTCProblem {
+  error: string;
+  code?: string;
+  field?: string;
+  currentVersion?: number;
+  nextAction?: string;
+}
+
 export interface ClientOptions {
   baseUrl: string;
   fetch?: typeof fetch;
@@ -660,7 +678,11 @@ export interface EligibleGuestsOutput {
 }
 
 export interface ErrorResponse {
+  code?: string;
+  currentVersion?: number;
   error: string;
+  field?: string;
+  nextAction?: string;
 }
 
 export interface EstimateBoardItem {
@@ -1248,6 +1270,14 @@ export interface PortalRoomPoolControlPlanForecastsOutput {
   roomPoolId: string;
 }
 
+export interface Problem {
+  code?: string;
+  currentVersion?: number;
+  error: string;
+  field?: string;
+  nextAction?: string;
+}
+
 export interface PublishStayLengthSampleSample {
   id: string;
   nights: number;
@@ -1808,7 +1838,7 @@ export function createClient(options: ClientOptions) {
       responseMode?: "void" | "blob" | "text" | "json";
       reqOptions?: RequestOptions;
     }
-  ): Promise<T> {
+  ): Promise<MTCResponse<T>> {
     const normPath = path.startsWith("/") ? path : `/${path}`;
     let url = `${baseUrl}${normPath}`;
     if (opts?.query) {
@@ -1908,31 +1938,1918 @@ export function createClient(options: ClientOptions) {
     }
 
     const mode = opts?.responseMode ?? "json";
+    let data: T;
     if (mode === "void" || res.status === 204) {
-      return undefined as T;
+      data = undefined as T;
+    } else if (mode === "blob") {
+      data = (await res.blob()) as T;
+    } else if (mode === "text") {
+      data = (await res.text()) as T;
+    } else {
+      const text = await res.text();
+      data = text ? JSON.parse(text) as T : undefined as T;
     }
-    if (mode === "blob") {
-      return (await res.blob()) as T;
-    }
-    if (mode === "text") {
-      return (await res.text()) as T;
-    }
-    const text = await res.text();
-    if (!text) {
-      return undefined as T;
-    }
-    return JSON.parse(text) as T;
+    return { data, status: res.status, etag: res.headers.get("etag"),
+      location: res.headers.get("location"), retryAfter: res.headers.get("retry-after"),
+      traceId: res.headers.get("x-trace-id"), headers: res.headers };
   }
 
   return {
     async allotmentsStatus(params: { runId: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/allotments/${encodeURIComponent(String(params.runId))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async allotmentsSubmit(params: { t: string }, body: { allotmentId: string; mode: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/allotments`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async assignUpgradeQueue(params: { t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/upgrade-queue/assignment`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async assignUpgradeQueueStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/upgrade-queue/assignment/${encodeURIComponent(String(params.operation))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async blockAvailability(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<BlockAvailabilityOutput> {
+      return (await request<BlockAvailabilityOutput>("GET", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/group-bookings/blocks/${encodeURIComponent(String(params.p))}/availability`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changeBreakfastBoardRule(params: { brand: string; id: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<ChangeBreakfastBoardRuleOutput> {
+      return (await request<ChangeBreakfastBoardRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/breakfast-board-rules/${encodeURIComponent(String(params.id))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changeCancellationPolicy(params: { brand: string; id: string }, body: { cutoffHours: number; name: string; penaltyBps: number }, reqOptions?: RequestOptions): Promise<PolicyItem> {
+      return (await request<PolicyItem>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cancellation-policies/${encodeURIComponent(String(params.id))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changeCleaningBoardRule(params: { brand: string; id: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<ChangeCleaningBoardRuleOutput> {
+      return (await request<ChangeCleaningBoardRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cleaning-board-rules/${encodeURIComponent(String(params.id))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changeControlRules(params: { brand: string }, body: { payload: string }, reqOptions?: RequestOptions): Promise<ChangeControlRulesOutput> {
+      return (await request<ChangeControlRulesOutput>("PATCH", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/control-rules`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changeEarlyBookingRule(params: { brand: string; id: string }, body: { active?: boolean | null; discountBps: number; leadDays: number; name: string; waivers: ChangeEarlyBookingRuleWaiver[] }, reqOptions?: RequestOptions): Promise<ChangeEarlyBookingRuleOutput> {
+      return (await request<ChangeEarlyBookingRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/${encodeURIComponent(String(params.id))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changeExtraChildBoardRule(params: { brand: string; id: string }, body: { active?: boolean | null; feeCents: number; name: string; waivers: ChangeExtraChildBoardRuleWaiver[] }, reqOptions?: RequestOptions): Promise<ChangeExtraChildBoardRuleOutput> {
+      return (await request<ChangeExtraChildBoardRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/extra-child-board-rules/${encodeURIComponent(String(params.id))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changeForecast(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ChangeForecastOutput> {
+      return (await request<ChangeForecastOutput>("PATCH", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/forecasts/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changeGuestSegment(params: { brand: string; id: string }, body: { active?: boolean | null; criteria: ChangeGuestSegmentCriterion[]; name: string }, reqOptions?: RequestOptions): Promise<ChangeGuestSegmentOutput> {
+      return (await request<ChangeGuestSegmentOutput>("PATCH", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/guest-segments/${encodeURIComponent(String(params.id))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changeLateCheckOutRule(params: { brand: string; id: string }, body: { active?: boolean | null; name: string; tiers: ChangeLateCheckOutRuleTier[] }, reqOptions?: RequestOptions): Promise<ChangeLateCheckOutRuleOutput> {
+      return (await request<ChangeLateCheckOutRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/late-check-out-rules/${encodeURIComponent(String(params.id))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changeLinenBoardRule(params: { brand: string; id: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<ChangeLinenBoardRuleOutput> {
+      return (await request<ChangeLinenBoardRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/linen-board-rules/${encodeURIComponent(String(params.id))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changeLoyaltyExclusion(params: { brand: string; id: string }, body: { name: string; payload: string }, reqOptions?: RequestOptions): Promise<ChangeLoyaltyExclusionOutput> {
+      return (await request<ChangeLoyaltyExclusionOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/loyalty-exclusions/${encodeURIComponent(String(params.id))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changeMemberDiscountRule(params: { brand: string; id: string }, body: { active?: boolean | null; discountBps: number; name: string; waivers: ChangeMemberDiscountRuleWaiver[] }, reqOptions?: RequestOptions): Promise<ChangeMemberDiscountRuleOutput> {
+      return (await request<ChangeMemberDiscountRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/member-discount-rules/${encodeURIComponent(String(params.id))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changeNonrefundableRule(params: { brand: string; id: string }, body: { active?: boolean | null; discountBps: number; name: string; waivers: ChangeNonrefundableRuleWaiver[] }, reqOptions?: RequestOptions): Promise<ChangeNonrefundableRuleOutput> {
+      return (await request<ChangeNonrefundableRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/nonrefundable-rules/${encodeURIComponent(String(params.id))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changePetBoardingBoardRule(params: { brand: string; id: string }, body: { active?: boolean | null; name: string; tiers: ChangePetBoardingBoardRuleTier[] }, reqOptions?: RequestOptions): Promise<ChangePetBoardingBoardRuleOutput> {
+      return (await request<ChangePetBoardingBoardRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/pet-boarding-board-rules/${encodeURIComponent(String(params.id))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changePlan(params: { p: string; t: string }, body: { name?: string; rateCodes?: PlanRateCode[]; status: string }, reqOptions?: RequestOptions): Promise<ChangePlanOutput> {
+      return (await request<ChangePlanOutput>("PATCH", `/api/v1/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changePlanV2(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ChangePlanV2Output> {
+      return (await request<ChangePlanV2Output>("PATCH", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changePlanV3(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ChangePlanV3Output> {
+      return (await request<ChangePlanV3Output>("PATCH", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changeResortLevy(params: { brand: string; id: string }, body: { active?: boolean | null; effectiveOn?: string; name: string; rateBps: number }, reqOptions?: RequestOptions): Promise<ChangeResortLevyOutput> {
+      return (await request<ChangeResortLevyOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-levies/${encodeURIComponent(String(params.id))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changeRoomClassExclusion(params: { brand: string; id: string }, body: { name: string; payload: string }, reqOptions?: RequestOptions): Promise<ChangeRoomClassExclusionOutput> {
+      return (await request<ChangeRoomClassExclusionOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-class-exclusions/${encodeURIComponent(String(params.id))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changeServiceBoardRule(params: { brand: string; id: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<ChangeServiceBoardRuleOutput> {
+      return (await request<ChangeServiceBoardRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/service-board-rules/${encodeURIComponent(String(params.id))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async changeWeekendRule(params: { brand: string; id: string }, body: { active?: boolean | null; name: string; tiers: ChangeWeekendRuleTier[] }, reqOptions?: RequestOptions): Promise<ChangeWeekendRuleOutput> {
+      return (await request<ChangeWeekendRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/weekend-rules/${encodeURIComponent(String(params.id))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async completeAllotment(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<CompleteAllotmentOutput> {
+      return (await request<CompleteAllotmentOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.t))}/allotments/${encodeURIComponent(String(params.p))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async confirmControlPlanPledges(params: { brand: string; p: string }, reqOptions?: RequestOptions): Promise<ConfirmControlPlanPledgesOutput> {
+      return (await request<ConfirmControlPlanPledgesOutput>("POST", `/api/portal/v1/brands/${encodeURIComponent(String(params.brand))}/room-pools/control-plan/pledges/${encodeURIComponent(String(params.p))}/confirm`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async copyDefaultEarlyBookingRules(params: { t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/early-booking-rules/copy-defaults`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async copyDefaultEarlyBookingRulesStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/early-booking-rules/copy-defaults/${encodeURIComponent(String(params.operation))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createBreakfastBoardRule(params: { brand: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<CreateBreakfastBoardRuleOutput> {
+      return (await request<CreateBreakfastBoardRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/breakfast-board-rules`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createBreakfastRoomClassUpgradesV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<CreateBreakfastRoomClassUpgradesV2Output> {
+      return (await request<CreateBreakfastRoomClassUpgradesV2Output>("POST", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/breakfast`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createCancellationPolicy(params: { brand: string }, body: { cutoffHours: number; name: string; penaltyBps: number }, reqOptions?: RequestOptions): Promise<PolicyItem> {
+      return (await request<PolicyItem>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cancellation-policies`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createCleaningBoardRule(params: { brand: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<CreateCleaningBoardRuleOutput> {
+      return (await request<CreateCleaningBoardRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cleaning-board-rules`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createControlPlanPledges(params: { brand: string }, body: { pledges: CreateControlPlanPledgesPledge[] }, reqOptions?: RequestOptions): Promise<CreateControlPlanPledgesOutput> {
+      return (await request<CreateControlPlanPledgesOutput>("POST", `/api/portal/v1/brands/${encodeURIComponent(String(params.brand))}/room-pools/control-plan/pledges`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createEarlyBookingRule(params: { brand: string }, body: { active?: boolean | null; discountBps: number; leadDays: number; name: string; waivers: CreateEarlyBookingRuleWaiver[] }, reqOptions?: RequestOptions): Promise<CreateEarlyBookingRuleOutput> {
+      return (await request<CreateEarlyBookingRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createExtraChildBoardRule(params: { brand: string }, body: { active?: boolean | null; feeCents: number; name: string; waivers: CreateExtraChildBoardRuleWaiver[] }, reqOptions?: RequestOptions): Promise<CreateExtraChildBoardRuleOutput> {
+      return (await request<CreateExtraChildBoardRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/extra-child-board-rules`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createForecast(params: { brand: string }, reqOptions?: RequestOptions): Promise<CreateForecastOutput> {
+      return (await request<CreateForecastOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/forecasts`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createGuestSegment(params: { brand: string }, body: { active?: boolean | null; criteria: CreateGuestSegmentCriterion[]; name: string }, reqOptions?: RequestOptions): Promise<CreateGuestSegmentOutput> {
+      return (await request<CreateGuestSegmentOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/guest-segments`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createLateCheckOutRule(params: { brand: string }, body: { active?: boolean | null; name: string; tiers: CreateLateCheckOutRuleTier[] }, reqOptions?: RequestOptions): Promise<CreateLateCheckOutRuleOutput> {
+      return (await request<CreateLateCheckOutRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/late-check-out-rules`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createLinenBoardRule(params: { brand: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<CreateLinenBoardRuleOutput> {
+      return (await request<CreateLinenBoardRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/linen-board-rules`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createLoyaltyExclusion(params: { brand: string }, body: { name: string; payload: string }, reqOptions?: RequestOptions): Promise<CreateLoyaltyExclusionOutput> {
+      return (await request<CreateLoyaltyExclusionOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/loyalty-exclusions`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createMemberDiscountRule(params: { brand: string }, body: { active?: boolean | null; discountBps: number; name: string; waivers: CreateMemberDiscountRuleWaiver[] }, reqOptions?: RequestOptions): Promise<CreateMemberDiscountRuleOutput> {
+      return (await request<CreateMemberDiscountRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/member-discount-rules`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createNonrefundableRule(params: { brand: string }, body: { active?: boolean | null; discountBps: number; name: string; waivers: CreateNonrefundableRuleWaiver[] }, reqOptions?: RequestOptions): Promise<CreateNonrefundableRuleOutput> {
+      return (await request<CreateNonrefundableRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/nonrefundable-rules`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createPetBoardingBoardRule(params: { brand: string }, body: { active?: boolean | null; name: string; tiers: CreatePetBoardingBoardRuleTier[] }, reqOptions?: RequestOptions): Promise<CreatePetBoardingBoardRuleOutput> {
+      return (await request<CreatePetBoardingBoardRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/pet-boarding-board-rules`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createPlan(params: { brand: string }, body: { name: string; rateCodes: PlanRateCode[]; status: string }, reqOptions?: RequestOptions): Promise<CreatePlanOutput> {
+      return (await request<CreatePlanOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/plans`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createPlanV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<CreatePlanV2Output> {
+      return (await request<CreatePlanV2Output>("POST", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/plans`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createPlanV3(params: { brand: string }, reqOptions?: RequestOptions): Promise<CreatePlanV3Output> {
+      return (await request<CreatePlanV3Output>("POST", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createResortLevy(params: { brand: string }, body: { effectiveOn?: string; name: string; rateBps: number }, reqOptions?: RequestOptions): Promise<CreateResortLevyOutput> {
+      return (await request<CreateResortLevyOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-levies`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createRoomClassExclusion(params: { brand: string }, body: { name: string; payload: string }, reqOptions?: RequestOptions): Promise<CreateRoomClassExclusionOutput> {
+      return (await request<CreateRoomClassExclusionOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-class-exclusions`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createRoomClassUpgrade(params: { brand: string }, body: { name: string; ranks: string[] }, reqOptions?: RequestOptions): Promise<CreateRoomClassUpgradeOutput> {
+      return (await request<CreateRoomClassUpgradeOutput>("POST", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createRoomClassUpgradeV3(params: { brand: string }, reqOptions?: RequestOptions): Promise<CreateRoomClassUpgradeV3Output> {
+      return (await request<CreateRoomClassUpgradeV3Output>("POST", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createSandboxRoom(body: { roomClass: string; roomCode: string }, reqOptions?: RequestOptions): Promise<CreateSandboxRoomOutput> {
+      return (await request<CreateSandboxRoomOutput>("POST", "/api/v1/sandbox/room", {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createSandboxSeason(body: { active: boolean; code: string; name: string }, reqOptions?: RequestOptions): Promise<CreateSandboxSeasonOutput> {
+      return (await request<CreateSandboxSeasonOutput>("POST", "/api/v1/sandbox/seasons", {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createServiceBoardRule(params: { brand: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<CreateServiceBoardRuleOutput> {
+      return (await request<CreateServiceBoardRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/service-board-rules`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createSevenDayEstimate(params: { brand: string }, body: { horizonCents: number }, reqOptions?: RequestOptions): Promise<CreateSevenDayEstimateOutput> {
+      return (await request<CreateSevenDayEstimateOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/yield-tools/seven-day-estimate`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createStayRehearsal(body: { checkIn: string; label: string; nights: number; payload: string }, reqOptions?: RequestOptions): Promise<CreateStayRehearsalOutput> {
+      return (await request<CreateStayRehearsalOutput>("POST", "/api/v1/sandbox/stay-rehearsals", {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createUpgradePrice(params: { brand: string }, body: { currency: string; items: CreateUpgradePriceItem[]; name: string }, reqOptions?: RequestOptions): Promise<CreateUpgradePriceOutput> {
+      return (await request<CreateUpgradePriceOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/upgrade-prices`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createWeekendRule(params: { brand: string }, body: { active?: boolean | null; name: string; tiers: CreateWeekendRuleTier[] }, reqOptions?: RequestOptions): Promise<CreateWeekendRuleOutput> {
+      return (await request<CreateWeekendRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/weekend-rules`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async createYieldProjection(params: { brand: string }, body: { name: string; windows: CreateYieldProjectionWindowInput[] }, reqOptions?: RequestOptions): Promise<CreateYieldProjectionOutput> {
+      return (await request<CreateYieldProjectionOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/yield-tools/yield-projection`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async currencies(params: { brand: string }, reqOptions?: RequestOptions): Promise<CurrenciesOutput> {
+      return (await request<CurrenciesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/currencies`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async currencyOptions(params: { brand: string }, reqOptions?: RequestOptions): Promise<CurrencyOptionsOutput> {
+      return (await request<CurrencyOptionsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/currencies/options`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteBreakfastBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteBreakfastBoardRuleOutput> {
+      return (await request<DeleteBreakfastBoardRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/breakfast-board-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteCancellationPolicy(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteCancellationPolicyOutput> {
+      return (await request<DeleteCancellationPolicyOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cancellation-policies/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteChildAge(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteChildAgeOutput> {
+      return (await request<DeleteChildAgeOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/child-ages/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteCleaningBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteCleaningBoardRuleOutput> {
+      return (await request<DeleteCleaningBoardRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cleaning-board-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteEarlyBookingRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteEarlyBookingRuleOutput> {
+      return (await request<DeleteEarlyBookingRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteEarlyBookingWaiver(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteEarlyBookingWaiverOutput> {
+      return (await request<DeleteEarlyBookingWaiverOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/waivers/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteExtraChildBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteExtraChildBoardRuleOutput> {
+      return (await request<DeleteExtraChildBoardRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/extra-child-board-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteExtraChildBoardWaiver(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteExtraChildBoardWaiverOutput> {
+      return (await request<DeleteExtraChildBoardWaiverOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/extra-child-board-rules/waivers/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteForecast(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteForecastOutput> {
+      return (await request<DeleteForecastOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/forecasts/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteLateCheckOutRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteLateCheckOutRuleOutput> {
+      return (await request<DeleteLateCheckOutRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/late-check-out-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteLinenBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteLinenBoardRuleOutput> {
+      return (await request<DeleteLinenBoardRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/linen-board-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteLoyaltyExclusion(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteLoyaltyExclusionOutput> {
+      return (await request<DeleteLoyaltyExclusionOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/loyalty-exclusions/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteMemberDiscountRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteMemberDiscountRuleOutput> {
+      return (await request<DeleteMemberDiscountRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/member-discount-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteMemberDiscountWaiver(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteMemberDiscountWaiverOutput> {
+      return (await request<DeleteMemberDiscountWaiverOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/member-discount-rules/waivers/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteNonrefundableRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteNonrefundableRuleOutput> {
+      return (await request<DeleteNonrefundableRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/nonrefundable-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteNonrefundableWaiver(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteNonrefundableWaiverOutput> {
+      return (await request<DeleteNonrefundableWaiverOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/nonrefundable-rules/waivers/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deletePetBoardingBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeletePetBoardingBoardRuleOutput> {
+      return (await request<DeletePetBoardingBoardRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/pet-boarding-board-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deletePlan(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeletePlanOutput> {
+      return (await request<DeletePlanOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deletePlanMealPackageEnrollment(params: { brand: string; planId: string; runId: string }, reqOptions?: RequestOptions): Promise<DeletePlanMealPackageEnrollmentOutput> {
+      return (await request<DeletePlanMealPackageEnrollmentOutput>("DELETE", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.planId))}/meal-packages/${encodeURIComponent(String(params.runId))}/enrollment`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deletePlanRateCodeLoyaltyExclusion(params: { code: string; id: string; p: string; t: string }, reqOptions?: RequestOptions): Promise<DeletePlanRateCodeLoyaltyExclusionOutput> {
+      return (await request<DeletePlanRateCodeLoyaltyExclusionOutput>("DELETE", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}/rate-codes/${encodeURIComponent(String(params.code))}/loyalty-exclusions/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deletePlanRateCodeRoomClassExclusion(params: { code: string; id: string; p: string; t: string }, reqOptions?: RequestOptions): Promise<DeletePlanRateCodeRoomClassExclusionOutput> {
+      return (await request<DeletePlanRateCodeRoomClassExclusionOutput>("DELETE", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}/rate-codes/${encodeURIComponent(String(params.code))}/room-class-exclusions/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteResortLevy(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteResortLevyOutput> {
+      return (await request<DeleteResortLevyOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-levies/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteRoomClassExclusion(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteRoomClassExclusionOutput> {
+      return (await request<DeleteRoomClassExclusionOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-class-exclusions/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteRoomClassUpgradeLoyaltyExclusion(params: { brand: string; exclusionId: string; id: string; rankId: string }, reqOptions?: RequestOptions): Promise<DeleteRoomClassUpgradeLoyaltyExclusionOutput> {
+      return (await request<DeleteRoomClassUpgradeLoyaltyExclusionOutput>("DELETE", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/${encodeURIComponent(String(params.id))}/ranks/${encodeURIComponent(String(params.rankId))}/loyalty-exclusions/${encodeURIComponent(String(params.exclusionId))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteRoomClassUpgradeRoomClassExclusion(params: { brand: string; exclusionId: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteRoomClassUpgradeRoomClassExclusionOutput> {
+      return (await request<DeleteRoomClassUpgradeRoomClassExclusionOutput>("DELETE", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/${encodeURIComponent(String(params.id))}/room-class-exclusions/${encodeURIComponent(String(params.exclusionId))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteRoomClassUpgradeV2(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteRoomClassUpgradeV2Output> {
+      return (await request<DeleteRoomClassUpgradeV2Output>("DELETE", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteSandboxRoom(params?: { roomCode?: string }, reqOptions?: RequestOptions): Promise<DeleteSandboxRoomOutput> {
+      return (await request<DeleteSandboxRoomOutput>("DELETE", "/api/v1/sandbox/room", {
+        query: {
+          roomCode: params?.roomCode,
+        },
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteSandboxSeason(params?: { code?: string }, reqOptions?: RequestOptions): Promise<DeleteSandboxSeasonOutput> {
+      return (await request<DeleteSandboxSeasonOutput>("DELETE", "/api/v1/sandbox/seasons", {
+        query: {
+          code: params?.code,
+        },
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteServiceBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteServiceBoardRuleOutput> {
+      return (await request<DeleteServiceBoardRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/service-board-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteStayLengthBandException(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteStayLengthBandExceptionOutput> {
+      return (await request<DeleteStayLengthBandExceptionOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/stay-length/bands/exceptions/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteStayRehearsal(params: { p: string }, reqOptions?: RequestOptions): Promise<DeleteStayRehearsalOutput> {
+      return (await request<DeleteStayRehearsalOutput>("DELETE", `/api/v1/sandbox/stay-rehearsals/${encodeURIComponent(String(params.p))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteTestArmBindings(params: { t: string }, body?: { IDs: string[] }, reqOptions?: RequestOptions): Promise<DeleteTestArmBindingsOutput> {
+      return (await request<DeleteTestArmBindingsOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.t))}/test-arm-binding`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteUpgradePrice(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteUpgradePriceOutput> {
+      return (await request<DeleteUpgradePriceOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/upgrade-prices/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async deleteWeekendRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteWeekendRuleOutput> {
+      return (await request<DeleteWeekendRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/weekend-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async destinationAreas(params: { brand: string }, reqOptions?: RequestOptions): Promise<DestinationAreasOutput> {
+      return (await request<DestinationAreasOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/destination-areas`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async draftUpgrades(params: { brand: string }, body: { planId?: string }, reqOptions?: RequestOptions): Promise<DraftUpgradesOutput> {
+      return (await request<DraftUpgradesOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/plans/publish/draft-upgrades`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async earlyBookingGuestSegments(params: { brand: string }, reqOptions?: RequestOptions): Promise<EarlyBookingGuestSegmentsOutput> {
+      return (await request<EarlyBookingGuestSegmentsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/guest-segments`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async effectiveRates(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<EffectiveRatesOutput> {
+      return (await request<EffectiveRatesOutput>("GET", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}/effective-rates`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async eligibleGuests(params: { brand: string }, reqOptions?: RequestOptions): Promise<EligibleGuestsOutput> {
+      return (await request<EligibleGuestsOutput>("POST", `/api/portal/v1/brands/${encodeURIComponent(String(params.brand))}/eligible-guests`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async estimateBoard(params: { t: string }, body: { items: EstimateBoardItem[] }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", `/api/desk/v1/${encodeURIComponent(String(params.t))}/room-upgrade-options/estimate-board`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async estimateBoardAmountV2(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+      return (await request<ClientQuote>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-charges/estimate-board-amount-v2`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async estimateBoardStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("GET", `/api/desk/v1/${encodeURIComponent(String(params.t))}/room-upgrade-options/estimate-board/${encodeURIComponent(String(params.operation))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async forecastHistory(params: { brand: string }, reqOptions?: RequestOptions): Promise<ForecastHistoryOutput> {
+      return (await request<ForecastHistoryOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/forecasts/history`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async forecastHistoryValues(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ForecastHistoryValuesOutput> {
+      return (await request<ForecastHistoryValuesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/forecasts/history/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async forecastsImports(params: { brand: string }, body: { after: string; cursor: string; limit: number; status: string }, reqOptions?: RequestOptions): Promise<ForecastsImportsOutput> {
+      return (await request<ForecastsImportsOutput>("POST", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/forecasts/imports`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async groupBookingBlocksSubmit(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}/group-bookings/blocks`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async groupBookingsPlans(params: { t: string }, reqOptions?: RequestOptions): Promise<GroupBookingsPlansOutput> {
+      return (await request<GroupBookingsPlansOutput>("GET", `/api/v3/brands/${encodeURIComponent(String(params.t))}/group-bookings/plans`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async guestSegmentsImports(params: { brand: string }, body: { after: string; cursor: string; limit: number }, reqOptions?: RequestOptions): Promise<GuestSegmentsImportsOutput> {
+      return (await request<GuestSegmentsImportsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/guest-segments/imports`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async guestSegmentsSchema(params: { brand: string }, reqOptions?: RequestOptions): Promise<GuestSegmentsSchemaOutput> {
+      return (await request<GuestSegmentsSchemaOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/guest-segments/schema`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async importChannelWeights(params: { brand: string }, body: FormData, reqOptions?: RequestOptions): Promise<ImportChannelWeightsOutput> {
+      return (await request<ImportChannelWeightsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/channel-weights`, {
+        body,
+        bodyType: "form",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async importTestArmBindings(params: { t: string }, body: FormData, reqOptions?: RequestOptions): Promise<ImportTestArmBindingsOutput> {
+      return (await request<ImportTestArmBindingsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/test-arm-binding`, {
+        body,
+        bodyType: "form",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listAllotments(params: { t: string }, reqOptions?: RequestOptions): Promise<ListAllotmentsOutput> {
+      return (await request<ListAllotmentsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/allotments`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listBreakfastBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListBreakfastBoardRulesOutput> {
+      return (await request<ListBreakfastBoardRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/breakfast-board-rules`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listCancellationPolicies(params: { brand: string }, reqOptions?: RequestOptions): Promise<PolicyItem> {
+      return (await request<PolicyItem>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cancellation-policies`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listCancellationPoliciesV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListCancellationPoliciesV2Output> {
+      return (await request<ListCancellationPoliciesV2Output>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/cancellation-policies`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listChildAges(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListChildAgesOutput> {
+      return (await request<ListChildAgesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/child-ages`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listCleaningBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListCleaningBoardRulesOutput> {
+      return (await request<ListCleaningBoardRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cleaning-board-rules`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listEarlyBookingRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListEarlyBookingRulesOutput> {
+      return (await request<ListEarlyBookingRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listEarlyBookingRulesV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListEarlyBookingRulesV2Output> {
+      return (await request<ListEarlyBookingRulesV2Output>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listEligibleLoyaltyGuests(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListEligibleLoyaltyGuestsOutput> {
+      return (await request<ListEligibleLoyaltyGuestsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/eligible-loyalty/guests`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listExtraChildBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListExtraChildBoardRulesOutput> {
+      return (await request<ListExtraChildBoardRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/extra-child-board-rules`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listLateCheckOutRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListLateCheckOutRulesOutput> {
+      return (await request<ListLateCheckOutRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/late-check-out-rules`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listLinenBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListLinenBoardRulesOutput> {
+      return (await request<ListLinenBoardRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/linen-board-rules`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listLoyaltyExclusions(params: { brand: string; after?: string; cursor?: string; limit?: number }, reqOptions?: RequestOptions): Promise<ListLoyaltyExclusionsOutput> {
+      return (await request<ListLoyaltyExclusionsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/loyalty-exclusions`, {
+        query: {
+          after: params?.after,
+          cursor: params?.cursor,
+          limit: params?.limit,
+        },
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listMarkets(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListMarketsOutput> {
+      return (await request<ListMarketsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/markets`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listMemberDiscountRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListMemberDiscountRulesOutput> {
+      return (await request<ListMemberDiscountRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/member-discount-rules`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listNonrefundableRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListNonrefundableRulesOutput> {
+      return (await request<ListNonrefundableRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/nonrefundable-rules`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listPetBoardingBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListPetBoardingBoardRulesOutput> {
+      return (await request<ListPetBoardingBoardRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/pet-boarding-board-rules`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listPetTypes(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListPetTypesOutput> {
+      return (await request<ListPetTypesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/pet-types`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listPlansV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListPlansV2Output> {
+      return (await request<ListPlansV2Output>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/plans`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listPropertyRefundPolicies(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListPropertyRefundPoliciesOutput> {
+      return (await request<ListPropertyRefundPoliciesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/properties/refund-policies`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listResortAmenities(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListResortAmenitiesOutput> {
+      return (await request<ListResortAmenitiesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-amenities`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listResortLevies(params: { brand: string; after?: string; cursor?: string; limit?: number }, reqOptions?: RequestOptions): Promise<ListResortLeviesOutput> {
+      return (await request<ListResortLeviesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-levies`, {
+        query: {
+          after: params?.after,
+          cursor: params?.cursor,
+          limit: params?.limit,
+        },
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listResortLevyRevisions(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ListResortLevyRevisionsOutput> {
+      return (await request<ListResortLevyRevisionsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-levies/${encodeURIComponent(String(params.id))}/revisions`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listResortLevyRevisionsV2(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ListResortLevyRevisionsV2Output> {
+      return (await request<ListResortLevyRevisionsV2Output>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/resort-levies/${encodeURIComponent(String(params.id))}/revisions`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listRoomClassExclusions(params: { brand: string; after?: string; cursor?: string; limit?: number }, reqOptions?: RequestOptions): Promise<ListRoomClassExclusionsOutput> {
+      return (await request<ListRoomClassExclusionsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-class-exclusions`, {
+        query: {
+          after: params?.after,
+          cursor: params?.cursor,
+          limit: params?.limit,
+        },
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listSandboxSeasons(reqOptions?: RequestOptions): Promise<ListSandboxSeasonsOutput> {
+      return (await request<ListSandboxSeasonsOutput>("GET", "/api/v1/sandbox/seasons", {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listSeasons(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListSeasonsOutput> {
+      return (await request<ListSeasonsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/seasons`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listServiceBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListServiceBoardRulesOutput> {
+      return (await request<ListServiceBoardRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/service-board-rules`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listTrialRevisionsV3(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ListTrialRevisionsV3Output> {
+      return (await request<ListTrialRevisionsV3Output>("GET", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/trials/${encodeURIComponent(String(params.id))}/revisions`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listTrialsHistory(params: { t: string }, reqOptions?: RequestOptions): Promise<ListTrialsHistoryOutput> {
+      return (await request<ListTrialsHistoryOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials/history`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listUpgradePrices(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListUpgradePricesOutput> {
+      return (await request<ListUpgradePricesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/upgrade-prices`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listWeekendRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListWeekendRulesOutput> {
+      return (await request<ListWeekendRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/weekend-rules`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async listWeekendRulesV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListWeekendRulesV2Output> {
+      return (await request<ListWeekendRulesV2Output>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/weekend-rules`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async loyaltyExclusionConflicts(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<LoyaltyExclusionConflictsOutput> {
+      return (await request<LoyaltyExclusionConflictsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/loyalty-exclusions/${encodeURIComponent(String(params.id))}/conflicts`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async mealPackagesApply(params: { brand: string; planId: string; runId: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.planId))}/meal-packages/${encodeURIComponent(String(params.runId))}/enroll`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async mealPackagesDiscard(params: { brand: string; planId: string; runId: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.planId))}/meal-packages/${encodeURIComponent(String(params.runId))}/discard`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async mealPackagesStatus(params: { brand: string; planId: string; runId: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("GET", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.planId))}/meal-packages/${encodeURIComponent(String(params.runId))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async mealPackagesSubmit(params: { brand: string; planId: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.planId))}/meal-packages`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async planGroupBookingBlocks(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<PlanGroupBookingBlocksOutput> {
+      return (await request<PlanGroupBookingBlocksOutput>("GET", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}/group-bookings/blocks`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async planMealPackages(params: { brand: string; planId: string }, reqOptions?: RequestOptions): Promise<PlanMealPackagesOutput> {
+      return (await request<PlanMealPackagesOutput>("GET", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.planId))}/meal-packages`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async planMealPackagesSummary(params: { brand: string; planId: string }, reqOptions?: RequestOptions): Promise<PlanMealPackagesSummaryOutput> {
+      return (await request<PlanMealPackagesSummaryOutput>("GET", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.planId))}/meal-packages/summary`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async planRateCodeLoyaltyExclusions(params: { code: string; p: string; t: string }, reqOptions?: RequestOptions): Promise<PlanRateCodeLoyaltyExclusionsOutput> {
+      return (await request<PlanRateCodeLoyaltyExclusionsOutput>("GET", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}/rate-codes/${encodeURIComponent(String(params.code))}/loyalty-exclusions`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async planRateCodeRoomClassExclusions(params: { code: string; p: string; t: string }, reqOptions?: RequestOptions): Promise<PlanRateCodeRoomClassExclusionsOutput> {
+      return (await request<PlanRateCodeRoomClassExclusionsOutput>("GET", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}/rate-codes/${encodeURIComponent(String(params.code))}/room-class-exclusions`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async plansEffectiveTemplate(params: { t: string }, body: FormData, reqOptions?: RequestOptions): Promise<PlansEffectiveTemplateOutput> {
+      return (await request<PlansEffectiveTemplateOutput>("POST", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/effective-template`, {
+        body,
+        bodyType: "form",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async plansImports(params: { brand: string }, body: { after: string; cursor: string; limit: number; status: string }, reqOptions?: RequestOptions): Promise<PlansImportsOutput> {
+      return (await request<PlansImportsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/plans/imports`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async portalControlPlanPledgesImports(params: { brand: string }, body: { pledges: PortalControlPlanPledgesImportsImportPledgeItem[] }, reqOptions?: RequestOptions): Promise<PortalControlPlanPledgesImportsOutput> {
+      return (await request<PortalControlPlanPledgesImportsOutput>("POST", `/api/portal/v1/brands/${encodeURIComponent(String(params.brand))}/room-pools/control-plan/pledges/imports`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async portalRoomPoolControlPlanForecasts(params: { brand: string; p: string }, reqOptions?: RequestOptions): Promise<PortalRoomPoolControlPlanForecastsOutput> {
+      return (await request<PortalRoomPoolControlPlanForecastsOutput>("GET", `/api/portal/brands/${encodeURIComponent(String(params.brand))}/room-pools/${encodeURIComponent(String(params.p))}/control-plan/forecasts`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async previewAllotment(params: { brand: string }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+      return (await request<ClientQuote>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/allotments/preview`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async previewMealPackages(params: { brand: string; planId?: string }, reqOptions?: RequestOptions): Promise<ClientResult> {
+      return (await request<ClientResult>("GET", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/meal-packages/preview`, {
+        query: {
+          planId: params?.planId,
+        },
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async previewQuote(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+      return (await request<ClientQuote>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/quote-engine/preview`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async publishFranchiseDraftRevisions(body: FormData, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", "/api/v1/franchise/publish-draft-revisions", {
+        body,
+        bodyType: "form",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async publishFranchiseDraftRevisionsStatus(params: { operation: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("GET", `/api/v1/franchise/publish-draft-revisions/${encodeURIComponent(String(params.operation))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async publishStayLengthSample(body: { samples: PublishStayLengthSampleSample[] }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", "/api/v1/franchise/stay-length-sample/publish", {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async publishStayLengthSampleStatus(params: { operation: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("GET", `/api/v1/franchise/stay-length-sample/publish/${encodeURIComponent(String(params.operation))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async publishVoucherTerms(params: { t: string }, body: FormData, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/voucher-terms/publish`, {
+        body,
+        bodyType: "form",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async publishVoucherTermsStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/voucher-terms/publish/${encodeURIComponent(String(params.operation))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async quoteCompareBundlesV1(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+      return (await request<ClientQuote>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/quote-engine/bundles/compare`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async quoteCompareBundlesV2(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+      return (await request<ClientQuote>("POST", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/quote-engine/bundles/compare`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async quotePreviewForecast(params: { brand: string }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+      return (await request<ClientQuote>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/quote-engine/forecasts/preview`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async quotePreviewV2(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+      return (await request<ClientQuote>("POST", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/quote-engine/preview`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async quoteWeekendPackageCost(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+      return (await request<ClientQuote>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/quote-engine/weekend-package-cost`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async quoteWeekendTwoNightTotal(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+      return (await request<ClientQuote>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/quote-engine/weekend-two-night-total`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async rebuildRoomClassUpgradeRanks(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<RebuildRoomClassUpgradeRanksOutput> {
+      return (await request<RebuildRoomClassUpgradeRanksOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/rebuild-ranks`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async repairAllotmentOrder(params: { brand: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/allotments/order`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async repairAllotmentOrderStatus(params: { brand: string; operation: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/allotments/order/${encodeURIComponent(String(params.operation))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async replacePropertyRefundPolicies(params: { t: string }, reqOptions?: RequestOptions): Promise<ReplacePropertyRefundPoliciesOutput> {
+      return (await request<ReplacePropertyRefundPoliciesOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.t))}/properties/refund-policies`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async replaceRoomClassUpgradeV2(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ReplaceRoomClassUpgradeV2Output> {
+      return (await request<ReplaceRoomClassUpgradeV2Output>("PUT", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async replaceRoomClassUpgradeV3(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ReplaceRoomClassUpgradeV3Output> {
+      return (await request<ReplaceRoomClassUpgradeV3Output>("PUT", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async replaceUpgradePrice(params: { brand: string; id: string }, body: { currency: string; items: ReplaceUpgradePriceItem[]; name: string }, reqOptions?: RequestOptions): Promise<ReplaceUpgradePriceOutput> {
+      return (await request<ReplaceUpgradePriceOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/upgrade-prices/${encodeURIComponent(String(params.id))}`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async resendRoomPoolInvites(params: { brand: string }, body: { deliveryIds: string[]; reason: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-pools/members/invite`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async resendRoomPoolInvitesStatus(params: { brand: string; operation: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-pools/members/invite/${encodeURIComponent(String(params.operation))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async resortLeviesImports(params: { brand: string }, body: { after: string; cursor: string; limit: number }, reqOptions?: RequestOptions): Promise<ResortLeviesImportsOutput> {
+      return (await request<ResortLeviesImportsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-levies/imports`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async restoreTrialHistory(params: { t: string }, body: { trialId: string }, reqOptions?: RequestOptions): Promise<RestoreTrialHistoryOutput> {
+      return (await request<RestoreTrialHistoryOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials/history/restore`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async retireAllotment(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<RetireAllotmentOutput> {
+      return (await request<RetireAllotmentOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.t))}/allotments/${encodeURIComponent(String(params.p))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async retireRoomClassUpgradesV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<RetireRoomClassUpgradesV2Output> {
+      return (await request<RetireRoomClassUpgradesV2Output>("PATCH", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/priority`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async roomClassExclusionConflicts(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<RoomClassExclusionConflictsOutput> {
+      return (await request<RoomClassExclusionConflictsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-class-exclusions/${encodeURIComponent(String(params.id))}/conflicts`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async roomClassUpgradeImportRunValues(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<RoomClassUpgradeImportRunValuesOutput> {
+      return (await request<RoomClassUpgradeImportRunValuesOutput>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/imports/runs/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async roomClassUpgradeImportRuns(params: { brand: string }, reqOptions?: RequestOptions): Promise<RoomClassUpgradeImportRunsOutput> {
+      return (await request<RoomClassUpgradeImportRunsOutput>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/imports/runs`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async roomClassUpgradeLoyaltyExclusions(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<RoomClassUpgradeLoyaltyExclusionsOutput> {
+      return (await request<RoomClassUpgradeLoyaltyExclusionsOutput>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/${encodeURIComponent(String(params.id))}/loyalty-exclusions`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async roomClassUpgradeRoomClassExclusions(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<RoomClassUpgradeRoomClassExclusionsOutput> {
+      return (await request<RoomClassUpgradeRoomClassExclusionsOutput>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/${encodeURIComponent(String(params.id))}/room-class-exclusions`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async roomClassUpgradesImports(params: { brand: string }, body: { after: string; cursor: string; limit: number; name: string }, reqOptions?: RequestOptions): Promise<RoomClassUpgradesImportsOutput> {
+      return (await request<RoomClassUpgradesImportsOutput>("POST", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/imports`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async roomClassUpgradesQuote(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<RoomClassUpgradesQuoteOutput> {
+      return (await request<RoomClassUpgradesQuoteOutput>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades-quote/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async savePlanTemplate(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<SavePlanTemplateOutput> {
+      return (await request<SavePlanTemplateOutput>("POST", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}/save/template`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async searchTrials(params: { t: string }, body: { after: string; cursor: string; limit: number; status: string }, reqOptions?: RequestOptions): Promise<SearchTrialsOutput> {
+      return (await request<SearchTrialsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async seedSampleInventory(body: { periodKey: string; roomClassCode: string; roomsCount: number }, reqOptions?: RequestOptions): Promise<SeedSampleInventoryOutput> {
+      return (await request<SeedSampleInventoryOutput>("POST", "/api/v1/fixtures/sample-hotels/seed-inventory", {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showBreakfastBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowBreakfastBoardRuleOutput> {
+      return (await request<ShowBreakfastBoardRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/breakfast-board-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showCancellationPolicy(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<PolicyItem> {
+      return (await request<PolicyItem>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cancellation-policies/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showCleaningBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowCleaningBoardRuleOutput> {
+      return (await request<ShowCleaningBoardRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cleaning-board-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showControlRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ShowControlRulesOutput> {
+      return (await request<ShowControlRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/control-rules`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showEarlyBookingRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowEarlyBookingRuleOutput> {
+      return (await request<ShowEarlyBookingRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showExtraChildBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowExtraChildBoardRuleOutput> {
+      return (await request<ShowExtraChildBoardRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/extra-child-board-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showForecast(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowForecastOutput> {
+      return (await request<ShowForecastOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/forecasts/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showGuestSegment(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowGuestSegmentOutput> {
+      return (await request<ShowGuestSegmentOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/guest-segments/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showLateCheckOutRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowLateCheckOutRuleOutput> {
+      return (await request<ShowLateCheckOutRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/late-check-out-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showLinenBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowLinenBoardRuleOutput> {
+      return (await request<ShowLinenBoardRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/linen-board-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showLoyaltyExclusion(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowLoyaltyExclusionOutput> {
+      return (await request<ShowLoyaltyExclusionOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/loyalty-exclusions/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showMemberDiscountRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowMemberDiscountRuleOutput> {
+      return (await request<ShowMemberDiscountRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/member-discount-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showNonrefundableRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowNonrefundableRuleOutput> {
+      return (await request<ShowNonrefundableRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/nonrefundable-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showPetBoardingBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowPetBoardingBoardRuleOutput> {
+      return (await request<ShowPetBoardingBoardRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/pet-boarding-board-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showPlan(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowPlanOutput> {
+      return (await request<ShowPlanOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showPlanChangeRequests(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowPlanChangeRequestsOutput> {
+      return (await request<ShowPlanChangeRequestsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.id))}/change-requests`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showPlanV3(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowPlanV3Output> {
+      return (await request<ShowPlanV3Output>("GET", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showResortLevy(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowResortLevyOutput> {
+      return (await request<ShowResortLevyOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-levies/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showResortLevyV2(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowResortLevyV2Output> {
+      return (await request<ShowResortLevyV2Output>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/resort-levies/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showRoomClassExclusion(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowRoomClassExclusionOutput> {
+      return (await request<ShowRoomClassExclusionOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-class-exclusions/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showRoomClassUpgrade(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowRoomClassUpgradeOutput> {
+      return (await request<ShowRoomClassUpgradeOutput>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showRoomUpgradeOption(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowRoomUpgradeOptionOutput> {
+      return (await request<ShowRoomUpgradeOptionOutput>("GET", `/api/desk/v1/${encodeURIComponent(String(params.brand))}/room-upgrade-options/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showSandboxRoom(reqOptions?: RequestOptions): Promise<ShowSandboxRoomOutput> {
+      return (await request<ShowSandboxRoomOutput>("GET", "/api/v1/sandbox/room", {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showServiceBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowServiceBoardRuleOutput> {
+      return (await request<ShowServiceBoardRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/service-board-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showStayLengthBandException(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowStayLengthBandExceptionOutput> {
+      return (await request<ShowStayLengthBandExceptionOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/stay-length/bands/exceptions/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showTrial(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowTrialOutput> {
+      return (await request<ShowTrialOutput>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/trials/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showUpgradePrice(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowUpgradePriceOutput> {
+      return (await request<ShowUpgradePriceOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/upgrade-prices/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async showWeekendRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowWeekendRuleOutput> {
+      return (await request<ShowWeekendRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/weekend-rules/${encodeURIComponent(String(params.id))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async stayLengthBands(params: { brand: string }, reqOptions?: RequestOptions): Promise<StayLengthBandsOutput> {
+      return (await request<StayLengthBandsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/stay-length/bands`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async stayRehearsalsImports(params: { brand: string }, body: { after: string; cursor: string; limit: number }, reqOptions?: RequestOptions): Promise<StayRehearsalsImportsOutput> {
+      return (await request<StayRehearsalsImportsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/stay-rehearsals/imports`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async trialHistory(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<TrialHistoryOutput> {
+      return (await request<TrialHistoryOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials/history/${encodeURIComponent(String(params.p))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async trialsAllocation(params: { t: string }, body: { after: string; cursor: string; limit: number; trialId: string }, reqOptions?: RequestOptions): Promise<TrialsAllocationOutput> {
+      return (await request<TrialsAllocationOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials/allocation`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async trialsPause(params: { t: string }, body: { after: string; cursor: string; limit: number; status: string }, reqOptions?: RequestOptions): Promise<TrialsPauseOutput> {
+      return (await request<TrialsPauseOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials/pause`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async trialsRoomPools(params: { t: string }, body: { active?: boolean | null; after: string; cursor: string; limit: number }, reqOptions?: RequestOptions): Promise<TrialsRoomPoolsOutput> {
+      return (await request<TrialsRoomPoolsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials/room-pools`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async undoTestArmBindings(params: { t: string }, body: { sourceTrialId: string; targetTrialId: string }, reqOptions?: RequestOptions): Promise<UndoTestArmBindingsOutput> {
+      return (await request<UndoTestArmBindingsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/undo-test-arm-bindings`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async undoUpgradeQueueAssignment(params: { t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/upgrade-queue/undo-assignment`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async undoUpgradeQueueAssignmentBatch(params: { t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/upgrade-queue/assignment-batch`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async undoUpgradeQueueAssignmentBatchStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/upgrade-queue/assignment-batch/${encodeURIComponent(String(params.operation))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async undoUpgradeQueueAssignmentStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/upgrade-queue/undo-assignment/${encodeURIComponent(String(params.operation))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async updateChannelWeights(params: { brand: string }, body: FormData, reqOptions?: RequestOptions): Promise<UpdateChannelWeightsOutput> {
+      return (await request<UpdateChannelWeightsOutput>("PATCH", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/channel-weights`, {
+        body,
+        bodyType: "form",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async updateTrialVariantPriorities(params: { t: string }, reqOptions?: RequestOptions): Promise<UpdateTrialVariantPrioritiesOutput> {
+      return (await request<UpdateTrialVariantPrioritiesOutput>("PATCH", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials/variant-priority`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async updateTrialVariantWeights(params: { t: string }, reqOptions?: RequestOptions): Promise<UpdateTrialVariantWeightsOutput> {
+      return (await request<UpdateTrialVariantWeightsOutput>("PATCH", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials/variant-weight`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async validateRoomPoolRoster(params: { t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/room-pools/roster/validate`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async validateRoomPoolRosterStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/room-pools/roster/validate/${encodeURIComponent(String(params.operation))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async verifyChildDiscountRoomUpgradeOptions(params: { t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", `/api/desk/v1/${encodeURIComponent(String(params.t))}/room-upgrade-options/verify-child-discount`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async verifyChildDiscountRoomUpgradeOptionsStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("GET", `/api/desk/v1/${encodeURIComponent(String(params.t))}/room-upgrade-options/verify-child-discount/${encodeURIComponent(String(params.operation))}`, {
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+    withMeta: {
+    async allotmentsStatus(params: { runId: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/allotments/${encodeURIComponent(String(params.runId))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async allotmentsSubmit(params: { t: string }, body: { allotmentId: string; mode: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async allotmentsSubmit(params: { t: string }, body: { allotmentId: string; mode: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/allotments`, {
         body,
         bodyType: "json",
@@ -1940,29 +3857,25 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async assignUpgradeQueue(params: { t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async assignUpgradeQueue(params: { t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/upgrade-queue/assignment`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async assignUpgradeQueueStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async assignUpgradeQueueStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/upgrade-queue/assignment/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async blockAvailability(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<BlockAvailabilityOutput> {
+    async blockAvailability(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<BlockAvailabilityOutput>> {
       return request<BlockAvailabilityOutput>("GET", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/group-bookings/blocks/${encodeURIComponent(String(params.p))}/availability`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async changeBreakfastBoardRule(params: { brand: string; id: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<ChangeBreakfastBoardRuleOutput> {
+    async changeBreakfastBoardRule(params: { brand: string; id: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangeBreakfastBoardRuleOutput>> {
       return request<ChangeBreakfastBoardRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/breakfast-board-rules/${encodeURIComponent(String(params.id))}`, {
         body,
         bodyType: "json",
@@ -1970,8 +3883,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async changeCancellationPolicy(params: { brand: string; id: string }, body: { cutoffHours: number; name: string; penaltyBps: number }, reqOptions?: RequestOptions): Promise<PolicyItem> {
+    async changeCancellationPolicy(params: { brand: string; id: string }, body: { cutoffHours: number; name: string; penaltyBps: number }, reqOptions?: RequestOptions): Promise<MTCResponse<PolicyItem>> {
       return request<PolicyItem>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cancellation-policies/${encodeURIComponent(String(params.id))}`, {
         body,
         bodyType: "json",
@@ -1979,8 +3891,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async changeCleaningBoardRule(params: { brand: string; id: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<ChangeCleaningBoardRuleOutput> {
+    async changeCleaningBoardRule(params: { brand: string; id: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangeCleaningBoardRuleOutput>> {
       return request<ChangeCleaningBoardRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cleaning-board-rules/${encodeURIComponent(String(params.id))}`, {
         body,
         bodyType: "json",
@@ -1988,8 +3899,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async changeControlRules(params: { brand: string }, body: { payload: string }, reqOptions?: RequestOptions): Promise<ChangeControlRulesOutput> {
+    async changeControlRules(params: { brand: string }, body: { payload: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangeControlRulesOutput>> {
       return request<ChangeControlRulesOutput>("PATCH", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/control-rules`, {
         body,
         bodyType: "json",
@@ -1997,8 +3907,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async changeEarlyBookingRule(params: { brand: string; id: string }, body: { active?: boolean | null; discountBps: number; leadDays: number; name: string; waivers: ChangeEarlyBookingRuleWaiver[] }, reqOptions?: RequestOptions): Promise<ChangeEarlyBookingRuleOutput> {
+    async changeEarlyBookingRule(params: { brand: string; id: string }, body: { active?: boolean | null; discountBps: number; leadDays: number; name: string; waivers: ChangeEarlyBookingRuleWaiver[] }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangeEarlyBookingRuleOutput>> {
       return request<ChangeEarlyBookingRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/${encodeURIComponent(String(params.id))}`, {
         body,
         bodyType: "json",
@@ -2006,8 +3915,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async changeExtraChildBoardRule(params: { brand: string; id: string }, body: { active?: boolean | null; feeCents: number; name: string; waivers: ChangeExtraChildBoardRuleWaiver[] }, reqOptions?: RequestOptions): Promise<ChangeExtraChildBoardRuleOutput> {
+    async changeExtraChildBoardRule(params: { brand: string; id: string }, body: { active?: boolean | null; feeCents: number; name: string; waivers: ChangeExtraChildBoardRuleWaiver[] }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangeExtraChildBoardRuleOutput>> {
       return request<ChangeExtraChildBoardRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/extra-child-board-rules/${encodeURIComponent(String(params.id))}`, {
         body,
         bodyType: "json",
@@ -2015,15 +3923,13 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async changeForecast(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ChangeForecastOutput> {
+    async changeForecast(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangeForecastOutput>> {
       return request<ChangeForecastOutput>("PATCH", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/forecasts/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async changeGuestSegment(params: { brand: string; id: string }, body: { active?: boolean | null; criteria: ChangeGuestSegmentCriterion[]; name: string }, reqOptions?: RequestOptions): Promise<ChangeGuestSegmentOutput> {
+    async changeGuestSegment(params: { brand: string; id: string }, body: { active?: boolean | null; criteria: ChangeGuestSegmentCriterion[]; name: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangeGuestSegmentOutput>> {
       return request<ChangeGuestSegmentOutput>("PATCH", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/guest-segments/${encodeURIComponent(String(params.id))}`, {
         body,
         bodyType: "json",
@@ -2031,8 +3937,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async changeLateCheckOutRule(params: { brand: string; id: string }, body: { active?: boolean | null; name: string; tiers: ChangeLateCheckOutRuleTier[] }, reqOptions?: RequestOptions): Promise<ChangeLateCheckOutRuleOutput> {
+    async changeLateCheckOutRule(params: { brand: string; id: string }, body: { active?: boolean | null; name: string; tiers: ChangeLateCheckOutRuleTier[] }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangeLateCheckOutRuleOutput>> {
       return request<ChangeLateCheckOutRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/late-check-out-rules/${encodeURIComponent(String(params.id))}`, {
         body,
         bodyType: "json",
@@ -2040,8 +3945,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async changeLinenBoardRule(params: { brand: string; id: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<ChangeLinenBoardRuleOutput> {
+    async changeLinenBoardRule(params: { brand: string; id: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangeLinenBoardRuleOutput>> {
       return request<ChangeLinenBoardRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/linen-board-rules/${encodeURIComponent(String(params.id))}`, {
         body,
         bodyType: "json",
@@ -2049,8 +3953,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async changeLoyaltyExclusion(params: { brand: string; id: string }, body: { name: string; payload: string }, reqOptions?: RequestOptions): Promise<ChangeLoyaltyExclusionOutput> {
+    async changeLoyaltyExclusion(params: { brand: string; id: string }, body: { name: string; payload: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangeLoyaltyExclusionOutput>> {
       return request<ChangeLoyaltyExclusionOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/loyalty-exclusions/${encodeURIComponent(String(params.id))}`, {
         body,
         bodyType: "json",
@@ -2058,8 +3961,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async changeMemberDiscountRule(params: { brand: string; id: string }, body: { active?: boolean | null; discountBps: number; name: string; waivers: ChangeMemberDiscountRuleWaiver[] }, reqOptions?: RequestOptions): Promise<ChangeMemberDiscountRuleOutput> {
+    async changeMemberDiscountRule(params: { brand: string; id: string }, body: { active?: boolean | null; discountBps: number; name: string; waivers: ChangeMemberDiscountRuleWaiver[] }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangeMemberDiscountRuleOutput>> {
       return request<ChangeMemberDiscountRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/member-discount-rules/${encodeURIComponent(String(params.id))}`, {
         body,
         bodyType: "json",
@@ -2067,8 +3969,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async changeNonrefundableRule(params: { brand: string; id: string }, body: { active?: boolean | null; discountBps: number; name: string; waivers: ChangeNonrefundableRuleWaiver[] }, reqOptions?: RequestOptions): Promise<ChangeNonrefundableRuleOutput> {
+    async changeNonrefundableRule(params: { brand: string; id: string }, body: { active?: boolean | null; discountBps: number; name: string; waivers: ChangeNonrefundableRuleWaiver[] }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangeNonrefundableRuleOutput>> {
       return request<ChangeNonrefundableRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/nonrefundable-rules/${encodeURIComponent(String(params.id))}`, {
         body,
         bodyType: "json",
@@ -2076,8 +3977,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async changePetBoardingBoardRule(params: { brand: string; id: string }, body: { active?: boolean | null; name: string; tiers: ChangePetBoardingBoardRuleTier[] }, reqOptions?: RequestOptions): Promise<ChangePetBoardingBoardRuleOutput> {
+    async changePetBoardingBoardRule(params: { brand: string; id: string }, body: { active?: boolean | null; name: string; tiers: ChangePetBoardingBoardRuleTier[] }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangePetBoardingBoardRuleOutput>> {
       return request<ChangePetBoardingBoardRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/pet-boarding-board-rules/${encodeURIComponent(String(params.id))}`, {
         body,
         bodyType: "json",
@@ -2085,8 +3985,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async changePlan(params: { p: string; t: string }, body: { name?: string; rateCodes?: PlanRateCode[]; status: string }, reqOptions?: RequestOptions): Promise<ChangePlanOutput> {
+    async changePlan(params: { p: string; t: string }, body: { name?: string; rateCodes?: PlanRateCode[]; status: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangePlanOutput>> {
       return request<ChangePlanOutput>("PATCH", `/api/v1/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}`, {
         body,
         bodyType: "json",
@@ -2094,22 +3993,19 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async changePlanV2(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ChangePlanV2Output> {
+    async changePlanV2(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangePlanV2Output>> {
       return request<ChangePlanV2Output>("PATCH", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async changePlanV3(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ChangePlanV3Output> {
+    async changePlanV3(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangePlanV3Output>> {
       return request<ChangePlanV3Output>("PATCH", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async changeResortLevy(params: { brand: string; id: string }, body: { active?: boolean | null; effectiveOn?: string; name: string; rateBps: number }, reqOptions?: RequestOptions): Promise<ChangeResortLevyOutput> {
+    async changeResortLevy(params: { brand: string; id: string }, body: { active?: boolean | null; effectiveOn?: string; name: string; rateBps: number }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangeResortLevyOutput>> {
       return request<ChangeResortLevyOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-levies/${encodeURIComponent(String(params.id))}`, {
         body,
         bodyType: "json",
@@ -2117,8 +4013,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async changeRoomClassExclusion(params: { brand: string; id: string }, body: { name: string; payload: string }, reqOptions?: RequestOptions): Promise<ChangeRoomClassExclusionOutput> {
+    async changeRoomClassExclusion(params: { brand: string; id: string }, body: { name: string; payload: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangeRoomClassExclusionOutput>> {
       return request<ChangeRoomClassExclusionOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-class-exclusions/${encodeURIComponent(String(params.id))}`, {
         body,
         bodyType: "json",
@@ -2126,8 +4021,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async changeServiceBoardRule(params: { brand: string; id: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<ChangeServiceBoardRuleOutput> {
+    async changeServiceBoardRule(params: { brand: string; id: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangeServiceBoardRuleOutput>> {
       return request<ChangeServiceBoardRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/service-board-rules/${encodeURIComponent(String(params.id))}`, {
         body,
         bodyType: "json",
@@ -2135,8 +4029,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async changeWeekendRule(params: { brand: string; id: string }, body: { active?: boolean | null; name: string; tiers: ChangeWeekendRuleTier[] }, reqOptions?: RequestOptions): Promise<ChangeWeekendRuleOutput> {
+    async changeWeekendRule(params: { brand: string; id: string }, body: { active?: boolean | null; name: string; tiers: ChangeWeekendRuleTier[] }, reqOptions?: RequestOptions): Promise<MTCResponse<ChangeWeekendRuleOutput>> {
       return request<ChangeWeekendRuleOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/weekend-rules/${encodeURIComponent(String(params.id))}`, {
         body,
         bodyType: "json",
@@ -2144,36 +4037,31 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async completeAllotment(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<CompleteAllotmentOutput> {
+    async completeAllotment(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CompleteAllotmentOutput>> {
       return request<CompleteAllotmentOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.t))}/allotments/${encodeURIComponent(String(params.p))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async confirmControlPlanPledges(params: { brand: string; p: string }, reqOptions?: RequestOptions): Promise<ConfirmControlPlanPledgesOutput> {
+    async confirmControlPlanPledges(params: { brand: string; p: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ConfirmControlPlanPledgesOutput>> {
       return request<ConfirmControlPlanPledgesOutput>("POST", `/api/portal/v1/brands/${encodeURIComponent(String(params.brand))}/room-pools/control-plan/pledges/${encodeURIComponent(String(params.p))}/confirm`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async copyDefaultEarlyBookingRules(params: { t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async copyDefaultEarlyBookingRules(params: { t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/early-booking-rules/copy-defaults`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async copyDefaultEarlyBookingRulesStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async copyDefaultEarlyBookingRulesStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/early-booking-rules/copy-defaults/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async createBreakfastBoardRule(params: { brand: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<CreateBreakfastBoardRuleOutput> {
+    async createBreakfastBoardRule(params: { brand: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateBreakfastBoardRuleOutput>> {
       return request<CreateBreakfastBoardRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/breakfast-board-rules`, {
         body,
         bodyType: "json",
@@ -2181,15 +4069,13 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createBreakfastRoomClassUpgradesV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<CreateBreakfastRoomClassUpgradesV2Output> {
+    async createBreakfastRoomClassUpgradesV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateBreakfastRoomClassUpgradesV2Output>> {
       return request<CreateBreakfastRoomClassUpgradesV2Output>("POST", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/breakfast`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async createCancellationPolicy(params: { brand: string }, body: { cutoffHours: number; name: string; penaltyBps: number }, reqOptions?: RequestOptions): Promise<PolicyItem> {
+    async createCancellationPolicy(params: { brand: string }, body: { cutoffHours: number; name: string; penaltyBps: number }, reqOptions?: RequestOptions): Promise<MTCResponse<PolicyItem>> {
       return request<PolicyItem>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cancellation-policies`, {
         body,
         bodyType: "json",
@@ -2197,8 +4083,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createCleaningBoardRule(params: { brand: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<CreateCleaningBoardRuleOutput> {
+    async createCleaningBoardRule(params: { brand: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateCleaningBoardRuleOutput>> {
       return request<CreateCleaningBoardRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cleaning-board-rules`, {
         body,
         bodyType: "json",
@@ -2206,8 +4091,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createControlPlanPledges(params: { brand: string }, body: { pledges: CreateControlPlanPledgesPledge[] }, reqOptions?: RequestOptions): Promise<CreateControlPlanPledgesOutput> {
+    async createControlPlanPledges(params: { brand: string }, body: { pledges: CreateControlPlanPledgesPledge[] }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateControlPlanPledgesOutput>> {
       return request<CreateControlPlanPledgesOutput>("POST", `/api/portal/v1/brands/${encodeURIComponent(String(params.brand))}/room-pools/control-plan/pledges`, {
         body,
         bodyType: "json",
@@ -2215,8 +4099,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createEarlyBookingRule(params: { brand: string }, body: { active?: boolean | null; discountBps: number; leadDays: number; name: string; waivers: CreateEarlyBookingRuleWaiver[] }, reqOptions?: RequestOptions): Promise<CreateEarlyBookingRuleOutput> {
+    async createEarlyBookingRule(params: { brand: string }, body: { active?: boolean | null; discountBps: number; leadDays: number; name: string; waivers: CreateEarlyBookingRuleWaiver[] }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateEarlyBookingRuleOutput>> {
       return request<CreateEarlyBookingRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules`, {
         body,
         bodyType: "json",
@@ -2224,8 +4107,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createExtraChildBoardRule(params: { brand: string }, body: { active?: boolean | null; feeCents: number; name: string; waivers: CreateExtraChildBoardRuleWaiver[] }, reqOptions?: RequestOptions): Promise<CreateExtraChildBoardRuleOutput> {
+    async createExtraChildBoardRule(params: { brand: string }, body: { active?: boolean | null; feeCents: number; name: string; waivers: CreateExtraChildBoardRuleWaiver[] }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateExtraChildBoardRuleOutput>> {
       return request<CreateExtraChildBoardRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/extra-child-board-rules`, {
         body,
         bodyType: "json",
@@ -2233,15 +4115,13 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createForecast(params: { brand: string }, reqOptions?: RequestOptions): Promise<CreateForecastOutput> {
+    async createForecast(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateForecastOutput>> {
       return request<CreateForecastOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/forecasts`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async createGuestSegment(params: { brand: string }, body: { active?: boolean | null; criteria: CreateGuestSegmentCriterion[]; name: string }, reqOptions?: RequestOptions): Promise<CreateGuestSegmentOutput> {
+    async createGuestSegment(params: { brand: string }, body: { active?: boolean | null; criteria: CreateGuestSegmentCriterion[]; name: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateGuestSegmentOutput>> {
       return request<CreateGuestSegmentOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/guest-segments`, {
         body,
         bodyType: "json",
@@ -2249,8 +4129,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createLateCheckOutRule(params: { brand: string }, body: { active?: boolean | null; name: string; tiers: CreateLateCheckOutRuleTier[] }, reqOptions?: RequestOptions): Promise<CreateLateCheckOutRuleOutput> {
+    async createLateCheckOutRule(params: { brand: string }, body: { active?: boolean | null; name: string; tiers: CreateLateCheckOutRuleTier[] }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateLateCheckOutRuleOutput>> {
       return request<CreateLateCheckOutRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/late-check-out-rules`, {
         body,
         bodyType: "json",
@@ -2258,8 +4137,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createLinenBoardRule(params: { brand: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<CreateLinenBoardRuleOutput> {
+    async createLinenBoardRule(params: { brand: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateLinenBoardRuleOutput>> {
       return request<CreateLinenBoardRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/linen-board-rules`, {
         body,
         bodyType: "json",
@@ -2267,8 +4145,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createLoyaltyExclusion(params: { brand: string }, body: { name: string; payload: string }, reqOptions?: RequestOptions): Promise<CreateLoyaltyExclusionOutput> {
+    async createLoyaltyExclusion(params: { brand: string }, body: { name: string; payload: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateLoyaltyExclusionOutput>> {
       return request<CreateLoyaltyExclusionOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/loyalty-exclusions`, {
         body,
         bodyType: "json",
@@ -2276,8 +4153,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createMemberDiscountRule(params: { brand: string }, body: { active?: boolean | null; discountBps: number; name: string; waivers: CreateMemberDiscountRuleWaiver[] }, reqOptions?: RequestOptions): Promise<CreateMemberDiscountRuleOutput> {
+    async createMemberDiscountRule(params: { brand: string }, body: { active?: boolean | null; discountBps: number; name: string; waivers: CreateMemberDiscountRuleWaiver[] }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateMemberDiscountRuleOutput>> {
       return request<CreateMemberDiscountRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/member-discount-rules`, {
         body,
         bodyType: "json",
@@ -2285,8 +4161,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createNonrefundableRule(params: { brand: string }, body: { active?: boolean | null; discountBps: number; name: string; waivers: CreateNonrefundableRuleWaiver[] }, reqOptions?: RequestOptions): Promise<CreateNonrefundableRuleOutput> {
+    async createNonrefundableRule(params: { brand: string }, body: { active?: boolean | null; discountBps: number; name: string; waivers: CreateNonrefundableRuleWaiver[] }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateNonrefundableRuleOutput>> {
       return request<CreateNonrefundableRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/nonrefundable-rules`, {
         body,
         bodyType: "json",
@@ -2294,8 +4169,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createPetBoardingBoardRule(params: { brand: string }, body: { active?: boolean | null; name: string; tiers: CreatePetBoardingBoardRuleTier[] }, reqOptions?: RequestOptions): Promise<CreatePetBoardingBoardRuleOutput> {
+    async createPetBoardingBoardRule(params: { brand: string }, body: { active?: boolean | null; name: string; tiers: CreatePetBoardingBoardRuleTier[] }, reqOptions?: RequestOptions): Promise<MTCResponse<CreatePetBoardingBoardRuleOutput>> {
       return request<CreatePetBoardingBoardRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/pet-boarding-board-rules`, {
         body,
         bodyType: "json",
@@ -2303,8 +4177,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createPlan(params: { brand: string }, body: { name: string; rateCodes: PlanRateCode[]; status: string }, reqOptions?: RequestOptions): Promise<CreatePlanOutput> {
+    async createPlan(params: { brand: string }, body: { name: string; rateCodes: PlanRateCode[]; status: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CreatePlanOutput>> {
       return request<CreatePlanOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/plans`, {
         body,
         bodyType: "json",
@@ -2312,22 +4185,19 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createPlanV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<CreatePlanV2Output> {
+    async createPlanV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CreatePlanV2Output>> {
       return request<CreatePlanV2Output>("POST", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/plans`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async createPlanV3(params: { brand: string }, reqOptions?: RequestOptions): Promise<CreatePlanV3Output> {
+    async createPlanV3(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CreatePlanV3Output>> {
       return request<CreatePlanV3Output>("POST", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async createResortLevy(params: { brand: string }, body: { effectiveOn?: string; name: string; rateBps: number }, reqOptions?: RequestOptions): Promise<CreateResortLevyOutput> {
+    async createResortLevy(params: { brand: string }, body: { effectiveOn?: string; name: string; rateBps: number }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateResortLevyOutput>> {
       return request<CreateResortLevyOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-levies`, {
         body,
         bodyType: "json",
@@ -2335,8 +4205,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createRoomClassExclusion(params: { brand: string }, body: { name: string; payload: string }, reqOptions?: RequestOptions): Promise<CreateRoomClassExclusionOutput> {
+    async createRoomClassExclusion(params: { brand: string }, body: { name: string; payload: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateRoomClassExclusionOutput>> {
       return request<CreateRoomClassExclusionOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-class-exclusions`, {
         body,
         bodyType: "json",
@@ -2344,8 +4213,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createRoomClassUpgrade(params: { brand: string }, body: { name: string; ranks: string[] }, reqOptions?: RequestOptions): Promise<CreateRoomClassUpgradeOutput> {
+    async createRoomClassUpgrade(params: { brand: string }, body: { name: string; ranks: string[] }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateRoomClassUpgradeOutput>> {
       return request<CreateRoomClassUpgradeOutput>("POST", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades`, {
         body,
         bodyType: "json",
@@ -2353,15 +4221,13 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createRoomClassUpgradeV3(params: { brand: string }, reqOptions?: RequestOptions): Promise<CreateRoomClassUpgradeV3Output> {
+    async createRoomClassUpgradeV3(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateRoomClassUpgradeV3Output>> {
       return request<CreateRoomClassUpgradeV3Output>("POST", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async createSandboxRoom(body: { roomClass: string; roomCode: string }, reqOptions?: RequestOptions): Promise<CreateSandboxRoomOutput> {
+    async createSandboxRoom(body: { roomClass: string; roomCode: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateSandboxRoomOutput>> {
       return request<CreateSandboxRoomOutput>("POST", "/api/v1/sandbox/room", {
         body,
         bodyType: "json",
@@ -2369,8 +4235,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createSandboxSeason(body: { active: boolean; code: string; name: string }, reqOptions?: RequestOptions): Promise<CreateSandboxSeasonOutput> {
+    async createSandboxSeason(body: { active: boolean; code: string; name: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateSandboxSeasonOutput>> {
       return request<CreateSandboxSeasonOutput>("POST", "/api/v1/sandbox/seasons", {
         body,
         bodyType: "json",
@@ -2378,8 +4243,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createServiceBoardRule(params: { brand: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<CreateServiceBoardRuleOutput> {
+    async createServiceBoardRule(params: { brand: string }, body: { feeCents: number; name: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateServiceBoardRuleOutput>> {
       return request<CreateServiceBoardRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/service-board-rules`, {
         body,
         bodyType: "json",
@@ -2387,8 +4251,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createSevenDayEstimate(params: { brand: string }, body: { horizonCents: number }, reqOptions?: RequestOptions): Promise<CreateSevenDayEstimateOutput> {
+    async createSevenDayEstimate(params: { brand: string }, body: { horizonCents: number }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateSevenDayEstimateOutput>> {
       return request<CreateSevenDayEstimateOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/yield-tools/seven-day-estimate`, {
         body,
         bodyType: "json",
@@ -2396,8 +4259,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createStayRehearsal(body: { checkIn: string; label: string; nights: number; payload: string }, reqOptions?: RequestOptions): Promise<CreateStayRehearsalOutput> {
+    async createStayRehearsal(body: { checkIn: string; label: string; nights: number; payload: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateStayRehearsalOutput>> {
       return request<CreateStayRehearsalOutput>("POST", "/api/v1/sandbox/stay-rehearsals", {
         body,
         bodyType: "json",
@@ -2405,8 +4267,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createUpgradePrice(params: { brand: string }, body: { currency: string; items: CreateUpgradePriceItem[]; name: string }, reqOptions?: RequestOptions): Promise<CreateUpgradePriceOutput> {
+    async createUpgradePrice(params: { brand: string }, body: { currency: string; items: CreateUpgradePriceItem[]; name: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateUpgradePriceOutput>> {
       return request<CreateUpgradePriceOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/upgrade-prices`, {
         body,
         bodyType: "json",
@@ -2414,8 +4275,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createWeekendRule(params: { brand: string }, body: { active?: boolean | null; name: string; tiers: CreateWeekendRuleTier[] }, reqOptions?: RequestOptions): Promise<CreateWeekendRuleOutput> {
+    async createWeekendRule(params: { brand: string }, body: { active?: boolean | null; name: string; tiers: CreateWeekendRuleTier[] }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateWeekendRuleOutput>> {
       return request<CreateWeekendRuleOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/weekend-rules`, {
         body,
         bodyType: "json",
@@ -2423,8 +4283,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async createYieldProjection(params: { brand: string }, body: { name: string; windows: CreateYieldProjectionWindowInput[] }, reqOptions?: RequestOptions): Promise<CreateYieldProjectionOutput> {
+    async createYieldProjection(params: { brand: string }, body: { name: string; windows: CreateYieldProjectionWindowInput[] }, reqOptions?: RequestOptions): Promise<MTCResponse<CreateYieldProjectionOutput>> {
       return request<CreateYieldProjectionOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/yield-tools/yield-projection`, {
         body,
         bodyType: "json",
@@ -2432,204 +4291,175 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async currencies(params: { brand: string }, reqOptions?: RequestOptions): Promise<CurrenciesOutput> {
+    async currencies(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CurrenciesOutput>> {
       return request<CurrenciesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/currencies`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async currencyOptions(params: { brand: string }, reqOptions?: RequestOptions): Promise<CurrencyOptionsOutput> {
+    async currencyOptions(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<CurrencyOptionsOutput>> {
       return request<CurrencyOptionsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/currencies/options`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteBreakfastBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteBreakfastBoardRuleOutput> {
+    async deleteBreakfastBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteBreakfastBoardRuleOutput>> {
       return request<DeleteBreakfastBoardRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/breakfast-board-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteCancellationPolicy(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteCancellationPolicyOutput> {
+    async deleteCancellationPolicy(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteCancellationPolicyOutput>> {
       return request<DeleteCancellationPolicyOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cancellation-policies/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteChildAge(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteChildAgeOutput> {
+    async deleteChildAge(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteChildAgeOutput>> {
       return request<DeleteChildAgeOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/child-ages/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteCleaningBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteCleaningBoardRuleOutput> {
+    async deleteCleaningBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteCleaningBoardRuleOutput>> {
       return request<DeleteCleaningBoardRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cleaning-board-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteEarlyBookingRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteEarlyBookingRuleOutput> {
+    async deleteEarlyBookingRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteEarlyBookingRuleOutput>> {
       return request<DeleteEarlyBookingRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteEarlyBookingWaiver(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteEarlyBookingWaiverOutput> {
+    async deleteEarlyBookingWaiver(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteEarlyBookingWaiverOutput>> {
       return request<DeleteEarlyBookingWaiverOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/waivers/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteExtraChildBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteExtraChildBoardRuleOutput> {
+    async deleteExtraChildBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteExtraChildBoardRuleOutput>> {
       return request<DeleteExtraChildBoardRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/extra-child-board-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteExtraChildBoardWaiver(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteExtraChildBoardWaiverOutput> {
+    async deleteExtraChildBoardWaiver(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteExtraChildBoardWaiverOutput>> {
       return request<DeleteExtraChildBoardWaiverOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/extra-child-board-rules/waivers/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteForecast(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteForecastOutput> {
+    async deleteForecast(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteForecastOutput>> {
       return request<DeleteForecastOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/forecasts/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteLateCheckOutRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteLateCheckOutRuleOutput> {
+    async deleteLateCheckOutRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteLateCheckOutRuleOutput>> {
       return request<DeleteLateCheckOutRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/late-check-out-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteLinenBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteLinenBoardRuleOutput> {
+    async deleteLinenBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteLinenBoardRuleOutput>> {
       return request<DeleteLinenBoardRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/linen-board-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteLoyaltyExclusion(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteLoyaltyExclusionOutput> {
+    async deleteLoyaltyExclusion(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteLoyaltyExclusionOutput>> {
       return request<DeleteLoyaltyExclusionOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/loyalty-exclusions/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteMemberDiscountRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteMemberDiscountRuleOutput> {
+    async deleteMemberDiscountRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteMemberDiscountRuleOutput>> {
       return request<DeleteMemberDiscountRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/member-discount-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteMemberDiscountWaiver(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteMemberDiscountWaiverOutput> {
+    async deleteMemberDiscountWaiver(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteMemberDiscountWaiverOutput>> {
       return request<DeleteMemberDiscountWaiverOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/member-discount-rules/waivers/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteNonrefundableRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteNonrefundableRuleOutput> {
+    async deleteNonrefundableRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteNonrefundableRuleOutput>> {
       return request<DeleteNonrefundableRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/nonrefundable-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteNonrefundableWaiver(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteNonrefundableWaiverOutput> {
+    async deleteNonrefundableWaiver(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteNonrefundableWaiverOutput>> {
       return request<DeleteNonrefundableWaiverOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/nonrefundable-rules/waivers/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deletePetBoardingBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeletePetBoardingBoardRuleOutput> {
+    async deletePetBoardingBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeletePetBoardingBoardRuleOutput>> {
       return request<DeletePetBoardingBoardRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/pet-boarding-board-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deletePlan(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeletePlanOutput> {
+    async deletePlan(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeletePlanOutput>> {
       return request<DeletePlanOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deletePlanMealPackageEnrollment(params: { brand: string; planId: string; runId: string }, reqOptions?: RequestOptions): Promise<DeletePlanMealPackageEnrollmentOutput> {
+    async deletePlanMealPackageEnrollment(params: { brand: string; planId: string; runId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeletePlanMealPackageEnrollmentOutput>> {
       return request<DeletePlanMealPackageEnrollmentOutput>("DELETE", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.planId))}/meal-packages/${encodeURIComponent(String(params.runId))}/enrollment`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deletePlanRateCodeLoyaltyExclusion(params: { code: string; id: string; p: string; t: string }, reqOptions?: RequestOptions): Promise<DeletePlanRateCodeLoyaltyExclusionOutput> {
+    async deletePlanRateCodeLoyaltyExclusion(params: { code: string; id: string; p: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeletePlanRateCodeLoyaltyExclusionOutput>> {
       return request<DeletePlanRateCodeLoyaltyExclusionOutput>("DELETE", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}/rate-codes/${encodeURIComponent(String(params.code))}/loyalty-exclusions/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deletePlanRateCodeRoomClassExclusion(params: { code: string; id: string; p: string; t: string }, reqOptions?: RequestOptions): Promise<DeletePlanRateCodeRoomClassExclusionOutput> {
+    async deletePlanRateCodeRoomClassExclusion(params: { code: string; id: string; p: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeletePlanRateCodeRoomClassExclusionOutput>> {
       return request<DeletePlanRateCodeRoomClassExclusionOutput>("DELETE", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}/rate-codes/${encodeURIComponent(String(params.code))}/room-class-exclusions/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteResortLevy(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteResortLevyOutput> {
+    async deleteResortLevy(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteResortLevyOutput>> {
       return request<DeleteResortLevyOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-levies/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteRoomClassExclusion(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteRoomClassExclusionOutput> {
+    async deleteRoomClassExclusion(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteRoomClassExclusionOutput>> {
       return request<DeleteRoomClassExclusionOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-class-exclusions/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteRoomClassUpgradeLoyaltyExclusion(params: { brand: string; exclusionId: string; id: string; rankId: string }, reqOptions?: RequestOptions): Promise<DeleteRoomClassUpgradeLoyaltyExclusionOutput> {
+    async deleteRoomClassUpgradeLoyaltyExclusion(params: { brand: string; exclusionId: string; id: string; rankId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteRoomClassUpgradeLoyaltyExclusionOutput>> {
       return request<DeleteRoomClassUpgradeLoyaltyExclusionOutput>("DELETE", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/${encodeURIComponent(String(params.id))}/ranks/${encodeURIComponent(String(params.rankId))}/loyalty-exclusions/${encodeURIComponent(String(params.exclusionId))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteRoomClassUpgradeRoomClassExclusion(params: { brand: string; exclusionId: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteRoomClassUpgradeRoomClassExclusionOutput> {
+    async deleteRoomClassUpgradeRoomClassExclusion(params: { brand: string; exclusionId: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteRoomClassUpgradeRoomClassExclusionOutput>> {
       return request<DeleteRoomClassUpgradeRoomClassExclusionOutput>("DELETE", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/${encodeURIComponent(String(params.id))}/room-class-exclusions/${encodeURIComponent(String(params.exclusionId))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteRoomClassUpgradeV2(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteRoomClassUpgradeV2Output> {
+    async deleteRoomClassUpgradeV2(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteRoomClassUpgradeV2Output>> {
       return request<DeleteRoomClassUpgradeV2Output>("DELETE", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteSandboxRoom(params?: { roomCode?: string }, reqOptions?: RequestOptions): Promise<DeleteSandboxRoomOutput> {
+    async deleteSandboxRoom(params?: { roomCode?: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteSandboxRoomOutput>> {
       return request<DeleteSandboxRoomOutput>("DELETE", "/api/v1/sandbox/room", {
         query: {
           roomCode: params?.roomCode,
@@ -2638,8 +4468,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async deleteSandboxSeason(params?: { code?: string }, reqOptions?: RequestOptions): Promise<DeleteSandboxSeasonOutput> {
+    async deleteSandboxSeason(params?: { code?: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteSandboxSeasonOutput>> {
       return request<DeleteSandboxSeasonOutput>("DELETE", "/api/v1/sandbox/seasons", {
         query: {
           code: params?.code,
@@ -2648,29 +4477,25 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async deleteServiceBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteServiceBoardRuleOutput> {
+    async deleteServiceBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteServiceBoardRuleOutput>> {
       return request<DeleteServiceBoardRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/service-board-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteStayLengthBandException(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteStayLengthBandExceptionOutput> {
+    async deleteStayLengthBandException(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteStayLengthBandExceptionOutput>> {
       return request<DeleteStayLengthBandExceptionOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/stay-length/bands/exceptions/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteStayRehearsal(params: { p: string }, reqOptions?: RequestOptions): Promise<DeleteStayRehearsalOutput> {
+    async deleteStayRehearsal(params: { p: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteStayRehearsalOutput>> {
       return request<DeleteStayRehearsalOutput>("DELETE", `/api/v1/sandbox/stay-rehearsals/${encodeURIComponent(String(params.p))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteTestArmBindings(params: { t: string }, body?: { IDs: string[] }, reqOptions?: RequestOptions): Promise<DeleteTestArmBindingsOutput> {
+    async deleteTestArmBindings(params: { t: string }, body?: { IDs: string[] }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteTestArmBindingsOutput>> {
       return request<DeleteTestArmBindingsOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.t))}/test-arm-binding`, {
         body,
         bodyType: "json",
@@ -2678,29 +4503,25 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async deleteUpgradePrice(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteUpgradePriceOutput> {
+    async deleteUpgradePrice(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteUpgradePriceOutput>> {
       return request<DeleteUpgradePriceOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/upgrade-prices/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async deleteWeekendRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<DeleteWeekendRuleOutput> {
+    async deleteWeekendRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DeleteWeekendRuleOutput>> {
       return request<DeleteWeekendRuleOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/weekend-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async destinationAreas(params: { brand: string }, reqOptions?: RequestOptions): Promise<DestinationAreasOutput> {
+    async destinationAreas(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DestinationAreasOutput>> {
       return request<DestinationAreasOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/destination-areas`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async draftUpgrades(params: { brand: string }, body: { planId?: string }, reqOptions?: RequestOptions): Promise<DraftUpgradesOutput> {
+    async draftUpgrades(params: { brand: string }, body: { planId?: string }, reqOptions?: RequestOptions): Promise<MTCResponse<DraftUpgradesOutput>> {
       return request<DraftUpgradesOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/plans/publish/draft-upgrades`, {
         body,
         bodyType: "json",
@@ -2708,29 +4529,25 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async earlyBookingGuestSegments(params: { brand: string }, reqOptions?: RequestOptions): Promise<EarlyBookingGuestSegmentsOutput> {
+    async earlyBookingGuestSegments(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<EarlyBookingGuestSegmentsOutput>> {
       return request<EarlyBookingGuestSegmentsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/guest-segments`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async effectiveRates(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<EffectiveRatesOutput> {
+    async effectiveRates(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<EffectiveRatesOutput>> {
       return request<EffectiveRatesOutput>("GET", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}/effective-rates`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async eligibleGuests(params: { brand: string }, reqOptions?: RequestOptions): Promise<EligibleGuestsOutput> {
+    async eligibleGuests(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<EligibleGuestsOutput>> {
       return request<EligibleGuestsOutput>("POST", `/api/portal/v1/brands/${encodeURIComponent(String(params.brand))}/eligible-guests`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async estimateBoard(params: { t: string }, body: { items: EstimateBoardItem[] }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async estimateBoard(params: { t: string }, body: { items: EstimateBoardItem[] }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("POST", `/api/desk/v1/${encodeURIComponent(String(params.t))}/room-upgrade-options/estimate-board`, {
         body,
         bodyType: "json",
@@ -2738,8 +4555,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async estimateBoardAmountV2(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+    async estimateBoardAmountV2(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<MTCResponse<ClientQuote>> {
       return request<ClientQuote>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-charges/estimate-board-amount-v2`, {
         body,
         bodyType: "json",
@@ -2747,29 +4563,25 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async estimateBoardStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async estimateBoardStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("GET", `/api/desk/v1/${encodeURIComponent(String(params.t))}/room-upgrade-options/estimate-board/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async forecastHistory(params: { brand: string }, reqOptions?: RequestOptions): Promise<ForecastHistoryOutput> {
+    async forecastHistory(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ForecastHistoryOutput>> {
       return request<ForecastHistoryOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/forecasts/history`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async forecastHistoryValues(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ForecastHistoryValuesOutput> {
+    async forecastHistoryValues(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ForecastHistoryValuesOutput>> {
       return request<ForecastHistoryValuesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/forecasts/history/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async forecastsImports(params: { brand: string }, body: { after: string; cursor: string; limit: number; status: string }, reqOptions?: RequestOptions): Promise<ForecastsImportsOutput> {
+    async forecastsImports(params: { brand: string }, body: { after: string; cursor: string; limit: number; status: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ForecastsImportsOutput>> {
       return request<ForecastsImportsOutput>("POST", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/forecasts/imports`, {
         body,
         bodyType: "json",
@@ -2777,22 +4589,19 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async groupBookingBlocksSubmit(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async groupBookingBlocksSubmit(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("POST", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}/group-bookings/blocks`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async groupBookingsPlans(params: { t: string }, reqOptions?: RequestOptions): Promise<GroupBookingsPlansOutput> {
+    async groupBookingsPlans(params: { t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<GroupBookingsPlansOutput>> {
       return request<GroupBookingsPlansOutput>("GET", `/api/v3/brands/${encodeURIComponent(String(params.t))}/group-bookings/plans`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async guestSegmentsImports(params: { brand: string }, body: { after: string; cursor: string; limit: number }, reqOptions?: RequestOptions): Promise<GuestSegmentsImportsOutput> {
+    async guestSegmentsImports(params: { brand: string }, body: { after: string; cursor: string; limit: number }, reqOptions?: RequestOptions): Promise<MTCResponse<GuestSegmentsImportsOutput>> {
       return request<GuestSegmentsImportsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/guest-segments/imports`, {
         body,
         bodyType: "json",
@@ -2800,15 +4609,13 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async guestSegmentsSchema(params: { brand: string }, reqOptions?: RequestOptions): Promise<GuestSegmentsSchemaOutput> {
+    async guestSegmentsSchema(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<GuestSegmentsSchemaOutput>> {
       return request<GuestSegmentsSchemaOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/guest-segments/schema`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async importChannelWeights(params: { brand: string }, body: FormData, reqOptions?: RequestOptions): Promise<ImportChannelWeightsOutput> {
+    async importChannelWeights(params: { brand: string }, body: FormData, reqOptions?: RequestOptions): Promise<MTCResponse<ImportChannelWeightsOutput>> {
       return request<ImportChannelWeightsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/channel-weights`, {
         body,
         bodyType: "form",
@@ -2816,8 +4623,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async importTestArmBindings(params: { t: string }, body: FormData, reqOptions?: RequestOptions): Promise<ImportTestArmBindingsOutput> {
+    async importTestArmBindings(params: { t: string }, body: FormData, reqOptions?: RequestOptions): Promise<MTCResponse<ImportTestArmBindingsOutput>> {
       return request<ImportTestArmBindingsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/test-arm-binding`, {
         body,
         bodyType: "form",
@@ -2825,92 +4631,79 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async listAllotments(params: { t: string }, reqOptions?: RequestOptions): Promise<ListAllotmentsOutput> {
+    async listAllotments(params: { t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListAllotmentsOutput>> {
       return request<ListAllotmentsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/allotments`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listBreakfastBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListBreakfastBoardRulesOutput> {
+    async listBreakfastBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListBreakfastBoardRulesOutput>> {
       return request<ListBreakfastBoardRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/breakfast-board-rules`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listCancellationPolicies(params: { brand: string }, reqOptions?: RequestOptions): Promise<PolicyItem> {
+    async listCancellationPolicies(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<PolicyItem>> {
       return request<PolicyItem>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cancellation-policies`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listCancellationPoliciesV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListCancellationPoliciesV2Output> {
+    async listCancellationPoliciesV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListCancellationPoliciesV2Output>> {
       return request<ListCancellationPoliciesV2Output>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/cancellation-policies`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listChildAges(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListChildAgesOutput> {
+    async listChildAges(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListChildAgesOutput>> {
       return request<ListChildAgesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/child-ages`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listCleaningBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListCleaningBoardRulesOutput> {
+    async listCleaningBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListCleaningBoardRulesOutput>> {
       return request<ListCleaningBoardRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cleaning-board-rules`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listEarlyBookingRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListEarlyBookingRulesOutput> {
+    async listEarlyBookingRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListEarlyBookingRulesOutput>> {
       return request<ListEarlyBookingRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listEarlyBookingRulesV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListEarlyBookingRulesV2Output> {
+    async listEarlyBookingRulesV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListEarlyBookingRulesV2Output>> {
       return request<ListEarlyBookingRulesV2Output>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listEligibleLoyaltyGuests(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListEligibleLoyaltyGuestsOutput> {
+    async listEligibleLoyaltyGuests(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListEligibleLoyaltyGuestsOutput>> {
       return request<ListEligibleLoyaltyGuestsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/eligible-loyalty/guests`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listExtraChildBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListExtraChildBoardRulesOutput> {
+    async listExtraChildBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListExtraChildBoardRulesOutput>> {
       return request<ListExtraChildBoardRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/extra-child-board-rules`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listLateCheckOutRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListLateCheckOutRulesOutput> {
+    async listLateCheckOutRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListLateCheckOutRulesOutput>> {
       return request<ListLateCheckOutRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/late-check-out-rules`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listLinenBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListLinenBoardRulesOutput> {
+    async listLinenBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListLinenBoardRulesOutput>> {
       return request<ListLinenBoardRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/linen-board-rules`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listLoyaltyExclusions(params: { brand: string; after?: string; cursor?: string; limit?: number }, reqOptions?: RequestOptions): Promise<ListLoyaltyExclusionsOutput> {
+    async listLoyaltyExclusions(params: { brand: string; after?: string; cursor?: string; limit?: number }, reqOptions?: RequestOptions): Promise<MTCResponse<ListLoyaltyExclusionsOutput>> {
       return request<ListLoyaltyExclusionsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/loyalty-exclusions`, {
         query: {
           after: params?.after,
@@ -2921,64 +4714,55 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async listMarkets(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListMarketsOutput> {
+    async listMarkets(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListMarketsOutput>> {
       return request<ListMarketsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/markets`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listMemberDiscountRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListMemberDiscountRulesOutput> {
+    async listMemberDiscountRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListMemberDiscountRulesOutput>> {
       return request<ListMemberDiscountRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/member-discount-rules`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listNonrefundableRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListNonrefundableRulesOutput> {
+    async listNonrefundableRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListNonrefundableRulesOutput>> {
       return request<ListNonrefundableRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/nonrefundable-rules`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listPetBoardingBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListPetBoardingBoardRulesOutput> {
+    async listPetBoardingBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListPetBoardingBoardRulesOutput>> {
       return request<ListPetBoardingBoardRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/pet-boarding-board-rules`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listPetTypes(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListPetTypesOutput> {
+    async listPetTypes(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListPetTypesOutput>> {
       return request<ListPetTypesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/pet-types`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listPlansV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListPlansV2Output> {
+    async listPlansV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListPlansV2Output>> {
       return request<ListPlansV2Output>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/plans`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listPropertyRefundPolicies(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListPropertyRefundPoliciesOutput> {
+    async listPropertyRefundPolicies(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListPropertyRefundPoliciesOutput>> {
       return request<ListPropertyRefundPoliciesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/properties/refund-policies`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listResortAmenities(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListResortAmenitiesOutput> {
+    async listResortAmenities(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListResortAmenitiesOutput>> {
       return request<ListResortAmenitiesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-amenities`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listResortLevies(params: { brand: string; after?: string; cursor?: string; limit?: number }, reqOptions?: RequestOptions): Promise<ListResortLeviesOutput> {
+    async listResortLevies(params: { brand: string; after?: string; cursor?: string; limit?: number }, reqOptions?: RequestOptions): Promise<MTCResponse<ListResortLeviesOutput>> {
       return request<ListResortLeviesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-levies`, {
         query: {
           after: params?.after,
@@ -2989,22 +4773,19 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async listResortLevyRevisions(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ListResortLevyRevisionsOutput> {
+    async listResortLevyRevisions(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListResortLevyRevisionsOutput>> {
       return request<ListResortLevyRevisionsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-levies/${encodeURIComponent(String(params.id))}/revisions`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listResortLevyRevisionsV2(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ListResortLevyRevisionsV2Output> {
+    async listResortLevyRevisionsV2(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListResortLevyRevisionsV2Output>> {
       return request<ListResortLevyRevisionsV2Output>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/resort-levies/${encodeURIComponent(String(params.id))}/revisions`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listRoomClassExclusions(params: { brand: string; after?: string; cursor?: string; limit?: number }, reqOptions?: RequestOptions): Promise<ListRoomClassExclusionsOutput> {
+    async listRoomClassExclusions(params: { brand: string; after?: string; cursor?: string; limit?: number }, reqOptions?: RequestOptions): Promise<MTCResponse<ListRoomClassExclusionsOutput>> {
       return request<ListRoomClassExclusionsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-class-exclusions`, {
         query: {
           after: params?.after,
@@ -3015,134 +4796,115 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async listSandboxSeasons(reqOptions?: RequestOptions): Promise<ListSandboxSeasonsOutput> {
+    async listSandboxSeasons(reqOptions?: RequestOptions): Promise<MTCResponse<ListSandboxSeasonsOutput>> {
       return request<ListSandboxSeasonsOutput>("GET", "/api/v1/sandbox/seasons", {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listSeasons(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListSeasonsOutput> {
+    async listSeasons(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListSeasonsOutput>> {
       return request<ListSeasonsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/seasons`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listServiceBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListServiceBoardRulesOutput> {
+    async listServiceBoardRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListServiceBoardRulesOutput>> {
       return request<ListServiceBoardRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/service-board-rules`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listTrialRevisionsV3(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ListTrialRevisionsV3Output> {
+    async listTrialRevisionsV3(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListTrialRevisionsV3Output>> {
       return request<ListTrialRevisionsV3Output>("GET", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/trials/${encodeURIComponent(String(params.id))}/revisions`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listTrialsHistory(params: { t: string }, reqOptions?: RequestOptions): Promise<ListTrialsHistoryOutput> {
+    async listTrialsHistory(params: { t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListTrialsHistoryOutput>> {
       return request<ListTrialsHistoryOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials/history`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listUpgradePrices(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListUpgradePricesOutput> {
+    async listUpgradePrices(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListUpgradePricesOutput>> {
       return request<ListUpgradePricesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/upgrade-prices`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listWeekendRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListWeekendRulesOutput> {
+    async listWeekendRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListWeekendRulesOutput>> {
       return request<ListWeekendRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/weekend-rules`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async listWeekendRulesV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<ListWeekendRulesV2Output> {
+    async listWeekendRulesV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ListWeekendRulesV2Output>> {
       return request<ListWeekendRulesV2Output>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/weekend-rules`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async loyaltyExclusionConflicts(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<LoyaltyExclusionConflictsOutput> {
+    async loyaltyExclusionConflicts(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<LoyaltyExclusionConflictsOutput>> {
       return request<LoyaltyExclusionConflictsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/loyalty-exclusions/${encodeURIComponent(String(params.id))}/conflicts`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async mealPackagesApply(params: { brand: string; planId: string; runId: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async mealPackagesApply(params: { brand: string; planId: string; runId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("POST", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.planId))}/meal-packages/${encodeURIComponent(String(params.runId))}/enroll`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async mealPackagesDiscard(params: { brand: string; planId: string; runId: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async mealPackagesDiscard(params: { brand: string; planId: string; runId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("POST", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.planId))}/meal-packages/${encodeURIComponent(String(params.runId))}/discard`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async mealPackagesStatus(params: { brand: string; planId: string; runId: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async mealPackagesStatus(params: { brand: string; planId: string; runId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("GET", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.planId))}/meal-packages/${encodeURIComponent(String(params.runId))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async mealPackagesSubmit(params: { brand: string; planId: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async mealPackagesSubmit(params: { brand: string; planId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("POST", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.planId))}/meal-packages`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async planGroupBookingBlocks(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<PlanGroupBookingBlocksOutput> {
+    async planGroupBookingBlocks(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<PlanGroupBookingBlocksOutput>> {
       return request<PlanGroupBookingBlocksOutput>("GET", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}/group-bookings/blocks`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async planMealPackages(params: { brand: string; planId: string }, reqOptions?: RequestOptions): Promise<PlanMealPackagesOutput> {
+    async planMealPackages(params: { brand: string; planId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<PlanMealPackagesOutput>> {
       return request<PlanMealPackagesOutput>("GET", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.planId))}/meal-packages`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async planMealPackagesSummary(params: { brand: string; planId: string }, reqOptions?: RequestOptions): Promise<PlanMealPackagesSummaryOutput> {
+    async planMealPackagesSummary(params: { brand: string; planId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<PlanMealPackagesSummaryOutput>> {
       return request<PlanMealPackagesSummaryOutput>("GET", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.planId))}/meal-packages/summary`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async planRateCodeLoyaltyExclusions(params: { code: string; p: string; t: string }, reqOptions?: RequestOptions): Promise<PlanRateCodeLoyaltyExclusionsOutput> {
+    async planRateCodeLoyaltyExclusions(params: { code: string; p: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<PlanRateCodeLoyaltyExclusionsOutput>> {
       return request<PlanRateCodeLoyaltyExclusionsOutput>("GET", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}/rate-codes/${encodeURIComponent(String(params.code))}/loyalty-exclusions`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async planRateCodeRoomClassExclusions(params: { code: string; p: string; t: string }, reqOptions?: RequestOptions): Promise<PlanRateCodeRoomClassExclusionsOutput> {
+    async planRateCodeRoomClassExclusions(params: { code: string; p: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<PlanRateCodeRoomClassExclusionsOutput>> {
       return request<PlanRateCodeRoomClassExclusionsOutput>("GET", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}/rate-codes/${encodeURIComponent(String(params.code))}/room-class-exclusions`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async plansEffectiveTemplate(params: { t: string }, body: FormData, reqOptions?: RequestOptions): Promise<PlansEffectiveTemplateOutput> {
+    async plansEffectiveTemplate(params: { t: string }, body: FormData, reqOptions?: RequestOptions): Promise<MTCResponse<PlansEffectiveTemplateOutput>> {
       return request<PlansEffectiveTemplateOutput>("POST", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/effective-template`, {
         body,
         bodyType: "form",
@@ -3150,8 +4912,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async plansImports(params: { brand: string }, body: { after: string; cursor: string; limit: number; status: string }, reqOptions?: RequestOptions): Promise<PlansImportsOutput> {
+    async plansImports(params: { brand: string }, body: { after: string; cursor: string; limit: number; status: string }, reqOptions?: RequestOptions): Promise<MTCResponse<PlansImportsOutput>> {
       return request<PlansImportsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/plans/imports`, {
         body,
         bodyType: "json",
@@ -3159,8 +4920,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async portalControlPlanPledgesImports(params: { brand: string }, body: { pledges: PortalControlPlanPledgesImportsImportPledgeItem[] }, reqOptions?: RequestOptions): Promise<PortalControlPlanPledgesImportsOutput> {
+    async portalControlPlanPledgesImports(params: { brand: string }, body: { pledges: PortalControlPlanPledgesImportsImportPledgeItem[] }, reqOptions?: RequestOptions): Promise<MTCResponse<PortalControlPlanPledgesImportsOutput>> {
       return request<PortalControlPlanPledgesImportsOutput>("POST", `/api/portal/v1/brands/${encodeURIComponent(String(params.brand))}/room-pools/control-plan/pledges/imports`, {
         body,
         bodyType: "json",
@@ -3168,22 +4928,19 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async portalRoomPoolControlPlanForecasts(params: { brand: string; p: string }, reqOptions?: RequestOptions): Promise<PortalRoomPoolControlPlanForecastsOutput> {
+    async portalRoomPoolControlPlanForecasts(params: { brand: string; p: string }, reqOptions?: RequestOptions): Promise<MTCResponse<PortalRoomPoolControlPlanForecastsOutput>> {
       return request<PortalRoomPoolControlPlanForecastsOutput>("GET", `/api/portal/brands/${encodeURIComponent(String(params.brand))}/room-pools/${encodeURIComponent(String(params.p))}/control-plan/forecasts`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async previewAllotment(params: { brand: string }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+    async previewAllotment(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ClientQuote>> {
       return request<ClientQuote>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/allotments/preview`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async previewMealPackages(params: { brand: string; planId?: string }, reqOptions?: RequestOptions): Promise<ClientResult> {
+    async previewMealPackages(params: { brand: string; planId?: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ClientResult>> {
       return request<ClientResult>("GET", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/meal-packages/preview`, {
         query: {
           planId: params?.planId,
@@ -3192,8 +4949,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async previewQuote(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+    async previewQuote(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<MTCResponse<ClientQuote>> {
       return request<ClientQuote>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/quote-engine/preview`, {
         body,
         bodyType: "json",
@@ -3201,8 +4957,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async publishFranchiseDraftRevisions(body: FormData, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async publishFranchiseDraftRevisions(body: FormData, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("POST", "/api/v1/franchise/publish-draft-revisions", {
         body,
         bodyType: "form",
@@ -3210,15 +4965,13 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async publishFranchiseDraftRevisionsStatus(params: { operation: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async publishFranchiseDraftRevisionsStatus(params: { operation: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("GET", `/api/v1/franchise/publish-draft-revisions/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async publishStayLengthSample(body: { samples: PublishStayLengthSampleSample[] }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async publishStayLengthSample(body: { samples: PublishStayLengthSampleSample[] }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("POST", "/api/v1/franchise/stay-length-sample/publish", {
         body,
         bodyType: "json",
@@ -3226,15 +4979,13 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async publishStayLengthSampleStatus(params: { operation: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async publishStayLengthSampleStatus(params: { operation: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("GET", `/api/v1/franchise/stay-length-sample/publish/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async publishVoucherTerms(params: { t: string }, body: FormData, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async publishVoucherTerms(params: { t: string }, body: FormData, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/voucher-terms/publish`, {
         body,
         bodyType: "form",
@@ -3242,15 +4993,13 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async publishVoucherTermsStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async publishVoucherTermsStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/voucher-terms/publish/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async quoteCompareBundlesV1(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+    async quoteCompareBundlesV1(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<MTCResponse<ClientQuote>> {
       return request<ClientQuote>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/quote-engine/bundles/compare`, {
         body,
         bodyType: "json",
@@ -3258,8 +5007,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async quoteCompareBundlesV2(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+    async quoteCompareBundlesV2(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<MTCResponse<ClientQuote>> {
       return request<ClientQuote>("POST", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/quote-engine/bundles/compare`, {
         body,
         bodyType: "json",
@@ -3267,15 +5015,13 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async quotePreviewForecast(params: { brand: string }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+    async quotePreviewForecast(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ClientQuote>> {
       return request<ClientQuote>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/quote-engine/forecasts/preview`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async quotePreviewV2(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+    async quotePreviewV2(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<MTCResponse<ClientQuote>> {
       return request<ClientQuote>("POST", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/quote-engine/preview`, {
         body,
         bodyType: "json",
@@ -3283,8 +5029,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async quoteWeekendPackageCost(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+    async quoteWeekendPackageCost(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<MTCResponse<ClientQuote>> {
       return request<ClientQuote>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/quote-engine/weekend-package-cost`, {
         body,
         bodyType: "json",
@@ -3292,8 +5037,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async quoteWeekendTwoNightTotal(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<ClientQuote> {
+    async quoteWeekendTwoNightTotal(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<MTCResponse<ClientQuote>> {
       return request<ClientQuote>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/quote-engine/weekend-two-night-total`, {
         body,
         bodyType: "json",
@@ -3301,8 +5045,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async rebuildRoomClassUpgradeRanks(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<RebuildRoomClassUpgradeRanksOutput> {
+    async rebuildRoomClassUpgradeRanks(params: { brand: string }, body: { payload: Record<string, string> }, reqOptions?: RequestOptions): Promise<MTCResponse<RebuildRoomClassUpgradeRanksOutput>> {
       return request<RebuildRoomClassUpgradeRanksOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/rebuild-ranks`, {
         body,
         bodyType: "json",
@@ -3310,43 +5053,37 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async repairAllotmentOrder(params: { brand: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async repairAllotmentOrder(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/allotments/order`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async repairAllotmentOrderStatus(params: { brand: string; operation: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async repairAllotmentOrderStatus(params: { brand: string; operation: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/allotments/order/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async replacePropertyRefundPolicies(params: { t: string }, reqOptions?: RequestOptions): Promise<ReplacePropertyRefundPoliciesOutput> {
+    async replacePropertyRefundPolicies(params: { t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ReplacePropertyRefundPoliciesOutput>> {
       return request<ReplacePropertyRefundPoliciesOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.t))}/properties/refund-policies`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async replaceRoomClassUpgradeV2(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ReplaceRoomClassUpgradeV2Output> {
+    async replaceRoomClassUpgradeV2(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ReplaceRoomClassUpgradeV2Output>> {
       return request<ReplaceRoomClassUpgradeV2Output>("PUT", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async replaceRoomClassUpgradeV3(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ReplaceRoomClassUpgradeV3Output> {
+    async replaceRoomClassUpgradeV3(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ReplaceRoomClassUpgradeV3Output>> {
       return request<ReplaceRoomClassUpgradeV3Output>("PUT", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async replaceUpgradePrice(params: { brand: string; id: string }, body: { currency: string; items: ReplaceUpgradePriceItem[]; name: string }, reqOptions?: RequestOptions): Promise<ReplaceUpgradePriceOutput> {
+    async replaceUpgradePrice(params: { brand: string; id: string }, body: { currency: string; items: ReplaceUpgradePriceItem[]; name: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ReplaceUpgradePriceOutput>> {
       return request<ReplaceUpgradePriceOutput>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/upgrade-prices/${encodeURIComponent(String(params.id))}`, {
         body,
         bodyType: "json",
@@ -3354,8 +5091,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async resendRoomPoolInvites(params: { brand: string }, body: { deliveryIds: string[]; reason: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async resendRoomPoolInvites(params: { brand: string }, body: { deliveryIds: string[]; reason: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-pools/members/invite`, {
         body,
         bodyType: "json",
@@ -3363,15 +5099,13 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async resendRoomPoolInvitesStatus(params: { brand: string; operation: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async resendRoomPoolInvitesStatus(params: { brand: string; operation: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-pools/members/invite/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async resortLeviesImports(params: { brand: string }, body: { after: string; cursor: string; limit: number }, reqOptions?: RequestOptions): Promise<ResortLeviesImportsOutput> {
+    async resortLeviesImports(params: { brand: string }, body: { after: string; cursor: string; limit: number }, reqOptions?: RequestOptions): Promise<MTCResponse<ResortLeviesImportsOutput>> {
       return request<ResortLeviesImportsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-levies/imports`, {
         body,
         bodyType: "json",
@@ -3379,8 +5113,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async restoreTrialHistory(params: { t: string }, body: { trialId: string }, reqOptions?: RequestOptions): Promise<RestoreTrialHistoryOutput> {
+    async restoreTrialHistory(params: { t: string }, body: { trialId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<RestoreTrialHistoryOutput>> {
       return request<RestoreTrialHistoryOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials/history/restore`, {
         body,
         bodyType: "json",
@@ -3388,57 +5121,49 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async retireAllotment(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<RetireAllotmentOutput> {
+    async retireAllotment(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<RetireAllotmentOutput>> {
       return request<RetireAllotmentOutput>("DELETE", `/api/v1/brands/${encodeURIComponent(String(params.t))}/allotments/${encodeURIComponent(String(params.p))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async retireRoomClassUpgradesV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<RetireRoomClassUpgradesV2Output> {
+    async retireRoomClassUpgradesV2(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<RetireRoomClassUpgradesV2Output>> {
       return request<RetireRoomClassUpgradesV2Output>("PATCH", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/priority`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async roomClassExclusionConflicts(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<RoomClassExclusionConflictsOutput> {
+    async roomClassExclusionConflicts(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<RoomClassExclusionConflictsOutput>> {
       return request<RoomClassExclusionConflictsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-class-exclusions/${encodeURIComponent(String(params.id))}/conflicts`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async roomClassUpgradeImportRunValues(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<RoomClassUpgradeImportRunValuesOutput> {
+    async roomClassUpgradeImportRunValues(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<RoomClassUpgradeImportRunValuesOutput>> {
       return request<RoomClassUpgradeImportRunValuesOutput>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/imports/runs/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async roomClassUpgradeImportRuns(params: { brand: string }, reqOptions?: RequestOptions): Promise<RoomClassUpgradeImportRunsOutput> {
+    async roomClassUpgradeImportRuns(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<RoomClassUpgradeImportRunsOutput>> {
       return request<RoomClassUpgradeImportRunsOutput>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/imports/runs`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async roomClassUpgradeLoyaltyExclusions(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<RoomClassUpgradeLoyaltyExclusionsOutput> {
+    async roomClassUpgradeLoyaltyExclusions(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<RoomClassUpgradeLoyaltyExclusionsOutput>> {
       return request<RoomClassUpgradeLoyaltyExclusionsOutput>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/${encodeURIComponent(String(params.id))}/loyalty-exclusions`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async roomClassUpgradeRoomClassExclusions(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<RoomClassUpgradeRoomClassExclusionsOutput> {
+    async roomClassUpgradeRoomClassExclusions(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<RoomClassUpgradeRoomClassExclusionsOutput>> {
       return request<RoomClassUpgradeRoomClassExclusionsOutput>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/${encodeURIComponent(String(params.id))}/room-class-exclusions`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async roomClassUpgradesImports(params: { brand: string }, body: { after: string; cursor: string; limit: number; name: string }, reqOptions?: RequestOptions): Promise<RoomClassUpgradesImportsOutput> {
+    async roomClassUpgradesImports(params: { brand: string }, body: { after: string; cursor: string; limit: number; name: string }, reqOptions?: RequestOptions): Promise<MTCResponse<RoomClassUpgradesImportsOutput>> {
       return request<RoomClassUpgradesImportsOutput>("POST", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/imports`, {
         body,
         bodyType: "json",
@@ -3446,22 +5171,19 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async roomClassUpgradesQuote(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<RoomClassUpgradesQuoteOutput> {
+    async roomClassUpgradesQuote(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<RoomClassUpgradesQuoteOutput>> {
       return request<RoomClassUpgradesQuoteOutput>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades-quote/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async savePlanTemplate(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<SavePlanTemplateOutput> {
+    async savePlanTemplate(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<SavePlanTemplateOutput>> {
       return request<SavePlanTemplateOutput>("POST", `/api/v3/brands/${encodeURIComponent(String(params.t))}/plans/${encodeURIComponent(String(params.p))}/save/template`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async searchTrials(params: { t: string }, body: { after: string; cursor: string; limit: number; status: string }, reqOptions?: RequestOptions): Promise<SearchTrialsOutput> {
+    async searchTrials(params: { t: string }, body: { after: string; cursor: string; limit: number; status: string }, reqOptions?: RequestOptions): Promise<MTCResponse<SearchTrialsOutput>> {
       return request<SearchTrialsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials`, {
         body,
         bodyType: "json",
@@ -3469,8 +5191,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async seedSampleInventory(body: { periodKey: string; roomClassCode: string; roomsCount: number }, reqOptions?: RequestOptions): Promise<SeedSampleInventoryOutput> {
+    async seedSampleInventory(body: { periodKey: string; roomClassCode: string; roomsCount: number }, reqOptions?: RequestOptions): Promise<MTCResponse<SeedSampleInventoryOutput>> {
       return request<SeedSampleInventoryOutput>("POST", "/api/v1/fixtures/sample-hotels/seed-inventory", {
         body,
         bodyType: "json",
@@ -3478,211 +5199,181 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async showBreakfastBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowBreakfastBoardRuleOutput> {
+    async showBreakfastBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowBreakfastBoardRuleOutput>> {
       return request<ShowBreakfastBoardRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/breakfast-board-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showCancellationPolicy(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<PolicyItem> {
+    async showCancellationPolicy(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<PolicyItem>> {
       return request<PolicyItem>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cancellation-policies/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showCleaningBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowCleaningBoardRuleOutput> {
+    async showCleaningBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowCleaningBoardRuleOutput>> {
       return request<ShowCleaningBoardRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/cleaning-board-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showControlRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<ShowControlRulesOutput> {
+    async showControlRules(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowControlRulesOutput>> {
       return request<ShowControlRulesOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/control-rules`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showEarlyBookingRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowEarlyBookingRuleOutput> {
+    async showEarlyBookingRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowEarlyBookingRuleOutput>> {
       return request<ShowEarlyBookingRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showExtraChildBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowExtraChildBoardRuleOutput> {
+    async showExtraChildBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowExtraChildBoardRuleOutput>> {
       return request<ShowExtraChildBoardRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/extra-child-board-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showForecast(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowForecastOutput> {
+    async showForecast(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowForecastOutput>> {
       return request<ShowForecastOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/forecasts/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showGuestSegment(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowGuestSegmentOutput> {
+    async showGuestSegment(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowGuestSegmentOutput>> {
       return request<ShowGuestSegmentOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/early-booking-rules/guest-segments/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showLateCheckOutRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowLateCheckOutRuleOutput> {
+    async showLateCheckOutRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowLateCheckOutRuleOutput>> {
       return request<ShowLateCheckOutRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/late-check-out-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showLinenBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowLinenBoardRuleOutput> {
+    async showLinenBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowLinenBoardRuleOutput>> {
       return request<ShowLinenBoardRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/linen-board-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showLoyaltyExclusion(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowLoyaltyExclusionOutput> {
+    async showLoyaltyExclusion(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowLoyaltyExclusionOutput>> {
       return request<ShowLoyaltyExclusionOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/loyalty-exclusions/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showMemberDiscountRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowMemberDiscountRuleOutput> {
+    async showMemberDiscountRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowMemberDiscountRuleOutput>> {
       return request<ShowMemberDiscountRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/member-discount-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showNonrefundableRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowNonrefundableRuleOutput> {
+    async showNonrefundableRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowNonrefundableRuleOutput>> {
       return request<ShowNonrefundableRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/nonrefundable-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showPetBoardingBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowPetBoardingBoardRuleOutput> {
+    async showPetBoardingBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowPetBoardingBoardRuleOutput>> {
       return request<ShowPetBoardingBoardRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/pet-boarding-board-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showPlan(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowPlanOutput> {
+    async showPlan(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowPlanOutput>> {
       return request<ShowPlanOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showPlanChangeRequests(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowPlanChangeRequestsOutput> {
+    async showPlanChangeRequests(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowPlanChangeRequestsOutput>> {
       return request<ShowPlanChangeRequestsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.id))}/change-requests`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showPlanV3(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowPlanV3Output> {
+    async showPlanV3(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowPlanV3Output>> {
       return request<ShowPlanV3Output>("GET", `/api/v3/brands/${encodeURIComponent(String(params.brand))}/plans/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showResortLevy(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowResortLevyOutput> {
+    async showResortLevy(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowResortLevyOutput>> {
       return request<ShowResortLevyOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/resort-levies/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showResortLevyV2(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowResortLevyV2Output> {
+    async showResortLevyV2(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowResortLevyV2Output>> {
       return request<ShowResortLevyV2Output>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/resort-levies/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showRoomClassExclusion(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowRoomClassExclusionOutput> {
+    async showRoomClassExclusion(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowRoomClassExclusionOutput>> {
       return request<ShowRoomClassExclusionOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/room-class-exclusions/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showRoomClassUpgrade(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowRoomClassUpgradeOutput> {
+    async showRoomClassUpgrade(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowRoomClassUpgradeOutput>> {
       return request<ShowRoomClassUpgradeOutput>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/room-class-upgrades/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showRoomUpgradeOption(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowRoomUpgradeOptionOutput> {
+    async showRoomUpgradeOption(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowRoomUpgradeOptionOutput>> {
       return request<ShowRoomUpgradeOptionOutput>("GET", `/api/desk/v1/${encodeURIComponent(String(params.brand))}/room-upgrade-options/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showSandboxRoom(reqOptions?: RequestOptions): Promise<ShowSandboxRoomOutput> {
+    async showSandboxRoom(reqOptions?: RequestOptions): Promise<MTCResponse<ShowSandboxRoomOutput>> {
       return request<ShowSandboxRoomOutput>("GET", "/api/v1/sandbox/room", {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showServiceBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowServiceBoardRuleOutput> {
+    async showServiceBoardRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowServiceBoardRuleOutput>> {
       return request<ShowServiceBoardRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/service-board-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showStayLengthBandException(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowStayLengthBandExceptionOutput> {
+    async showStayLengthBandException(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowStayLengthBandExceptionOutput>> {
       return request<ShowStayLengthBandExceptionOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/stay-length/bands/exceptions/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showTrial(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowTrialOutput> {
+    async showTrial(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowTrialOutput>> {
       return request<ShowTrialOutput>("GET", `/api/v2/brands/${encodeURIComponent(String(params.brand))}/trials/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showUpgradePrice(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowUpgradePriceOutput> {
+    async showUpgradePrice(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowUpgradePriceOutput>> {
       return request<ShowUpgradePriceOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/upgrade-prices/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async showWeekendRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<ShowWeekendRuleOutput> {
+    async showWeekendRule(params: { brand: string; id: string }, reqOptions?: RequestOptions): Promise<MTCResponse<ShowWeekendRuleOutput>> {
       return request<ShowWeekendRuleOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/weekend-rules/${encodeURIComponent(String(params.id))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async stayLengthBands(params: { brand: string }, reqOptions?: RequestOptions): Promise<StayLengthBandsOutput> {
+    async stayLengthBands(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<StayLengthBandsOutput>> {
       return request<StayLengthBandsOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/stay-length/bands`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async stayRehearsalsImports(params: { brand: string }, body: { after: string; cursor: string; limit: number }, reqOptions?: RequestOptions): Promise<StayRehearsalsImportsOutput> {
+    async stayRehearsalsImports(params: { brand: string }, body: { after: string; cursor: string; limit: number }, reqOptions?: RequestOptions): Promise<MTCResponse<StayRehearsalsImportsOutput>> {
       return request<StayRehearsalsImportsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/stay-rehearsals/imports`, {
         body,
         bodyType: "json",
@@ -3690,15 +5381,13 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async trialHistory(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<TrialHistoryOutput> {
+    async trialHistory(params: { p: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrialHistoryOutput>> {
       return request<TrialHistoryOutput>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials/history/${encodeURIComponent(String(params.p))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async trialsAllocation(params: { t: string }, body: { after: string; cursor: string; limit: number; trialId: string }, reqOptions?: RequestOptions): Promise<TrialsAllocationOutput> {
+    async trialsAllocation(params: { t: string }, body: { after: string; cursor: string; limit: number; trialId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrialsAllocationOutput>> {
       return request<TrialsAllocationOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials/allocation`, {
         body,
         bodyType: "json",
@@ -3706,8 +5395,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async trialsPause(params: { t: string }, body: { after: string; cursor: string; limit: number; status: string }, reqOptions?: RequestOptions): Promise<TrialsPauseOutput> {
+    async trialsPause(params: { t: string }, body: { after: string; cursor: string; limit: number; status: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrialsPauseOutput>> {
       return request<TrialsPauseOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials/pause`, {
         body,
         bodyType: "json",
@@ -3715,8 +5403,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async trialsRoomPools(params: { t: string }, body: { active?: boolean | null; after: string; cursor: string; limit: number }, reqOptions?: RequestOptions): Promise<TrialsRoomPoolsOutput> {
+    async trialsRoomPools(params: { t: string }, body: { active?: boolean | null; after: string; cursor: string; limit: number }, reqOptions?: RequestOptions): Promise<MTCResponse<TrialsRoomPoolsOutput>> {
       return request<TrialsRoomPoolsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials/room-pools`, {
         body,
         bodyType: "json",
@@ -3724,8 +5411,7 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async undoTestArmBindings(params: { t: string }, body: { sourceTrialId: string; targetTrialId: string }, reqOptions?: RequestOptions): Promise<UndoTestArmBindingsOutput> {
+    async undoTestArmBindings(params: { t: string }, body: { sourceTrialId: string; targetTrialId: string }, reqOptions?: RequestOptions): Promise<MTCResponse<UndoTestArmBindingsOutput>> {
       return request<UndoTestArmBindingsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/undo-test-arm-bindings`, {
         body,
         bodyType: "json",
@@ -3733,36 +5419,31 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async undoUpgradeQueueAssignment(params: { t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async undoUpgradeQueueAssignment(params: { t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/upgrade-queue/undo-assignment`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async undoUpgradeQueueAssignmentBatch(params: { t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async undoUpgradeQueueAssignmentBatch(params: { t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/upgrade-queue/assignment-batch`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async undoUpgradeQueueAssignmentBatchStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async undoUpgradeQueueAssignmentBatchStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/upgrade-queue/assignment-batch/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async undoUpgradeQueueAssignmentStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async undoUpgradeQueueAssignmentStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/upgrade-queue/undo-assignment/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async updateChannelWeights(params: { brand: string }, body: FormData, reqOptions?: RequestOptions): Promise<UpdateChannelWeightsOutput> {
+    async updateChannelWeights(params: { brand: string }, body: FormData, reqOptions?: RequestOptions): Promise<MTCResponse<UpdateChannelWeightsOutput>> {
       return request<UpdateChannelWeightsOutput>("PATCH", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/channel-weights`, {
         body,
         bodyType: "form",
@@ -3770,47 +5451,42 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
-
-    async updateTrialVariantPriorities(params: { t: string }, reqOptions?: RequestOptions): Promise<UpdateTrialVariantPrioritiesOutput> {
+    async updateTrialVariantPriorities(params: { t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<UpdateTrialVariantPrioritiesOutput>> {
       return request<UpdateTrialVariantPrioritiesOutput>("PATCH", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials/variant-priority`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async updateTrialVariantWeights(params: { t: string }, reqOptions?: RequestOptions): Promise<UpdateTrialVariantWeightsOutput> {
+    async updateTrialVariantWeights(params: { t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<UpdateTrialVariantWeightsOutput>> {
       return request<UpdateTrialVariantWeightsOutput>("PATCH", `/api/v1/brands/${encodeURIComponent(String(params.t))}/trials/variant-weight`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async validateRoomPoolRoster(params: { t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async validateRoomPoolRoster(params: { t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/room-pools/roster/validate`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async validateRoomPoolRosterStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async validateRoomPoolRosterStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/room-pools/roster/validate/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async verifyChildDiscountRoomUpgradeOptions(params: { t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async verifyChildDiscountRoomUpgradeOptions(params: { t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("POST", `/api/desk/v1/${encodeURIComponent(String(params.t))}/room-upgrade-options/verify-child-discount`, {
         responseMode: "json",
         reqOptions,
       });
     },
-
-    async verifyChildDiscountRoomUpgradeOptionsStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+    async verifyChildDiscountRoomUpgradeOptionsStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("GET", `/api/desk/v1/${encodeURIComponent(String(params.t))}/room-upgrade-options/verify-child-discount/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       });
+    },
     },
   };
 }
