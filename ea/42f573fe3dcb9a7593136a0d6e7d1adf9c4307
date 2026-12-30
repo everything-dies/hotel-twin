@@ -1,0 +1,19 @@
+.github/workflows/pr-anatomy-gate.yml
+  s_bacc4574e4de31::t_d69ecbcd2cbeef 1-127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ea42f573fe3dcb9a7593136a0d6e7d1adf9c4307",
+  "prompts": {},
+  "sessions": {
+    "s_bacc4574e4de31": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3566fea7-4a44-40ad-99ab-abde5f54d2e4",
+        "model": "unknown"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
