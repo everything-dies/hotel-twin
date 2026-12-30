@@ -8,6 +8,17 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type AgentCredential struct {
+	ID            string             `db:"id"`
+	OwnerID       string             `db:"owner_id"`
+	DefaultTenant string             `db:"default_tenant"`
+	Roles         []string           `db:"roles"`
+	Grants        []byte             `db:"grants"`
+	Features      []string           `db:"features"`
+	Active        bool               `db:"active"`
+	UpdatedAt     pgtype.Timestamptz `db:"updated_at"`
+}
+
 type Allotment struct {
 	Tenant      string             `db:"tenant"`
 	ID          string             `db:"id"`

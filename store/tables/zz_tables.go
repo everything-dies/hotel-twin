@@ -10,6 +10,9 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+// AgentCredential is the generated database row model.
+type AgentCredential = sqlc.AgentCredential
+
 // Allotment is the generated database row model.
 type Allotment = sqlc.Allotment
 
