@@ -10,6 +10,9 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+// AccessAudit is the generated database row model.
+type AccessAudit = sqlc.AccessAudit
+
 // AgentCredential is the generated database row model.
 type AgentCredential = sqlc.AgentCredential
 

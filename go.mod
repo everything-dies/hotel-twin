@@ -3,7 +3,7 @@ module example.com/hotel-twin
 go 1.27.5
 
 require (
-	github.com/everything-dies/mechanization-takes-command v0.8.1
+	github.com/everything-dies/mechanization-takes-command v0.9.0
 	github.com/go-faster/errors v0.8.0
 	github.com/go-faster/jx v1.2.0
 	github.com/golang-jwt/jwt/v5 v5.4.0
