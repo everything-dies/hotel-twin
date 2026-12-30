@@ -1,0 +1,46 @@
+README.md
+  s_a926e321cc34d0::t_2be0905c674815 5,34-36
+  s_a926e321cc34d0::t_3e8e3d5c2f3971 37
+cmd/migrate/main.go
+  s_a926e321cc34d0::t_2be0905c674815 1-8
+deploy/init-db.sql
+  s_a926e321cc34d0::t_2be0905c674815 1-9
+docker-compose.yml
+  s_a926e321cc34d0::t_2be0905c674815 1-59
+Dockerfile
+  s_a926e321cc34d0::t_2be0905c674815 1-23
+go.mod
+  s_a926e321cc34d0::t_f3e60c56a693d9 6
+.github/workflows/ci.yml
+  s_a926e321cc34d0::t_828ab00427a1a1 50
+anatomy.html
+  s_a926e321cc34d0::t_e0a011ea8867a8 569
+cmd/devjwks/main.go
+  s_a926e321cc34d0::t_2be0905c674815 1-63
+.github/workflows/pages.yml
+  s_a926e321cc34d0::t_2be0905c674815 33,35
+go.sum
+  s_a926e321cc34d0::t_15de7c2589621a 159-160
+store/internal/sqlc/zz_models.go
+  s_a926e321cc34d0::t_e694ad8f8dbfdf 11-21
+store/tables/zz_catalog.json
+  s_a926e321cc34d0::t_9c06665769adea 3508-3725
+store/tables/zz_tables.go
+  s_a926e321cc34d0::t_1ac87d24de180b 13-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e3139c45f445b8937cbb81f3f6d7061fe53e10ef",
+  "prompts": {},
+  "sessions": {
+    "s_a926e321cc34d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c75e-83b6-72c3-a3e6-cd91341b154e",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
