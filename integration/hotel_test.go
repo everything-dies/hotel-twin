@@ -15,11 +15,11 @@ import (
 	"example.com/hotel-twin/service"
 	"example.com/hotel-twin/store/migrations"
 	"github.com/everything-dies/mechanization-takes-command/platform"
-	"github.com/everything-dies/mechanization-takes-command/platform/blobfiles"
 	"github.com/everything-dies/mechanization-takes-command/platform/cloudevents"
 	"github.com/everything-dies/mechanization-takes-command/platform/fake"
 	"github.com/everything-dies/mechanization-takes-command/platform/postgres"
 	"github.com/everything-dies/mechanization-takes-command/platform/storetest"
+	mtcblob "github.com/everything-dies/mtc-blob"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/riverqueue/river"
@@ -87,7 +87,7 @@ func startHotel(t *testing.T, outside http.Handler, configure ...func(*platform.
 		Store: store, Clock: platform.WallClock{}, Logger: &fake.Logger{}, Flags: hotelFlags(t),
 		Credentials: platform.FixedCredentials(&oauth2.Token{AccessToken: "hotel"}),
 		Jobs:        postgres.NewWorkerJobs(pool, river.Config{TestOnly: true, LeaderElectionDisabled: true}),
-		Files: blobfiles.New(
+		Files: mtcblob.New(
 			map[string]*blob.Bucket{
 				"results":   memblob.OpenBucket(nil),
 				"imports":   memblob.OpenBucket(nil),
