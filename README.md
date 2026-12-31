@@ -1,6 +1,8 @@
 # hotel-twin
 
-**[Live Interactive System Anatomy X-Ray → `fernandocamargo.github.io/hotel-twin`](https://fernandocamargo.github.io/hotel-twin/)** (auto-built from `go tool mtc anatomy` via GitHub Actions; also serves [`openapi.json`](https://fernandocamargo.github.io/hotel-twin/openapi.json), [`client.ts`](https://fernandocamargo.github.io/hotel-twin/client.ts), and [`anatomy.json`](https://fernandocamargo.github.io/hotel-twin/anatomy.json))
+**[Live Interactive System Anatomy X-Ray → `hotel-twin.everything-dies.org`](https://hotel-twin.everything-dies.org/)** · **[Live PG 17 API (`/readyz`)](https://api.hotel-twin.everything-dies.org/readyz)** · **[Live Grafana Ops Dashboard](https://gigantickiwi470.grafana.net/public-dashboards/8a53cc365f2f4bb59703e37ed8bcdeb9)**
+
+Generated artifacts auto-published on every push: [`openapi.json`](https://hotel-twin.everything-dies.org/openapi.json) · [`client.ts`](https://hotel-twin.everything-dies.org/client.ts) · [`schema.graphql`](https://hotel-twin.everything-dies.org/schema.graphql) · [`anatomy.json`](https://hotel-twin.everything-dies.org/anatomy.json)
 
 A 229-endpoint, 80-table multi-tenant Go backend reference service built on [`github.com/everything-dies/mechanization-takes-command`](https://github.com/everything-dies/mechanization-takes-command) (`mtc@v0.17.1`), PostgreSQL 17, PostGIS 3.5, `sqlc`, and River.
 
@@ -8,7 +10,7 @@ Agent-ready out of the box via [`AGENTS.md`](AGENTS.md) and [`.mcp.json`](.mcp.j
 
 Every pull request runs [`.github/workflows/pr-anatomy-gate.yml`](.github/workflows/pr-anatomy-gate.yml), posting a sticky blast-radius diff (`go tool mtc anatomy diff --fail-on HIGH`), migration safety check (`go tool mtc lint migrations`), and architecture audit (`go tool mtc audit`).
 
-The [GraphQL schema](https://fernandocamargo.github.io/hotel-twin/schema.graphql) exposes 238 supported operations and is checked for generation drift in CI. The host also wires `mtc-guard` adaptive AIMD load shedding (fed by live `pgxpool.Stat()` saturation via `host.Settings.OnPool` and exporting `mtc_guard_*` metrics on `/metrics` via `host.Settings.RegisterMetrics`), and the integration showcase exercises the official `mtc-graphql` gateway, tenant-isolated `mtc-realtime` streams, `mtc-auth` cookie login and step-up MFA, and sanitized `platform/repro` replay fixtures against the hotel service. The resort levy update requires fresh MFA.
+The [GraphQL schema](https://hotel-twin.everything-dies.org/schema.graphql) exposes 238 supported operations and is checked for generation drift in CI. The host also wires `mtc-guard` adaptive AIMD load shedding (fed by live `pgxpool.Stat()` saturation via `host.Settings.OnPool` and exporting `mtc_guard_*` metrics on `/metrics` via `host.Settings.RegisterMetrics`), and the integration showcase exercises the official `mtc-graphql` gateway, tenant-isolated `mtc-realtime` streams, `mtc-auth` cookie login and step-up MFA, and sanitized `platform/repro` replay fixtures against the hotel service. The resort levy update requires fresh MFA.
 
 This repository consumes the published `mtc` Go module directly with **zero `replace` directives** (`GOWORK=off`). Every feature lives under `features/<name>/` as a `feature.json` declaration, handwritten Go decisions in `contracts.go`, and generated zero-reflection wiring in `zz_generated.go`.
 

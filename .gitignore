@@ -1,1 +1,4 @@
 /store/core-schema/
+.env
+.neon
+.env.local
