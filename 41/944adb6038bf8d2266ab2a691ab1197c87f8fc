@@ -1,0 +1,36 @@
+deploy/observability/prometheus.yml
+  s_2eaf0070497c96::t_49065f6c30a267 1-8
+deploy/k8s/deployment.yaml
+  s_2eaf0070497c96::t_49065f6c30a267 1-93
+deploy/k8s/migrate-job.yaml
+  s_2eaf0070497c96::t_49065f6c30a267 1-30
+README.md
+  s_2eaf0070497c96::t_272342c0f8b7e1 61
+  s_2eaf0070497c96::t_3ee489c8a48e52 54-60,62-63
+.github/workflows/image.yml
+  s_2eaf0070497c96::t_49065f6c30a267 1-44
+deploy/fly.toml
+  s_2eaf0070497c96::t_49065f6c30a267 1-7,9-38
+  s_2eaf0070497c96::t_272342c0f8b7e1 8
+deploy/observability/grafana-dashboard.json
+  s_2eaf0070497c96::t_3ee489c8a48e52 1-246
+deploy/railway.toml
+  s_2eaf0070497c96::t_49065f6c30a267 1-8,10
+  s_2eaf0070497c96::t_272342c0f8b7e1 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "41944adb6038bf8d2266ab2a691ab1197c87f8fc",
+  "prompts": {},
+  "sessions": {
+    "s_2eaf0070497c96": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2cad0-9dac-7d22-9cfa-8431d53957f8",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
