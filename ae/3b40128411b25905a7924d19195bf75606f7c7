@@ -1,0 +1,30 @@
+Dockerfile
+  h_c82b19fdcb9818 25
+README.md
+  h_c82b19fdcb9818 69
+cmd/host/main.go
+  h_c82b19fdcb9818 31-40,50-52,58-60,66-68,118-122
+cmd/host/standalone.go
+  h_c82b19fdcb9818 1-178
+cmd/host/standalone_test.go
+  h_c82b19fdcb9818 1-106
+deploy/LIVE-DEPLOY.md
+  h_c82b19fdcb9818 3-5,12-14,19-34,37,48-51,57,59,61-68,77,80,82,84,90-96
+deploy/flags/dataset.json
+  h_c82b19fdcb9818 1-14
+deploy/fly.toml
+  h_c82b19fdcb9818 14,24-27
+docker-compose.yml
+  h_c82b19fdcb9818 38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ae3b40128411b25905a7924d19195bf75606f7c7",
+  "prompts": {},
+  "humans": {
+    "h_c82b19fdcb9818": {
+      "author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
