@@ -35,6 +35,7 @@ services:
     build:
       context: .
     environment:
+      HOTEL_TWIN_STANDALONE: "true"
       SC_HOST_NAME: hotel-twin-local
       SC_DATABASE_URL: postgres://service_contracts_app:app_dev_password@postgres:5432/hotel-twin?sslmode=disable
       SC_LISTEN_ADDR: ":8080"

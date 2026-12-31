@@ -28,7 +28,16 @@ import (
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
-	settings, err := host.FromEnv()
+	standalone := isStandalone()
+	var shutdownStandalone func(context.Context) error
+	var err error
+	if standalone {
+		shutdownStandalone, err = prepareStandalone(ctx)
+	}
+	var settings host.Settings
+	if err == nil {
+		settings, err = host.FromEnv()
+	}
 	if err == nil {
 		settings.OpenFiles = func(ctx context.Context, buckets map[string]host.BucketConfig) (platform.Files, func(context.Context) error, error) {
 			config := make(map[string]mtcblob.BucketConfig, len(buckets))
@@ -38,16 +47,25 @@ func main() {
 			return mtcblob.OpenFromMap(ctx, config)
 		}
 		settings.OpenQueue = func(ctx context.Context, project, deadLetter string) (host.QueueRunner, error) {
+			if standalone && project == standalonePubSubProject {
+				return standaloneQueue{}, nil
+			}
 			return mtcpubsub.NewQueue(ctx, project, deadLetter)
 		}
 		settings.OpenTopicSink = func(ctx context.Context, settings host.Settings, policy factory.SinkPolicy, topic string) (platform.Sink, func(context.Context) error, error) {
 			switch policy.Type {
 			case "push":
+				if standalone && settings.PubSubProject == standalonePubSubProject {
+					return standaloneSink{kind: "push", topic: topic}, nil, nil
+				}
 				if settings.PubSubProject == "" {
 					return nil, nil, errors.New("SC_PUBSUB_PROJECT is required")
 				}
 				return mtcpubsub.OpenSink(settings.PubSubProject)(ctx, topic, policy)
 			case "broker":
+				if standalone && len(settings.KafkaBrokers) == 0 {
+					return standaloneSink{kind: "broker", topic: topic}, nil, nil
+				}
 				if len(settings.KafkaBrokers) == 0 {
 					return nil, nil, errors.New("SC_KAFKA_BROKERS is required")
 				}
@@ -97,6 +115,11 @@ func main() {
 		}
 	}
 	stop()
+	if shutdownStandalone != nil {
+		closeCtx, cancelClose := context.WithTimeout(context.Background(), 3*time.Second)
+		_ = shutdownStandalone(closeCtx)
+		cancelClose()
+	}
 	if err != nil {
 		slog.Error("host stopped", "error", err)
 		os.Exit(1)

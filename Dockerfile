@@ -22,6 +22,7 @@ ENTRYPOINT ["/app/devjwks"]
 FROM gcr.io/distroless/static-debian12:nonroot AS production
 COPY --from=builder /out/host /app/host
 COPY --from=builder /out/migrate /app/migrate
+COPY deploy/flags/dataset.json /app/flags/dataset.json
 USER 65532:65532
 EXPOSE 8080 9090
 ENTRYPOINT ["/app/host"]

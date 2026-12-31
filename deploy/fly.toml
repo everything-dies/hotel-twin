@@ -11,6 +11,7 @@ kill_timeout = 20
   release_command = "/app/migrate"
 
 [env]
+  HOTEL_TWIN_STANDALONE = "true"
   SC_HOST_NAME = "hotel-twin"
   SC_LISTEN_ADDR = ":8080"
   SC_OPS_ADDR = ":9090"
@@ -20,8 +21,10 @@ kill_timeout = 20
   SC_SHUTDOWN_TIMEOUT = "15s"
   SC_JOB_TIMEOUT = "30s"
 
-# Set SC_DATABASE_URL, SC_MIGRATE_DATABASE_URL, SC_JWKS_URL,
-# SC_JWT_ISSUER and SC_JWT_AUDIENCE with fly secrets before deploying.
+# Set SC_DATABASE_URL and SC_MIGRATE_DATABASE_URL (plus optional SC_JWKS_URL,
+# SC_JWT_ISSUER, SC_JWT_AUDIENCE, and OTEL_EXPORTER_OTLP_* for traces) with
+# `fly secrets set` before deploying. Unset HOTEL_TWIN_STANDALONE when wiring
+# real Kafka, Pub/Sub, and external IdP/audit services.
 [http_service]
   internal_port = 8080
   force_https = true

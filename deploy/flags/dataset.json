@@ -1,0 +1,14 @@
+{
+  "stay-length-bands-from-table": {
+    "variations": {"on": true, "off": false},
+    "defaultRule": {"variation": "off"}
+  },
+  "destination-area-pricing": {
+    "variations": {"on": true, "off": false},
+    "defaultRule": {"variation": "off"}
+  },
+  "group-booking-blocks-enabled": {
+    "variations": {"on": true, "off": false},
+    "defaultRule": {"variation": "off"}
+  }
+}
