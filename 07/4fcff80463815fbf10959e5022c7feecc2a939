@@ -1,0 +1,16 @@
+go.mod
+  h_c82b19fdcb9818 26
+integration/hotel_test.go
+  h_c82b19fdcb9818 22,90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "074fcff80463815fbf10959e5022c7feecc2a939",
+  "prompts": {},
+  "humans": {
+    "h_c82b19fdcb9818": {
+      "author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
