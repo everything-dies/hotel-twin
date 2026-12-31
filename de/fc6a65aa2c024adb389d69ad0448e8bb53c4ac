@@ -1,0 +1,22 @@
+.github/workflows/ci.yml
+  h_c82b19fdcb9818 42-43,45,47,49,51
+cmd/host/main.go
+  h_c82b19fdcb9818 20,55-62
+deploy/observability/grafana-dashboard.json
+  h_c82b19fdcb9818 244-396
+go.mod
+  h_c82b19fdcb9818 7-8,10-11,14
+go.sum
+  h_c82b19fdcb9818 167-170,173-176,181-182
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "defc6a65aa2c024adb389d69ad0448e8bb53c4ac",
+  "prompts": {},
+  "humans": {
+    "h_c82b19fdcb9818": {
+      "author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
