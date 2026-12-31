@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"sync/atomic"
 	"syscall"
 
 	"example.com/hotel-twin/app"
@@ -20,6 +21,8 @@ import (
 	mtcguard "github.com/everything-dies/mtc-guard"
 	mtckafka "github.com/everything-dies/mtc-kafka"
 	mtcpubsub "github.com/everything-dies/mtc-pubsub"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"go.opentelemetry.io/otel/metric"
 )
 
 func main() {
@@ -52,13 +55,33 @@ func main() {
 				return nil, nil, fmt.Errorf("unknown sink type %q", policy.Type)
 			}
 		}
+		var dbPool atomic.Pointer[pgxpool.Pool]
 		guard := mtcguard.New(mtcguard.Config{
 			InitialLimit:   64,
 			MinLimit:       8,
 			MaxLimit:       256,
 			BusyThreshold:  0.50,
 			MaxTenantShare: 0.40,
+			PoolSaturation: func() float64 {
+				pool := dbPool.Load()
+				if pool == nil {
+					return 0
+				}
+				stat := pool.Stat()
+				if stat.MaxConns() == 0 {
+					return 0
+				}
+				return float64(stat.AcquiredConns()) / float64(stat.MaxConns())
+			},
 		})
+		settings.OnPool = func(pool *pgxpool.Pool) { dbPool.Store(pool) }
+		settings.RegisterMetrics = func(meter metric.Meter) (func(context.Context) error, error) {
+			reg, regErr := guard.RegisterMetrics(meter)
+			if regErr != nil || reg == nil {
+				return nil, regErr
+			}
+			return func(context.Context) error { return reg.Unregister() }, nil
+		}
 		settings.WrapHandler = guard.Wrap
 		err = host.Run(ctx, settings, service.NewServiceWithServices, service.OutboxPolicies(), app.ConfiguredServices, postgres.WithMigrations(migrations.Files))
 	}

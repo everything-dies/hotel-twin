@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: hotel-twin
+    orgId: 1
+    folder: Hotel Twin
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards
