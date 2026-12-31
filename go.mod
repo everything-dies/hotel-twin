@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	github.com/coder/websocket v1.8.15
-	github.com/everything-dies/mechanization-takes-command v0.13.1
+	github.com/everything-dies/mechanization-takes-command v0.14.0
 	github.com/everything-dies/mtc-auth v0.1.1
 	github.com/everything-dies/mtc-blob v0.1.0
 	github.com/everything-dies/mtc-graphql v0.1.1

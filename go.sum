@@ -164,8 +164,8 @@ github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261014170222-9c4befd3c4
 github.com/envoyproxy/protoc-gen-validate v0.1.0/go.mod h1:iSmxcyjqTsJpI2R4NaDN7+kN2VEUnK/pcBlmesArF7c=
 github.com/envoyproxy/protoc-gen-validate v1.3.3 h1:MVQghNeW+LZcmXe7SY1V36Z+WFMDjpqGAGacLe2T0ds=
 github.com/envoyproxy/protoc-gen-validate v1.3.3/go.mod h1:TsndJ/ngyIdQRhMcVVGDDHINPLWB7C82oDArY51KfB0=
-github.com/everything-dies/mechanization-takes-command v0.13.1 h1:CyyIhg4cqD9Xe3nNZW8y3QtT+cH7JIV2CWp8mKJezXE=
-github.com/everything-dies/mechanization-takes-command v0.13.1/go.mod h1:3u//OmJ3vuhD6sbl8WZT/FsRIM2tfJHfSCRVeA4qGUo=
+github.com/everything-dies/mechanization-takes-command v0.14.0 h1:PvgHGiPZjDx1DHjdQYBAv83sSl25ZTMTgYusIYscgY8=
+github.com/everything-dies/mechanization-takes-command v0.14.0/go.mod h1:3u//OmJ3vuhD6sbl8WZT/FsRIM2tfJHfSCRVeA4qGUo=
 github.com/everything-dies/mtc-auth v0.1.1 h1:2JgG1j2KLo3IT9O200BYHzMYIpfBRNglr6Ibt9LQczY=
 github.com/everything-dies/mtc-auth v0.1.1/go.mod h1:MkjLb4ZeOt3cwoqHtogbKqiF+w3E6jEDFdGPhPYszIk=
 github.com/everything-dies/mtc-blob v0.1.0 h1:zZKYyW+wPSJ1mpQnf37eAwvuPMYufKE8OvMzbd6x7qg=
