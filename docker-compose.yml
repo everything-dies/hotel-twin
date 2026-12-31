@@ -60,6 +60,7 @@ services:
     profiles: ["obs"]
     volumes:
       - ./deploy/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/observability/alerts.yml:/etc/prometheus/alerts.yml:ro
     ports:
       - "127.0.0.1:9091:9090"
     depends_on:

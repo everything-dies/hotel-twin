@@ -9,6 +9,7 @@ import (
 	"os/signal"
 	"sync/atomic"
 	"syscall"
+	"time"
 
 	"example.com/hotel-twin/app"
 	"example.com/hotel-twin/service"
@@ -83,7 +84,17 @@ func main() {
 			return func(context.Context) error { return reg.Unregister() }, nil
 		}
 		settings.WrapHandler = guard.Wrap
-		err = host.Run(ctx, settings, service.NewServiceWithServices, service.OutboxPolicies(), app.ConfiguredServices, postgres.WithMigrations(migrations.Files))
+		shutdownTracing, traceErr := initTracing(ctx, settings.Name, string(settings.Deployment.Environment))
+		if traceErr != nil {
+			err = fmt.Errorf("init OTLP tracing: %w", traceErr)
+		} else {
+			err = host.Run(ctx, settings, service.NewServiceWithServices, service.OutboxPolicies(), app.ConfiguredServices, postgres.WithMigrations(migrations.Files))
+			flushCtx, cancelFlush := context.WithTimeout(context.Background(), 5*time.Second)
+			if flushErr := shutdownTracing(flushCtx); flushErr != nil {
+				slog.Warn("failed to flush OTLP traces", "error", flushErr)
+			}
+			cancelFlush()
+		}
 	}
 	stop()
 	if err != nil {

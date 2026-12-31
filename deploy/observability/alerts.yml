@@ -1,0 +1,81 @@
+groups:
+  - name: hotel-twin-slo-and-saturation
+    interval: 30s
+    rules:
+      - alert: HotelTwinDBPoolSaturationHigh
+        expr: |
+          (
+            db_pool_acquired_connections
+            / clamp_min(db_pool_max_connections, 1)
+          ) > 0.80
+        for: 2m
+        labels:
+          severity: warning
+          service: hotel-twin
+        annotations:
+          summary: "PostgreSQL connection pool saturation above 80%"
+          description: "Acquired connections exceed 80% of max pool size for 2 minutes. Check HPA/KEDA scale-out and slow queries."
+
+      - alert: HotelTwinDBPoolEmptyAcquires
+        expr: rate(db_pool_empty_acquires_total[2m]) > 0
+        for: 2m
+        labels:
+          severity: critical
+          service: hotel-twin
+        annotations:
+          summary: "Requests waiting on exhausted PostgreSQL pool"
+          description: "db_pool_empty_acquires_total is increasing continuously for 2 minutes; callers are queuing for DB connections."
+
+      - alert: HotelTwinLoadSheddingActive
+        expr: rate(mtc_guard_shed_total[2m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          service: hotel-twin
+        annotations:
+          summary: "mtc-guard adaptive AIMD load shedding active (HTTP 503)"
+          description: "Global concurrency protection is actively shedding excess requests to protect tail latency and DB pool health."
+
+      - alert: HotelTwinTenantThrottlingSpike
+        expr: rate(mtc_guard_tenant_throttled_total[5m]) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+          service: hotel-twin
+        annotations:
+          summary: "Noisy-neighbor per-tenant bulkhead throttling sustained (HTTP 429)"
+          description: "One or more tenants are continuously hitting MaxTenantShare caps under contention."
+
+      - alert: HotelTwinOutboxDeliveriesStalled
+        expr: increase(outbox_stalled_deliveries_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+          service: hotel-twin
+        annotations:
+          summary: "Transactional outbox deliveries stalled"
+          description: "River outbox worker reported stalled deliveries over the last 5 minutes. Inspect downstream sink availability and replay queue."
+
+      - alert: HotelTwinHighServerErrorRate
+        expr: |
+          (
+            sum(rate(unit_runs_total{outcome="error"}[5m]))
+            / clamp_min(sum(rate(unit_runs_total[5m])), 0.001)
+          ) > 0.01
+        for: 5m
+        labels:
+          severity: critical
+          service: hotel-twin
+        annotations:
+          summary: "HTTP/unit error rate above 1% for 5 minutes"
+          description: "Sustained server error ratio exceeded 1% SLO burn threshold."
+
+      - alert: HotelTwinRevokedAgentAttempts
+        expr: increase(mtc_agent_revoked_rejections_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+          service: hotel-twin
+        annotations:
+          summary: "Revoked scoped agent credential attempted access"
+          description: "One or more requests were rejected by the instant single-agent kill switch. Audit agent credentials and owner."

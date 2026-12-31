@@ -1,0 +1,63 @@
+# Vendor-neutral OpenTelemetry Collector configuration.
+# Demonstrates fanning out the exact same unmodified hotel-twin binary
+# (Prometheus :9090/metrics + OTLP :4318 traces) to Grafana Cloud, Sentry OTLP,
+# Honeycomb, or Datadog with zero vendor SDKs in Go code.
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+  prometheus:
+    config:
+      scrape_configs:
+        - job_name: hotel-twin
+          scrape_interval: 15s
+          metrics_path: /metrics
+          static_configs:
+            - targets: ["${env:HOTEL_TWIN_OPS_TARGET:-host:9090}"]
+
+processors:
+  memory_limiter:
+    check_interval: 5s
+    limit_mib: 256
+  batch:
+    send_batch_size: 256
+    timeout: 5s
+
+exporters:
+  # 1. Grafana Cloud Free (metrics + traces over standard OTLP HTTP)
+  otlphttp/grafana:
+    endpoint: "${env:GRAFANA_OTLP_URL}"
+    headers:
+      Authorization: "Basic ${env:GRAFANA_OTLP_BASIC_AUTH}"
+
+  # 2. Sentry OTLP (enable by adding otlphttp/sentry to traces.exporters below)
+  # Get the OTLP traces endpoint & auth header from Sentry Project Settings -> Client Keys (DSN).
+  otlphttp/sentry:
+    endpoint: "${env:SENTRY_OTLP_ENDPOINT:-https://o0.ingest.sentry.io/api/0/integration/otlp}"
+    headers:
+      x-sentry-auth: "${env:SENTRY_OTLP_AUTH_HEADER:-}"
+
+  # 3. Honeycomb (enable by adding otlphttp/honeycomb to traces.exporters below)
+  otlphttp/honeycomb:
+    endpoint: "https://api.honeycomb.io"
+    headers:
+      x-honeycomb-team: "${env:HONEYCOMB_API_KEY:-}"
+
+  # 4. Datadog OTLP (enable by adding otlphttp/datadog to traces/metrics exporters below)
+  otlphttp/datadog:
+    endpoint: "https://otlp.${env:DD_SITE:-datadoghq.eu}"
+    headers:
+      dd-api-key: "${env:DD_API_KEY:-}"
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlphttp/grafana]
+    metrics:
+      receivers: [prometheus]
+      processors: [memory_limiter, batch]
+      exporters: [otlphttp/grafana]

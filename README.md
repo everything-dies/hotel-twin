@@ -62,7 +62,7 @@ Licensed under [Apache-2.0](LICENSE).
 
 ## Production Deployment & Observability
 
-The [image workflow](.github/workflows/image.yml) publishes multi-architecture production images. Deploy with [Fly.io](deploy/fly.toml), [Railway](deploy/railway.toml), or the [Kubernetes manifests](deploy/k8s/); the [observability kit](deploy/observability/README.md) contains a Prometheus scrape configuration, Grafana provisioning manifests, and a pre-provisioned Grafana dashboard.
+The [image workflow](.github/workflows/image.yml) publishes multi-architecture production images. Deploy with [Fly.io](deploy/fly.toml), [Railway](deploy/railway.toml), the [zero-cost live showcase guide](deploy/LIVE-DEPLOY.md) (Neon PG 17 + Fly.io/Railway + Grafana Cloud Public Dashboard + Sentry OTLP), or the [Kubernetes manifests](deploy/k8s/); the [observability kit](deploy/observability/README.md) contains Prometheus scrape + alert rules, Grafana Alloy & OpenTelemetry Collector configs, Grafana provisioning manifests, and a pre-provisioned 10-panel Grafana dashboard.
 
 Set `SC_DATABASE_URL`, `SC_JWKS_URL`, `SC_JWT_ISSUER`, and `SC_JWT_AUDIENCE`, plus any required service and integration settings, in your platform's secrets or configuration. Set `SC_MIGRATE_DATABASE_URL` to a migration-capable database credential; the host should use a separate restricted credential. For Kubernetes, create the `hotel-twin` Secret with these values, pin the same image version in both manifests, run the migration Job to completion before applying the Deployment, and replace the completed Job before the next migration. The `preStop` sleep requires Kubernetes 1.29 or later with the sleep lifecycle action enabled; the application then performs its own five-second drain and 15-second shutdown.
 

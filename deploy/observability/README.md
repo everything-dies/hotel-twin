@@ -26,14 +26,11 @@ docker compose --profile obs up --build
 | `db_pool_acquired_connections`, `db_pool_idle_connections`, `db_pool_total_connections`, `db_pool_max_connections`, `db_pool_empty_acquires_total`, `db_pool_acquire_duration_seconds_total` | `mtc/platform/host` (`pgxpool.Stat`) | Live PostgreSQL 17 pool saturation & acquire wait time | **Primary KEDA/HPA trigger:** scale out when `rate(db_pool_empty_acquires_total[2m]) > 0` or acquired/max `> 0.75` |
 | `mtc_guard_concurrency_limit`, `mtc_guard_in_flight`, `mtc_guard_admitted_total`, `mtc_guard_shed_total`, `mtc_guard_tenant_throttled_total` | `mtc-guard` (via `host.Settings.RegisterMetrics`) | Adaptive AIMD concurrency ceiling, global `503` load sheds, and `429` noisy-neighbor throttles | Alert on sustained `503` load shedding; audit noisy tenants on `429` bursts |
 
-## 3. Distributed Traces (Grafana Tempo, Jaeger, or Sentry OTLP)
+## 3. Alert Rules & Distributed Traces (Grafana Cloud, Tempo, Jaeger, Sentry OTLP, Honeycomb, Datadog)
 
-`platform/host` uses the global OpenTelemetry `TracerProvider` (`otel.GetTracerProvider()`) and propagates `X-Trace-Id` across HTTP, PostgreSQL transactions, outbox deliveries, and downstream HTTP clients. To export spans to Grafana Tempo, Jaeger, or Sentry OTLP, register an OTLP `sdktrace.TracerProvider` in `cmd/host/main.go` before calling `host.Run`:
-
-```go
-// Configure standard OTLP exporter (reads OTEL_EXPORTER_OTLP_ENDPOINT / headers)
-// and call otel.SetTracerProvider(tp) before host.Run(...).
-```
+- **Prometheus Alert Rules ([`alerts.yml`](alerts.yml)):** Mounted automatically into local Prometheus (`docker compose --profile obs up --build`) and reusable in Grafana Cloud / Mimir. Covers PostgreSQL pool saturation (`> 80%`), empty acquires, `mtc-guard` `503` load shedding, sustained `429` noisy-neighbor throttling, stalled outbox deliveries, `> 1%` 5xx error rate, and revoked agent access attempts.
+- **Opt-In OTLP Trace Export (`cmd/host/tracing.go`):** `hotel-twin` automatically activates standard W3C TraceContext + OTLP/HTTP trace export whenever `OTEL_EXPORTER_OTLP_ENDPOINT` or `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` is set—zero vendor SDKs in Go code, zero overhead when unset.
+- **Collector Blueprints:** Use [`alloy.river`](alloy.river) for Grafana Cloud Free (Prometheus remote-write + OTLP traces → Public Read-Only Dashboard) or [`otel-collector.yaml`](otel-collector.yaml) to fan out the exact same unmodified binary to Grafana Cloud, Sentry OTLP, Honeycomb, and Datadog simultaneously. See [`deploy/LIVE-DEPLOY.md`](../LIVE-DEPLOY.md) for the \$0 Neon + Fly.io/Railway + Grafana Cloud deployment runbook.
 
 Exported OTLP/Jaeger JSON traces can also be loaded directly into the interactive WebGL2 X-Ray (`anatomy.html`) to replay exact 4-phase request waterfalls.
 
