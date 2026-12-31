@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hotel-twin
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hotel-twin
+  template:
+    metadata:
+      labels:
+        app: hotel-twin
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: "/metrics"
+    spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: host
+          image: ghcr.io/fernandocamargo/hotel-twin:latest
+          command: ["/app/host"]
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: ops
+              containerPort: 9090
+          envFrom:
+            - secretRef:
+                name: hotel-twin
+          env:
+            - name: SC_HOST_NAME
+              value: hotel-twin
+            - name: SC_LISTEN_ADDR
+              value: ":8080"
+            - name: SC_OPS_ADDR
+              value: ":9090"
+            - name: SC_ENVIRONMENT
+              value: prod
+            - name: SC_REGION
+              value: eu
+            - name: SC_DRAIN_DELAY
+              value: 5s
+            - name: SC_SHUTDOWN_TIMEOUT
+              value: 15s
+            - name: SC_JOB_TIMEOUT
+              value: 30s
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: ops
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: ops
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hotel-twin
+spec:
+  selector:
+    app: hotel-twin
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: hotel-twin
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: hotel-twin

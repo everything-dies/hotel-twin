@@ -51,3 +51,13 @@ Requires Go 1.27.5, a C compiler, and a disposable PostgreSQL 17 / PostGIS 3.5 s
 ## License
 
 Licensed under [Apache-2.0](LICENSE).
+
+## Production Deployment & Observability
+
+The [image workflow](.github/workflows/image.yml) publishes multi-architecture production images. Deploy with [Fly.io](deploy/fly.toml), [Railway](deploy/railway.toml), or the [Kubernetes manifests](deploy/k8s/); the [observability kit](deploy/observability/) contains a Prometheus scrape configuration and an importable Grafana dashboard.
+
+Set `SC_DATABASE_URL`, `SC_JWKS_URL`, `SC_JWT_ISSUER`, and `SC_JWT_AUDIENCE`, plus any required service and integration settings, in your platform's secrets or configuration. Set `SC_MIGRATE_DATABASE_URL` to a migration-capable database credential; the host should use a separate restricted credential. For Kubernetes, create the `hotel-twin` Secret with these values, pin the same image version in both manifests, run the migration Job to completion before applying the Deployment, and replace the completed Job before the next migration. The `preStop` sleep requires Kubernetes 1.29 or later with the sleep lifecycle action enabled; the application then performs its own five-second drain and 15-second shutdown.
+
+For Fly, deploy from the repository root with `fly deploy -c deploy/fly.toml`; its top-level readiness check uses port 9090 and monitors health but does not remove unhealthy machines from proxy routing. Railway has deprecated config-as-code files and states that existing configurations stop working on 2027-01-01; new services cannot opt in. Migrate these settings to [Railway infrastructure as code](https://docs.railway.com/infrastructure-as-code) for a new service. For an existing supported Railway service, select `deploy/railway.toml` as the service config, set `PORT=9090` for health checks, configure the public domain's target port as `8080`, and set `SC_HOST_NAME`, `SC_LISTEN_ADDR=:8080`, `SC_OPS_ADDR=:9090`, `SC_REGION`, `SC_ENVIRONMENT=prod`, `SC_DRAIN_DELAY=5s`, `SC_SHUTDOWN_TIMEOUT=15s`, and `SC_JOB_TIMEOUT=30s` as service variables.
+
+The API listens on port 8080; `/livez`, `/readyz`, and `/metrics` are on the private operations port 9090. Restrict access to that port. The example Prometheus target `host:9090` assumes a shared network with that hostname; adjust it for your deployment. The dashboard's breaker panel shows open-breaker call rejections, not breaker state: the runtime does not export a state gauge. Metrics may have no series until the corresponding activity occurs.

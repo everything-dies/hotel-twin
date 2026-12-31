@@ -1,0 +1,10 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+preDeployCommand = "/app/migrate"
+healthcheckPath = "/readyz"
+healthcheckTimeout = 300
+drainingSeconds = 25
+restartPolicyType = "ON_FAILURE"

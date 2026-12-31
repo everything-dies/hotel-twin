@@ -1,0 +1,30 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: hotel-twin-migrate
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: ghcr.io/fernandocamargo/hotel-twin:latest
+          command: ["/app/migrate"]
+          env:
+            - name: SC_MIGRATE_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: hotel-twin
+                  key: SC_MIGRATE_DATABASE_URL
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

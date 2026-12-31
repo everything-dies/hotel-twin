@@ -1,0 +1,38 @@
+app = "hotel-twin"
+primary_region = "ams"
+kill_signal = "SIGTERM"
+kill_timeout = 20
+
+[build]
+  dockerfile = "Dockerfile"
+  build-target = "production"
+
+[deploy]
+  release_command = "/app/migrate"
+
+[env]
+  SC_HOST_NAME = "hotel-twin"
+  SC_LISTEN_ADDR = ":8080"
+  SC_OPS_ADDR = ":9090"
+  SC_REGION = "eu"
+  SC_ENVIRONMENT = "prod"
+  SC_DRAIN_DELAY = "5s"
+  SC_SHUTDOWN_TIMEOUT = "15s"
+  SC_JOB_TIMEOUT = "30s"
+
+# Set SC_DATABASE_URL, SC_MIGRATE_DATABASE_URL, SC_JWKS_URL,
+# SC_JWT_ISSUER and SC_JWT_AUDIENCE with fly secrets before deploying.
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+
+# Top-level checks monitor readiness but do not control proxy routing.
+[checks.ready]
+  port = 9090
+  type = "http"
+  interval = "15s"
+  timeout = "3s"
+  grace_period = "30s"
+  method = "GET"
+  path = "/readyz"
