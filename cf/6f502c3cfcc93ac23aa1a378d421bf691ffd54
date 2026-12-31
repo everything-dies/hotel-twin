@@ -1,0 +1,38 @@
+README.md
+  h_c82b19fdcb9818 65
+cmd/host/main.go
+  h_c82b19fdcb9818 12,87-97
+cmd/host/tracing.go
+  h_c82b19fdcb9818 1-49
+cmd/host/tracing_test.go
+  h_c82b19fdcb9818 1-54
+deploy/LIVE-DEPLOY.md
+  h_c82b19fdcb9818 1-80
+deploy/observability/README.md
+  h_c82b19fdcb9818 29,31-33
+deploy/observability/alerts.yml
+  h_c82b19fdcb9818 1-81
+deploy/observability/alloy.river
+  h_c82b19fdcb9818 1-57
+deploy/observability/otel-collector.yaml
+  h_c82b19fdcb9818 1-63
+deploy/observability/prometheus.yml
+  h_c82b19fdcb9818 3-6
+docker-compose.yml
+  h_c82b19fdcb9818 63
+go.mod
+  h_c82b19fdcb9818 24,26,53,88,183,185-186,193,204-205
+go.sum
+  h_c82b19fdcb9818 106-107,273-274,552-555,560-565,568-569,599-600,684-687
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "cf6f502c3cfcc93ac23aa1a378d421bf691ffd54",
+  "prompts": {},
+  "humans": {
+    "h_c82b19fdcb9818": {
+      "author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
