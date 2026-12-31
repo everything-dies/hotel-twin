@@ -1,14 +1,18 @@
-FROM golang:1.27-bookworm AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27-bookworm AS builder
+ARG TARGETOS=linux
+ARG TARGETARCH
 WORKDIR /src
-ENV CGO_ENABLED=0 GOOS=linux GOWORK=off
+ENV CGO_ENABLED=0 GOWORK=off
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN go build -trimpath -ldflags="-s -w" -o /out/host ./cmd/host && \
-    go build -trimpath -ldflags="-s -w" -o /out/migrate ./cmd/migrate
+RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/host ./cmd/host && \
+    GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/migrate ./cmd/migrate
 
 FROM builder AS devjwks-builder
-RUN go build -trimpath -ldflags="-s -w" -o /out/devjwks ./cmd/devjwks
+ARG TARGETOS=linux
+ARG TARGETARCH
+RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/devjwks ./cmd/devjwks
 
 FROM gcr.io/distroless/static-debian12:nonroot AS devjwks
 COPY --from=devjwks-builder /out/devjwks /app/devjwks
