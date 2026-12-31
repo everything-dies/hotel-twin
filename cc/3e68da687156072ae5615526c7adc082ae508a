@@ -1,0 +1,34 @@
+Dockerfile
+  s_e919a97d5b3e5c::t_9b3dfb85346b0f 1-3,5,9-10,13-15
+README.md
+  s_e919a97d5b3e5c::t_9b3dfb85346b0f 5
+go.mod
+  s_e919a97d5b3e5c::t_38b984650eeabc 7-8
+  s_e919a97d5b3e5c::t_96be37b84e047c 9
+cmd/host/main.go
+  s_08694c3c722d96::t_49092b0eb17310 4-11,15-16,19-21,25-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "cc3e68da687156072ae5615526c7adc082ae508a",
+  "prompts": {},
+  "sessions": {
+    "s_08694c3c722d96": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a2f4c9b7-6254-455f-a8ed-5bfc626c1a3e",
+        "model": "unknown"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    },
+    "s_e919a97d5b3e5c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2cb3b-ce4e-7aa0-aec0-350302f4c549",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
