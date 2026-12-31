@@ -1,0 +1,2633 @@
+scalar JSON
+
+input AllotmentsSubmitBodyInput {
+  allotmentId: String!
+  mode: String!
+}
+
+type BlockAvailabilityOutput {
+  url: String
+}
+
+input ChangeBreakfastBoardRuleBodyInput {
+  feeCents: Int!
+  name: String!
+}
+
+type ChangeBreakfastBoardRuleOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+}
+
+input ChangeCancellationPolicyBodyInput {
+  cutoffHours: Int!
+  name: String!
+  penaltyBps: Int!
+}
+
+input ChangeCleaningBoardRuleBodyInput {
+  feeCents: Int!
+  name: String!
+}
+
+type ChangeCleaningBoardRuleOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+}
+
+input ChangeControlRulesBodyInput {
+  payload: String!
+}
+
+type ChangeControlRulesOutput {
+  id: String
+  payload: String
+}
+
+input ChangeEarlyBookingRuleBodyInput {
+  active: Boolean
+  discountBps: Int!
+  leadDays: Int!
+  name: String!
+  waivers: [ChangeEarlyBookingRuleWaiverInput]!
+}
+
+type ChangeEarlyBookingRuleOutput {
+  active: Boolean
+  discountBps: Int
+  id: String
+  leadDays: Int
+  name: String
+  waivers: [ChangeEarlyBookingRuleWaiver]
+}
+
+type ChangeEarlyBookingRuleWaiver {
+  roomClassCode: String
+  waiverBps: Int
+}
+
+input ChangeEarlyBookingRuleWaiverInput {
+  roomClassCode: String!
+  waiverBps: Int!
+}
+
+input ChangeExtraChildBoardRuleBodyInput {
+  active: Boolean
+  feeCents: Int!
+  name: String!
+  waivers: [ChangeExtraChildBoardRuleWaiverInput]!
+}
+
+type ChangeExtraChildBoardRuleOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+  waivers: [ChangeExtraChildBoardRuleWaiver]
+}
+
+type ChangeExtraChildBoardRuleWaiver {
+  childAgeId: String
+  waived: Boolean
+}
+
+input ChangeExtraChildBoardRuleWaiverInput {
+  childAgeId: String!
+  waived: Boolean!
+}
+
+input ChangeGuestSegmentBodyInput {
+  active: Boolean
+  criteria: [ChangeGuestSegmentCriterionInput]!
+  name: String!
+}
+
+type ChangeGuestSegmentCriterion {
+  key: String
+  value: String
+}
+
+input ChangeGuestSegmentCriterionInput {
+  key: String!
+  value: String!
+}
+
+type ChangeGuestSegmentOutput {
+  active: Boolean
+  criteria: [ChangeGuestSegmentCriterion]
+  id: String
+  name: String
+}
+
+input ChangeLateCheckOutRuleBodyInput {
+  active: Boolean
+  name: String!
+  tiers: [ChangeLateCheckOutRuleTierInput]!
+}
+
+type ChangeLateCheckOutRuleOutput {
+  active: Boolean
+  id: String
+  name: String
+  tiers: [ChangeLateCheckOutRuleTier]
+}
+
+type ChangeLateCheckOutRuleTier {
+  checkoutHour: Int
+  feeCents: Int
+}
+
+input ChangeLateCheckOutRuleTierInput {
+  checkoutHour: Int!
+  feeCents: Int!
+}
+
+input ChangeLinenBoardRuleBodyInput {
+  feeCents: Int!
+  name: String!
+}
+
+type ChangeLinenBoardRuleOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+}
+
+input ChangeLoyaltyExclusionBodyInput {
+  name: String!
+  payload: String!
+}
+
+type ChangeLoyaltyExclusionOutput {
+  id: String
+  name: String
+  payload: String
+  revision: Int
+  versionId: String
+}
+
+input ChangeMemberDiscountRuleBodyInput {
+  active: Boolean
+  discountBps: Int!
+  name: String!
+  waivers: [ChangeMemberDiscountRuleWaiverInput]!
+}
+
+type ChangeMemberDiscountRuleOutput {
+  active: Boolean
+  discountBps: Int
+  id: String
+  name: String
+  waivers: [ChangeMemberDiscountRuleWaiver]
+}
+
+type ChangeMemberDiscountRuleWaiver {
+  tierCode: String
+  waiverBps: Int
+}
+
+input ChangeMemberDiscountRuleWaiverInput {
+  tierCode: String!
+  waiverBps: Int!
+}
+
+input ChangeNonrefundableRuleBodyInput {
+  active: Boolean
+  discountBps: Int!
+  name: String!
+  waivers: [ChangeNonrefundableRuleWaiverInput]!
+}
+
+type ChangeNonrefundableRuleOutput {
+  active: Boolean
+  discountBps: Int
+  id: String
+  name: String
+  waivers: [ChangeNonrefundableRuleWaiver]
+}
+
+type ChangeNonrefundableRuleWaiver {
+  channelCode: String
+  note: String
+}
+
+input ChangeNonrefundableRuleWaiverInput {
+  channelCode: String!
+  note: String!
+}
+
+input ChangePetBoardingBoardRuleBodyInput {
+  active: Boolean
+  name: String!
+  tiers: [ChangePetBoardingBoardRuleTierInput]!
+}
+
+type ChangePetBoardingBoardRuleOutput {
+  active: Boolean
+  id: String
+  name: String
+  tiers: [ChangePetBoardingBoardRuleTier]
+}
+
+type ChangePetBoardingBoardRuleTier {
+  feeCents: Int
+  petTypeId: String
+}
+
+input ChangePetBoardingBoardRuleTierInput {
+  feeCents: Int!
+  petTypeId: String!
+}
+
+input ChangePlanBodyInput {
+  name: String
+  rateCodes: [PlanRateCodeInput]
+  status: String!
+}
+
+type ChangePlanOutput {
+  id: String
+  status: String
+}
+
+input ChangeResortLevyBodyInput {
+  active: Boolean
+  effectiveOn: String
+  name: String!
+  rateBps: Int!
+}
+
+type ChangeResortLevyOutput {
+  active: Boolean
+  id: String
+  name: String
+  rateBps: Int
+  revisions: [ChangeResortLevyRevision]
+}
+
+type ChangeResortLevyRevision {
+  effectiveOn: String
+  rateBps: Int
+  revision: Int
+}
+
+input ChangeRoomClassExclusionBodyInput {
+  name: String!
+  payload: String!
+}
+
+type ChangeRoomClassExclusionOutput {
+  id: String
+  name: String
+  payload: String
+  revision: Int
+  versionId: String
+}
+
+input ChangeServiceBoardRuleBodyInput {
+  feeCents: Int!
+  name: String!
+}
+
+type ChangeServiceBoardRuleOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+}
+
+input ChangeWeekendRuleBodyInput {
+  active: Boolean
+  name: String!
+  tiers: [ChangeWeekendRuleTierInput]!
+}
+
+type ChangeWeekendRuleOutput {
+  active: Boolean
+  id: String
+  name: String
+  tiers: [ChangeWeekendRuleTier]
+}
+
+type ChangeWeekendRuleTier {
+  surchargeBps: Int
+  weekday: Int
+}
+
+input ChangeWeekendRuleTierInput {
+  surchargeBps: Int!
+  weekday: Int!
+}
+
+type ClientOptResultResultPayload {
+  Set: Boolean
+  Value: JSON
+}
+
+type ClientQuote {
+  amountCents: Int
+  currency: String
+}
+
+type ClientResult {
+  resultPayload: ClientOptResultResultPayload
+  status: String
+}
+
+type ConfirmControlPlanPledgesOutput {
+  id: String
+  status: String
+}
+
+input CreateBreakfastBoardRuleBodyInput {
+  feeCents: Int!
+  name: String!
+}
+
+type CreateBreakfastBoardRuleOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+}
+
+input CreateCancellationPolicyBodyInput {
+  cutoffHours: Int!
+  name: String!
+  penaltyBps: Int!
+}
+
+input CreateCleaningBoardRuleBodyInput {
+  feeCents: Int!
+  name: String!
+}
+
+type CreateCleaningBoardRuleOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+}
+
+input CreateControlPlanPledgesBodyInput {
+  pledges: [CreateControlPlanPledgesPledgeInput]!
+}
+
+type CreateControlPlanPledgesOutput {
+  ids: [String]
+}
+
+input CreateControlPlanPledgesPledgeInput {
+  roomPoolId: String!
+  roomsCount: Int!
+}
+
+input CreateEarlyBookingRuleBodyInput {
+  active: Boolean
+  discountBps: Int!
+  leadDays: Int!
+  name: String!
+  waivers: [CreateEarlyBookingRuleWaiverInput]!
+}
+
+type CreateEarlyBookingRuleOutput {
+  active: Boolean
+  discountBps: Int
+  id: String
+  leadDays: Int
+  name: String
+  waivers: [CreateEarlyBookingRuleWaiver]
+}
+
+type CreateEarlyBookingRuleWaiver {
+  roomClassCode: String
+  waiverBps: Int
+}
+
+input CreateEarlyBookingRuleWaiverInput {
+  roomClassCode: String!
+  waiverBps: Int!
+}
+
+input CreateExtraChildBoardRuleBodyInput {
+  active: Boolean
+  feeCents: Int!
+  name: String!
+  waivers: [CreateExtraChildBoardRuleWaiverInput]!
+}
+
+type CreateExtraChildBoardRuleOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+  waivers: [CreateExtraChildBoardRuleWaiver]
+}
+
+type CreateExtraChildBoardRuleWaiver {
+  childAgeId: String
+  waived: Boolean
+}
+
+input CreateExtraChildBoardRuleWaiverInput {
+  childAgeId: String!
+  waived: Boolean!
+}
+
+input CreateGuestSegmentBodyInput {
+  active: Boolean
+  criteria: [CreateGuestSegmentCriterionInput]!
+  name: String!
+}
+
+type CreateGuestSegmentCriterion {
+  key: String
+  value: String
+}
+
+input CreateGuestSegmentCriterionInput {
+  key: String!
+  value: String!
+}
+
+type CreateGuestSegmentOutput {
+  active: Boolean
+  criteria: [CreateGuestSegmentCriterion]
+  id: String
+  name: String
+}
+
+input CreateLateCheckOutRuleBodyInput {
+  active: Boolean
+  name: String!
+  tiers: [CreateLateCheckOutRuleTierInput]!
+}
+
+type CreateLateCheckOutRuleOutput {
+  active: Boolean
+  id: String
+  name: String
+  tiers: [CreateLateCheckOutRuleTier]
+}
+
+type CreateLateCheckOutRuleTier {
+  checkoutHour: Int
+  feeCents: Int
+}
+
+input CreateLateCheckOutRuleTierInput {
+  checkoutHour: Int!
+  feeCents: Int!
+}
+
+input CreateLinenBoardRuleBodyInput {
+  feeCents: Int!
+  name: String!
+}
+
+type CreateLinenBoardRuleOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+}
+
+input CreateLoyaltyExclusionBodyInput {
+  name: String!
+  payload: String!
+}
+
+type CreateLoyaltyExclusionOutput {
+  id: String
+  name: String
+  payload: String
+  revision: Int
+  versionId: String
+}
+
+input CreateMemberDiscountRuleBodyInput {
+  active: Boolean
+  discountBps: Int!
+  name: String!
+  waivers: [CreateMemberDiscountRuleWaiverInput]!
+}
+
+type CreateMemberDiscountRuleOutput {
+  active: Boolean
+  discountBps: Int
+  id: String
+  name: String
+  waivers: [CreateMemberDiscountRuleWaiver]
+}
+
+type CreateMemberDiscountRuleWaiver {
+  tierCode: String
+  waiverBps: Int
+}
+
+input CreateMemberDiscountRuleWaiverInput {
+  tierCode: String!
+  waiverBps: Int!
+}
+
+input CreateNonrefundableRuleBodyInput {
+  active: Boolean
+  discountBps: Int!
+  name: String!
+  waivers: [CreateNonrefundableRuleWaiverInput]!
+}
+
+type CreateNonrefundableRuleOutput {
+  active: Boolean
+  discountBps: Int
+  id: String
+  name: String
+  waivers: [CreateNonrefundableRuleWaiver]
+}
+
+type CreateNonrefundableRuleWaiver {
+  channelCode: String
+  note: String
+}
+
+input CreateNonrefundableRuleWaiverInput {
+  channelCode: String!
+  note: String!
+}
+
+input CreatePetBoardingBoardRuleBodyInput {
+  active: Boolean
+  name: String!
+  tiers: [CreatePetBoardingBoardRuleTierInput]!
+}
+
+type CreatePetBoardingBoardRuleOutput {
+  active: Boolean
+  id: String
+  name: String
+  tiers: [CreatePetBoardingBoardRuleTier]
+}
+
+type CreatePetBoardingBoardRuleTier {
+  feeCents: Int
+  petTypeId: String
+}
+
+input CreatePetBoardingBoardRuleTierInput {
+  feeCents: Int!
+  petTypeId: String!
+}
+
+input CreatePlanBodyInput {
+  name: String!
+  rateCodes: [PlanRateCodeInput]!
+  status: String!
+}
+
+type CreatePlanOutput {
+  id: String
+  status: String
+}
+
+input CreateResortLevyBodyInput {
+  effectiveOn: String
+  name: String!
+  rateBps: Int!
+}
+
+type CreateResortLevyOutput {
+  active: Boolean
+  id: String
+  name: String
+  rateBps: Int
+  revisions: [CreateResortLevyRevision]
+}
+
+type CreateResortLevyRevision {
+  effectiveOn: String
+  rateBps: Int
+  revision: Int
+}
+
+input CreateRoomClassExclusionBodyInput {
+  name: String!
+  payload: String!
+}
+
+type CreateRoomClassExclusionOutput {
+  id: String
+  name: String
+  payload: String
+  revision: Int
+  versionId: String
+}
+
+input CreateRoomClassUpgradeBodyInput {
+  name: String!
+  ranks: [String]!
+}
+
+type CreateRoomClassUpgradeOutput {
+  id: String
+  name: String
+  position: Int
+  ranks: [String]
+}
+
+input CreateSandboxRoomBodyInput {
+  roomClass: String!
+  roomCode: String!
+}
+
+type CreateSandboxRoomOutput {
+  id: String
+}
+
+input CreateSandboxSeasonBodyInput {
+  active: Boolean!
+  code: String!
+  name: String!
+}
+
+type CreateSandboxSeasonOutput {
+  id: String
+}
+
+input CreateServiceBoardRuleBodyInput {
+  feeCents: Int!
+  name: String!
+}
+
+type CreateServiceBoardRuleOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+}
+
+input CreateSevenDayEstimateBodyInput {
+  horizonCents: Int!
+}
+
+type CreateSevenDayEstimateOutput {
+  horizonCents: Int
+  id: String
+}
+
+input CreateStayRehearsalBodyInput {
+  checkIn: String!
+  label: String!
+  nights: Int!
+  payload: String!
+}
+
+type CreateStayRehearsalOutput {
+  id: String
+}
+
+input CreateUpgradePriceBodyInput {
+  currency: String!
+  items: [CreateUpgradePriceItemInput]!
+  name: String!
+}
+
+input CreateUpgradePriceItemInput {
+  amountCents: Int!
+  roomClassCode: String!
+  stayDate: String!
+}
+
+type CreateUpgradePriceOutput {
+  count: Int
+  id: String
+  version: Int
+}
+
+input CreateWeekendRuleBodyInput {
+  active: Boolean
+  name: String!
+  tiers: [CreateWeekendRuleTierInput]!
+}
+
+type CreateWeekendRuleOutput {
+  active: Boolean
+  id: String
+  name: String
+  tiers: [CreateWeekendRuleTier]
+}
+
+type CreateWeekendRuleTier {
+  surchargeBps: Int
+  weekday: Int
+}
+
+input CreateWeekendRuleTierInput {
+  surchargeBps: Int!
+  weekday: Int!
+}
+
+input CreateYieldProjectionBodyInput {
+  name: String!
+  windows: [CreateYieldProjectionWindowInputInput]!
+}
+
+type CreateYieldProjectionOutput {
+  id: String
+  name: String
+}
+
+input CreateYieldProjectionTargetInputInput {
+  targetCents: JSON!
+}
+
+input CreateYieldProjectionTierInputInput {
+  targets: [CreateYieldProjectionTargetInputInput]!
+  tierCode: String!
+  weightBps: Int!
+}
+
+input CreateYieldProjectionWindowInputInput {
+  endsOn: String!
+  startsOn: String!
+  tiers: [CreateYieldProjectionTierInputInput]!
+}
+
+type CurrenciesOutput {
+  tenants: [String]
+}
+
+type CurrencyOptionsOutput {
+  options: [String]
+}
+
+type DeleteBreakfastBoardRuleOutput {
+  id: String
+}
+
+type DeleteCancellationPolicyOutput {
+  id: String
+}
+
+type DeleteChildAgeOutput {
+  id: String
+}
+
+type DeleteCleaningBoardRuleOutput {
+  id: String
+}
+
+type DeleteEarlyBookingRuleOutput {
+  id: String
+}
+
+type DeleteEarlyBookingWaiverOutput {
+  id: String
+}
+
+type DeleteExtraChildBoardRuleOutput {
+  id: String
+}
+
+type DeleteExtraChildBoardWaiverOutput {
+  id: String
+}
+
+type DeleteLateCheckOutRuleOutput {
+  id: String
+}
+
+type DeleteLinenBoardRuleOutput {
+  id: String
+}
+
+type DeleteLoyaltyExclusionOutput {
+  id: String
+}
+
+type DeleteMemberDiscountRuleOutput {
+  id: String
+}
+
+type DeleteMemberDiscountWaiverOutput {
+  id: String
+}
+
+type DeleteNonrefundableRuleOutput {
+  id: String
+}
+
+type DeleteNonrefundableWaiverOutput {
+  id: String
+}
+
+type DeletePetBoardingBoardRuleOutput {
+  id: String
+}
+
+type DeletePlanMealPackageEnrollmentOutput {
+  id: String
+}
+
+type DeletePlanOutput {
+  id: String
+}
+
+type DeletePlanRateCodeLoyaltyExclusionOutput {
+  id: String
+}
+
+type DeletePlanRateCodeRoomClassExclusionOutput {
+  id: String
+}
+
+type DeleteResortLevyOutput {
+  id: String
+}
+
+type DeleteRoomClassExclusionOutput {
+  id: String
+}
+
+type DeleteRoomClassUpgradeLoyaltyExclusionOutput {
+  id: String
+}
+
+type DeleteRoomClassUpgradeRoomClassExclusionOutput {
+  id: String
+}
+
+type DeleteSandboxRoomOutput {
+  deleted: Boolean
+}
+
+type DeleteSandboxSeasonOutput {
+  deleted: Boolean
+}
+
+type DeleteServiceBoardRuleOutput {
+  id: String
+}
+
+type DeleteStayLengthBandExceptionOutput {
+  id: String
+}
+
+type DeleteStayRehearsalOutput {
+  deleted: Boolean
+}
+
+input DeleteTestArmBindingsBodyInput {
+  IDs: [String]!
+}
+
+type DeleteTestArmBindingsOutput {
+  deleted: Int
+}
+
+type DeleteUpgradePriceOutput {
+  id: String
+}
+
+type DeleteWeekendRuleOutput {
+  id: String
+}
+
+input DraftUpgradesBodyInput {
+  planId: String
+}
+
+type DraftUpgradesOutput {
+  draft: String
+  revision: String
+}
+
+type EarlyBookingGuestSegmentsCriterion {
+  key: String
+  value: String
+}
+
+type EarlyBookingGuestSegmentsOutput {
+  segments: [EarlyBookingGuestSegmentsSegment]
+  truncated: Boolean
+}
+
+type EarlyBookingGuestSegmentsSegment {
+  active: Boolean
+  criteria: [EarlyBookingGuestSegmentsCriterion]
+  criteriaCount: Int
+  id: String
+  name: String
+}
+
+type EffectiveRatesOutput {
+  text: String
+}
+
+type EligibleGuestsOutput {
+  eligible: Boolean
+}
+
+input EstimateBoardAmountV2BodyInput {
+  payload: JSON!
+}
+
+input EstimateBoardBodyInput {
+  items: [EstimateBoardItemInput]!
+}
+
+input EstimateBoardItemInput {
+  boardCents: Int!
+  id: String!
+}
+
+type ForecastHistoryOutput {
+  history: [String]
+}
+
+type ForecastHistoryValuesOutput {
+  truncated: Boolean
+  values: [String]
+}
+
+input ForecastsImportsBodyInput {
+  after: String!
+  cursor: String!
+  limit: Int!
+  status: String!
+}
+
+type ForecastsImportsForecastItem {
+  horizonDays: Int
+  id: String
+  name: String
+  status: String
+}
+
+type ForecastsImportsOutput {
+  items: [ForecastsImportsForecastItem]
+  nextCursor: String
+}
+
+type GroupBookingsPlansOutput {
+  plans: [GroupBookingsPlansPlanItem]
+  truncated: Boolean
+}
+
+type GroupBookingsPlansPlanItem {
+  blocksCount: Int
+  planId: String
+}
+
+input GuestSegmentsImportsBodyInput {
+  after: String!
+  cursor: String!
+  limit: Int!
+}
+
+type GuestSegmentsImportsOutput {
+  items: [GuestSegmentsImportsSegmentItem]
+  nextCursor: String
+}
+
+type GuestSegmentsImportsSegmentItem {
+  active: Boolean
+  criteriaCount: Int
+  id: String
+  name: String
+}
+
+type GuestSegmentsSchemaOutput {
+  fields: [String]
+  version: String
+}
+
+type ListAllotmentsOutput {
+  runs: [ListAllotmentsRun]
+}
+
+type ListAllotmentsRun {
+  allotmentId: String
+  guarded: Boolean
+  id: String
+  state: String
+}
+
+type ListBreakfastBoardRulesOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+}
+
+type ListCancellationPoliciesV2Output {
+  policies: [ListCancellationPoliciesV2PolicyItem]
+  truncated: Boolean
+}
+
+type ListCancellationPoliciesV2PolicyItem {
+  active: Boolean
+  cutoffHours: Int
+  id: String
+  name: String
+  penaltyBps: Int
+  plansCount: Int
+}
+
+type ListChildAgesOutput {
+  id: String
+  label: String
+  maxAge: Int
+  minAge: Int
+}
+
+type ListCleaningBoardRulesOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+}
+
+type ListEarlyBookingRulesOutput {
+  rules: [ListEarlyBookingRulesRule]
+  truncated: Boolean
+}
+
+type ListEarlyBookingRulesRule {
+  active: Boolean
+  discountBps: Int
+  id: String
+  leadDays: Int
+  name: String
+  waivers: [ListEarlyBookingRulesWaiver]
+}
+
+type ListEarlyBookingRulesV2Output {
+  rules: [ListEarlyBookingRulesV2Rule]
+  truncated: Boolean
+}
+
+type ListEarlyBookingRulesV2Rule {
+  active: Boolean
+  discountBps: Int
+  id: String
+  leadDays: Int
+  name: String
+  waivers: [ListEarlyBookingRulesV2Waiver]
+}
+
+type ListEarlyBookingRulesV2Waiver {
+  roomClassCode: String
+  waiverBps: Int
+}
+
+type ListEarlyBookingRulesWaiver {
+  roomClassCode: String
+  waiverBps: Int
+}
+
+type ListEligibleLoyaltyGuestsOutput {
+  active: Boolean
+  guestCode: String
+  id: String
+  tierCode: String
+}
+
+type ListExtraChildBoardRulesOutput {
+  rules: [ListExtraChildBoardRulesRule]
+  truncated: Boolean
+}
+
+type ListExtraChildBoardRulesRule {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+  waivers: [ListExtraChildBoardRulesWaiver]
+}
+
+type ListExtraChildBoardRulesWaiver {
+  childAgeId: String
+  waived: Boolean
+}
+
+type ListLateCheckOutRulesOutput {
+  rules: [ListLateCheckOutRulesRule]
+  truncated: Boolean
+}
+
+type ListLateCheckOutRulesRule {
+  active: Boolean
+  id: String
+  name: String
+  tiers: [ListLateCheckOutRulesTier]
+}
+
+type ListLateCheckOutRulesTier {
+  checkoutHour: Int
+  feeCents: Int
+}
+
+type ListLinenBoardRulesOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+}
+
+type ListLoyaltyExclusionsExclusionItem {
+  currentVersionId: String
+  id: String
+  name: String
+}
+
+type ListLoyaltyExclusionsOutput {
+  items: [ListLoyaltyExclusionsExclusionItem]
+  nextCursor: String
+}
+
+type ListMarketsOutput {
+  code: String
+  currency: String
+  id: String
+  name: String
+}
+
+type ListMemberDiscountRulesOutput {
+  rules: [ListMemberDiscountRulesRule]
+  truncated: Boolean
+}
+
+type ListMemberDiscountRulesRule {
+  active: Boolean
+  discountBps: Int
+  id: String
+  name: String
+  waivers: [ListMemberDiscountRulesWaiver]
+}
+
+type ListMemberDiscountRulesWaiver {
+  tierCode: String
+  waiverBps: Int
+}
+
+type ListNonrefundableRulesOutput {
+  rules: [ListNonrefundableRulesRule]
+  truncated: Boolean
+}
+
+type ListNonrefundableRulesRule {
+  active: Boolean
+  discountBps: Int
+  id: String
+  name: String
+  waivers: [ListNonrefundableRulesWaiver]
+}
+
+type ListNonrefundableRulesWaiver {
+  channelCode: String
+  note: String
+}
+
+type ListPetBoardingBoardRulesOutput {
+  rules: [ListPetBoardingBoardRulesRule]
+  truncated: Boolean
+}
+
+type ListPetBoardingBoardRulesRule {
+  active: Boolean
+  id: String
+  name: String
+  tiers: [ListPetBoardingBoardRulesTier]
+}
+
+type ListPetBoardingBoardRulesTier {
+  feeCents: Int
+  petTypeId: String
+}
+
+type ListPetTypesOutput {
+  code: String
+  id: String
+  name: String
+}
+
+type ListPlansV2Output {
+  plans: [ListPlansV2PlanItem]
+  truncated: Boolean
+}
+
+type ListPlansV2PlanItem {
+  id: String
+  name: String
+  rateCodes: [PlanRateCode]
+  status: String
+}
+
+type ListPropertyRefundPoliciesOutput {
+  policies: [ListPropertyRefundPoliciesPolicyItem]
+  truncated: Boolean
+}
+
+type ListPropertyRefundPoliciesPolicyItem {
+  id: String
+  isDefault: Boolean
+  policyCode: String
+  propertyCode: String
+}
+
+type ListResortAmenitiesOutput {
+  category: String
+  code: String
+  id: String
+  name: String
+}
+
+type ListResortLeviesLevyItem {
+  active: Boolean
+  id: String
+  name: String
+  rateBps: Int
+  revisionsCount: Int
+}
+
+type ListResortLeviesOutput {
+  items: [ListResortLeviesLevyItem]
+  nextCursor: String
+}
+
+type ListResortLevyRevisionsOutput {
+  revisions: [ListResortLevyRevisionsRevision]
+  truncated: Boolean
+}
+
+type ListResortLevyRevisionsRevision {
+  effectiveOn: String
+  rateBps: Int
+  revision: Int
+}
+
+type ListResortLevyRevisionsV2Output {
+  revisions: [ListResortLevyRevisionsV2Revision]
+  truncated: Boolean
+}
+
+type ListResortLevyRevisionsV2Revision {
+  effectiveOn: String
+  rateBps: Int
+  revision: Int
+}
+
+type ListRoomClassExclusionsExclusionItem {
+  currentVersionId: String
+  id: String
+  name: String
+}
+
+type ListRoomClassExclusionsOutput {
+  items: [ListRoomClassExclusionsExclusionItem]
+  nextCursor: String
+}
+
+type ListSandboxSeasonsOutput {
+  seasons: [ListSandboxSeasonsSeasonItem]
+}
+
+type ListSandboxSeasonsSeasonItem {
+  active: Boolean
+  code: String
+  id: String
+  name: String
+}
+
+type ListSeasonsOutput {
+  seasons: [ListSeasonsSeasonItem]
+  truncated: Boolean
+}
+
+type ListSeasonsSeasonItem {
+  active: Boolean
+  code: String
+  id: String
+  name: String
+  windows: [ListSeasonsWindow]
+}
+
+type ListSeasonsWindow {
+  endsOn: String
+  id: String
+  startsOn: String
+}
+
+type ListServiceBoardRulesOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+}
+
+type ListTrialRevisionsV3Item {
+  createdAt: String
+  id: String
+  revision: Int
+  snapshot: String
+  trialId: String
+}
+
+type ListTrialRevisionsV3Output {
+  revisions: [ListTrialRevisionsV3Item]
+  truncated: Boolean
+}
+
+type ListTrialsHistoryOutput {
+  history: [String]
+}
+
+type ListUpgradePricesItem {
+  amountCents: Int
+  roomClassCode: String
+  stayDate: String
+}
+
+type ListUpgradePricesOutput {
+  prices: [ListUpgradePricesPrice]
+  truncated: Boolean
+}
+
+type ListUpgradePricesPrice {
+  currency: String
+  id: String
+  items: [ListUpgradePricesItem]
+  name: String
+}
+
+type ListWeekendRulesOutput {
+  rules: [ListWeekendRulesRule]
+  truncated: Boolean
+}
+
+type ListWeekendRulesRule {
+  active: Boolean
+  id: String
+  name: String
+  tiers: [ListWeekendRulesTier]
+}
+
+type ListWeekendRulesTier {
+  surchargeBps: Int
+  weekday: Int
+}
+
+type ListWeekendRulesV2Output {
+  rules: [ListWeekendRulesV2Rule]
+  truncated: Boolean
+}
+
+type ListWeekendRulesV2Rule {
+  active: Boolean
+  id: String
+  name: String
+  tiers: [ListWeekendRulesV2Tier]
+}
+
+type ListWeekendRulesV2Tier {
+  surchargeBps: Int
+  weekday: Int
+}
+
+type LoyaltyExclusionConflictsConflict {
+  id: String
+  kind: String
+  referenceId: String
+}
+
+type LoyaltyExclusionConflictsOutput {
+  conflicts: [LoyaltyExclusionConflictsConflict]
+  truncated: Boolean
+}
+
+type PlanGroupBookingBlocksBlockItem {
+  id: String
+  planId: String
+  resultBucket: String
+  resultObject: String
+  status: String
+}
+
+type PlanGroupBookingBlocksOutput {
+  blocks: [PlanGroupBookingBlocksBlockItem]
+  truncated: Boolean
+}
+
+type PlanMealPackagesOutput {
+  runs: [PlanMealPackagesRun]
+  truncated: Boolean
+}
+
+type PlanMealPackagesRun {
+  enrolled: Boolean
+  guarded: Boolean
+  id: String
+  planId: String
+  resultPayload: String
+  status: String
+}
+
+type PlanMealPackagesSummaryOutput {
+  guarded: Boolean
+  planId: String
+}
+
+type PlanRateCode {
+  baseCents: Int
+  code: String
+  currency: String
+}
+
+input PlanRateCodeInput {
+  baseCents: Int!
+  code: String!
+  currency: String!
+}
+
+type PlanRateCodeLoyaltyExclusionsExclusionItem {
+  exclusionId: String
+  id: String
+  name: String
+  planId: String
+  rateCodeId: String
+}
+
+type PlanRateCodeLoyaltyExclusionsOutput {
+  exclusions: [PlanRateCodeLoyaltyExclusionsExclusionItem]
+  truncated: Boolean
+}
+
+type PlanRateCodeRoomClassExclusionsExclusionItem {
+  exclusionId: String
+  id: String
+  name: String
+  planId: String
+  rateCodeId: String
+}
+
+type PlanRateCodeRoomClassExclusionsOutput {
+  exclusions: [PlanRateCodeRoomClassExclusionsExclusionItem]
+  truncated: Boolean
+}
+
+input PlansImportsBodyInput {
+  after: String!
+  cursor: String!
+  limit: Int!
+  status: String!
+}
+
+type PlansImportsOutput {
+  items: [PlansImportsPlanItem]
+  nextCursor: String
+}
+
+type PlansImportsPlanItem {
+  id: String
+  name: String
+  rateCodesCount: Int
+  status: String
+}
+
+type PolicyItem {
+  cutoffHours: Int
+  id: String
+  name: String
+  penaltyBps: Int
+}
+
+input PortalControlPlanPledgesImportsBodyInput {
+  pledges: [PortalControlPlanPledgesImportsImportPledgeItemInput]!
+}
+
+input PortalControlPlanPledgesImportsImportPledgeItemInput {
+  roomPoolId: String!
+  roomsCount: Int!
+}
+
+type PortalControlPlanPledgesImportsOutput {
+  totalRooms: Int
+  validCount: Int
+}
+
+type PortalRoomPoolControlPlanForecastsForecastItem {
+  pledgeId: String
+  roomsCount: Int
+  status: String
+}
+
+type PortalRoomPoolControlPlanForecastsOutput {
+  forecasts: [PortalRoomPoolControlPlanForecastsForecastItem]
+  roomPoolId: String
+}
+
+input PreviewQuoteBodyInput {
+  payload: JSON!
+}
+
+input PublishStayLengthSampleBodyInput {
+  samples: [PublishStayLengthSampleSampleInput]!
+}
+
+input PublishStayLengthSampleSampleInput {
+  id: String!
+  nights: Int!
+}
+
+input QuoteCompareBundlesV1BodyInput {
+  payload: JSON!
+}
+
+input QuoteCompareBundlesV2BodyInput {
+  payload: JSON!
+}
+
+input QuotePreviewV2BodyInput {
+  payload: JSON!
+}
+
+input QuoteWeekendPackageCostBodyInput {
+  payload: JSON!
+}
+
+input QuoteWeekendTwoNightTotalBodyInput {
+  payload: JSON!
+}
+
+input RebuildRoomClassUpgradeRanksBodyInput {
+  payload: JSON!
+}
+
+input ReplaceUpgradePriceBodyInput {
+  currency: String!
+  items: [ReplaceUpgradePriceItemInput]!
+  name: String!
+}
+
+input ReplaceUpgradePriceItemInput {
+  amountCents: Int!
+  roomClassCode: String!
+  stayDate: String!
+}
+
+type ReplaceUpgradePriceOutput {
+  count: Int
+  id: String
+  version: Int
+}
+
+input ResendRoomPoolInvitesBodyInput {
+  deliveryIds: [String]!
+  reason: String!
+}
+
+input ResortLeviesImportsBodyInput {
+  after: String!
+  cursor: String!
+  limit: Int!
+}
+
+type ResortLeviesImportsLevyImportItem {
+  active: Boolean
+  id: String
+  name: String
+  rateBps: Int
+}
+
+type ResortLeviesImportsOutput {
+  items: [ResortLeviesImportsLevyImportItem]
+  nextCursor: String
+}
+
+input RestoreTrialHistoryBodyInput {
+  trialId: String!
+}
+
+type RestoreTrialHistoryOutput {
+  revisions: [RestoreTrialHistoryRevisionItem]
+  trialId: String
+}
+
+type RestoreTrialHistoryRevisionItem {
+  revision: Int
+  snapshot: String
+}
+
+type RetireAllotmentOutput {
+  id: String
+}
+
+type RoomClassExclusionConflictsConflict {
+  id: String
+  kind: String
+  referenceId: String
+}
+
+type RoomClassExclusionConflictsOutput {
+  conflicts: [RoomClassExclusionConflictsConflict]
+  truncated: Boolean
+}
+
+type RoomClassUpgradeImportRunValuesOutput {
+  truncated: Boolean
+  values: [String]
+}
+
+type RoomClassUpgradeImportRunsOutput {
+  runs: [String]
+}
+
+type RoomClassUpgradeLoyaltyExclusionsItem {
+  exclusionId: String
+  id: String
+  name: String
+  rankId: String
+  upgradeId: String
+}
+
+type RoomClassUpgradeLoyaltyExclusionsOutput {
+  items: [RoomClassUpgradeLoyaltyExclusionsItem]
+  truncated: Boolean
+}
+
+type RoomClassUpgradeRoomClassExclusionsItem {
+  exclusionId: String
+  id: String
+  name: String
+  upgradeId: String
+}
+
+type RoomClassUpgradeRoomClassExclusionsOutput {
+  items: [RoomClassUpgradeRoomClassExclusionsItem]
+  truncated: Boolean
+}
+
+input RoomClassUpgradesImportsBodyInput {
+  after: String!
+  cursor: String!
+  limit: Int!
+  name: String!
+}
+
+type RoomClassUpgradesImportsOutput {
+  items: [RoomClassUpgradesImportsUpgradeItem]
+  nextCursor: String
+}
+
+type RoomClassUpgradesImportsUpgradeItem {
+  active: Boolean
+  id: String
+  name: String
+  position: Int
+}
+
+type RoomClassUpgradesQuoteOutput {
+  allotmentId: String
+  guarded: Boolean
+  id: String
+  runs: [RoomClassUpgradesQuoteRun]
+  state: String
+}
+
+type RoomClassUpgradesQuoteRun {
+  allotmentId: String
+  guarded: Boolean
+  id: String
+  state: String
+}
+
+type SavePlanTemplateOutput {
+  preview: SavePlanTemplateTemplatePreview
+}
+
+type SavePlanTemplateTemplatePreview {
+  exclusionsCount: Int
+  name: String
+  planId: String
+  rateCodes: [PlanRateCode]
+  ruleLinksCount: Int
+  status: String
+}
+
+input SearchTrialsBodyInput {
+  after: String!
+  cursor: String!
+  limit: Int!
+  status: String!
+}
+
+type SearchTrialsOutput {
+  items: [SearchTrialsTrialItem]
+  nextCursor: String
+}
+
+type SearchTrialsTrialItem {
+  id: String
+  name: String
+  status: String
+}
+
+input SeedSampleInventoryBodyInput {
+  periodKey: String!
+  roomClassCode: String!
+  roomsCount: Int!
+}
+
+type SeedSampleInventoryOutput {
+  id: String
+}
+
+type ShowBreakfastBoardRuleOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+}
+
+type ShowCleaningBoardRuleOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+}
+
+type ShowControlRulesOutput {
+  id: String
+  payload: String
+}
+
+type ShowEarlyBookingRuleOutput {
+  active: Boolean
+  discountBps: Int
+  id: String
+  leadDays: Int
+  name: String
+  waivers: [ShowEarlyBookingRuleWaiver]
+}
+
+type ShowEarlyBookingRuleWaiver {
+  roomClassCode: String
+  waiverBps: Int
+}
+
+type ShowExtraChildBoardRuleOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+  waivers: [ShowExtraChildBoardRuleWaiver]
+}
+
+type ShowExtraChildBoardRuleWaiver {
+  childAgeId: String
+  waived: Boolean
+}
+
+type ShowForecastOutput {
+  horizonDays: Int
+  id: String
+  name: String
+  periods: [ShowForecastPeriod]
+  status: String
+}
+
+type ShowForecastPeriod {
+  endsOn: String
+  multiplier: String
+  startsOn: String
+}
+
+type ShowGuestSegmentCriterion {
+  key: String
+  value: String
+}
+
+type ShowGuestSegmentOutput {
+  active: Boolean
+  criteria: [ShowGuestSegmentCriterion]
+  id: String
+  name: String
+}
+
+type ShowLateCheckOutRuleOutput {
+  active: Boolean
+  id: String
+  name: String
+  tiers: [ShowLateCheckOutRuleTier]
+}
+
+type ShowLateCheckOutRuleTier {
+  checkoutHour: Int
+  feeCents: Int
+}
+
+type ShowLinenBoardRuleOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+}
+
+type ShowLoyaltyExclusionOutput {
+  id: String
+  name: String
+  payload: String
+  revision: Int
+  versionId: String
+}
+
+type ShowMemberDiscountRuleOutput {
+  active: Boolean
+  discountBps: Int
+  id: String
+  name: String
+  waivers: [ShowMemberDiscountRuleWaiver]
+}
+
+type ShowMemberDiscountRuleWaiver {
+  tierCode: String
+  waiverBps: Int
+}
+
+type ShowNonrefundableRuleOutput {
+  active: Boolean
+  discountBps: Int
+  id: String
+  name: String
+  waivers: [ShowNonrefundableRuleWaiver]
+}
+
+type ShowNonrefundableRuleWaiver {
+  channelCode: String
+  note: String
+}
+
+type ShowPetBoardingBoardRuleOutput {
+  active: Boolean
+  id: String
+  name: String
+  tiers: [ShowPetBoardingBoardRuleTier]
+}
+
+type ShowPetBoardingBoardRuleTier {
+  feeCents: Int
+  petTypeId: String
+}
+
+type ShowPlanChangeRequestsOutput {
+  id: String
+  planId: String
+  status: String
+  summary: String
+}
+
+type ShowPlanOutput {
+  id: String
+  name: String
+  rateCodes: [PlanRateCode]
+  status: String
+}
+
+type ShowPlanV3MealPackageRunItem {
+  enrolled: Boolean
+  id: String
+  resultPayload: String
+  status: String
+}
+
+type ShowPlanV3Output {
+  id: String
+  mealPackages: [ShowPlanV3MealPackageRunItem]
+  name: String
+  rateCodes: [PlanRateCode]
+  status: String
+}
+
+type ShowResortLevyOutput {
+  active: Boolean
+  id: String
+  name: String
+  rateBps: Int
+  revisions: [ShowResortLevyRevision]
+}
+
+type ShowResortLevyRevision {
+  effectiveOn: String
+  rateBps: Int
+  revision: Int
+}
+
+type ShowResortLevyV2Output {
+  active: Boolean
+  id: String
+  name: String
+  rateBps: Int
+  revisions: [ShowResortLevyV2Revision]
+}
+
+type ShowResortLevyV2Revision {
+  effectiveOn: String
+  rateBps: Int
+  revision: Int
+}
+
+type ShowRoomClassExclusionOutput {
+  id: String
+  name: String
+  payload: String
+  revision: Int
+  versionId: String
+}
+
+type ShowRoomClassUpgradeOutput {
+  active: Boolean
+  id: String
+  name: String
+  position: Int
+  ranks: [String]
+}
+
+type ShowRoomUpgradeOptionOutput {
+  boardCents: Int
+  childDiscountBps: Int
+  code: String
+  id: String
+  position: Int
+}
+
+type ShowSandboxRoomOutput {
+  rooms: [ShowSandboxRoomRoomItem]
+}
+
+type ShowSandboxRoomRoomItem {
+  id: String
+  roomClass: String
+  roomCode: String
+}
+
+type ShowServiceBoardRuleOutput {
+  active: Boolean
+  feeCents: Int
+  id: String
+  name: String
+}
+
+type ShowStayLengthBandExceptionOutput {
+  bandId: String
+  code: String
+  id: String
+  reason: String
+}
+
+type ShowTrialOutput {
+  id: String
+  name: String
+  status: String
+  variants: [ShowTrialVariant]
+}
+
+type ShowTrialVariant {
+  code: String
+  priority: Int
+  weight: Int
+}
+
+type ShowUpgradePriceItem {
+  amountCents: Int
+  roomClassCode: String
+  stayDate: String
+}
+
+type ShowUpgradePriceOutput {
+  currency: String
+  id: String
+  items: [ShowUpgradePriceItem]
+  name: String
+}
+
+type ShowWeekendRuleOutput {
+  active: Boolean
+  id: String
+  name: String
+  tiers: [ShowWeekendRuleTier]
+}
+
+type ShowWeekendRuleTier {
+  surchargeBps: Int
+  weekday: Int
+}
+
+type StayLengthBandsBand {
+  active: Boolean
+  id: String
+  label: String
+  maxNights: Int
+  minNights: Int
+}
+
+type StayLengthBandsOutput {
+  bands: [StayLengthBandsBand]
+  defaultData: String
+  source: String
+}
+
+input StayRehearsalsImportsBodyInput {
+  after: String!
+  cursor: String!
+  limit: Int!
+}
+
+type StayRehearsalsImportsOutput {
+  items: [StayRehearsalsImportsRehearsalItem]
+  nextCursor: String
+}
+
+type StayRehearsalsImportsRehearsalItem {
+  id: String
+  label: String
+  nights: Int
+}
+
+type TrackedStatus {
+  acceptedAt: String
+  error: TrackedStatusError
+  expiresAt: String
+  finishedAt: String
+  id: String
+  result: JSON
+  startedAt: String
+  state: String
+}
+
+type TrackedStatusError {
+  code: String
+}
+
+type TrialHistoryOutput {
+  revisions: [TrialHistoryRevision]
+}
+
+type TrialHistoryRevision {
+  revision: Int
+  snapshot: String
+}
+
+input TrialsAllocationBodyInput {
+  after: String!
+  cursor: String!
+  limit: Int!
+  trialId: String!
+}
+
+type TrialsAllocationOutput {
+  items: [TrialsAllocationTrialAllocationItem]
+  nextCursor: String
+}
+
+type TrialsAllocationTrialAllocationItem {
+  active: Boolean
+  id: String
+  name: String
+  trialId: String
+}
+
+input TrialsPauseBodyInput {
+  after: String!
+  cursor: String!
+  limit: Int!
+  status: String!
+}
+
+type TrialsPauseOutput {
+  items: [TrialsPauseTrialPauseItem]
+  nextCursor: String
+}
+
+type TrialsPauseTrialPauseItem {
+  id: String
+  name: String
+  status: String
+}
+
+input TrialsRoomPoolsBodyInput {
+  active: Boolean
+  after: String!
+  cursor: String!
+  limit: Int!
+}
+
+type TrialsRoomPoolsOutput {
+  items: [TrialsRoomPoolsRoomPoolItem]
+  nextCursor: String
+}
+
+type TrialsRoomPoolsRoomPoolItem {
+  active: Boolean
+  id: String
+  name: String
+  trialId: String
+}
+
+input UndoTestArmBindingsBodyInput {
+  sourceTrialId: String!
+  targetTrialId: String!
+}
+
+type UndoTestArmBindingsOutput {
+  copied: Int
+  sourceTrialId: String
+  targetTrialId: String
+}
+
+type Query {
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showRoomUpgradeOption(brand: String!, id: String!): ShowRoomUpgradeOptionOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"serializable\",\"audited\",\"tracked\"]}"
+  estimateBoardStatus(operation: String!, t: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"serializable\",\"audited\",\"tracked\"]}"
+  verifyChildDiscountRoomUpgradeOptionsStatus(operation: String!, t: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":[\"partner\"],\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  portalRoomPoolControlPlanForecasts(brand: String!, p: String!): PortalRoomPoolControlPlanForecastsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
+  repairAllotmentOrderStatus(brand: String!, operation: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  previewAllotment(brand: String!): ClientQuote
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  listBreakfastBoardRules(brand: String!): ListBreakfastBoardRulesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showBreakfastBoardRule(brand: String!, id: String!): ShowBreakfastBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  listCancellationPolicies(brand: String!): PolicyItem
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showCancellationPolicy(brand: String!, id: String!): PolicyItem
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  listChildAges(brand: String!): ListChildAgesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  listCleaningBoardRules(brand: String!): ListCleaningBoardRulesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showCleaningBoardRule(brand: String!, id: String!): ShowCleaningBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showControlRules(brand: String!): ShowControlRulesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  currencies(brand: String!): CurrenciesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  currencyOptions(brand: String!): CurrencyOptionsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  destinationAreas(brand: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listEarlyBookingRules(brand: String!): ListEarlyBookingRulesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  earlyBookingGuestSegments(brand: String!): EarlyBookingGuestSegmentsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showGuestSegment(brand: String!, id: String!): ShowGuestSegmentOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showEarlyBookingRule(brand: String!, id: String!): ShowEarlyBookingRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  listEligibleLoyaltyGuests(brand: String!): ListEligibleLoyaltyGuestsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listExtraChildBoardRules(brand: String!): ListExtraChildBoardRulesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showExtraChildBoardRule(brand: String!, id: String!): ShowExtraChildBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  forecastHistory(brand: String!): ForecastHistoryOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  forecastHistoryValues(brand: String!, id: String!): ForecastHistoryValuesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showForecast(brand: String!, id: String!): ShowForecastOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  guestSegmentsSchema(brand: String!): GuestSegmentsSchemaOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listLateCheckOutRules(brand: String!): ListLateCheckOutRulesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showLateCheckOutRule(brand: String!, id: String!): ShowLateCheckOutRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  listLinenBoardRules(brand: String!): ListLinenBoardRulesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showLinenBoardRule(brand: String!, id: String!): ShowLinenBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listLoyaltyExclusions(brand: String!, after: String, cursor: String, limit: Int): ListLoyaltyExclusionsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showLoyaltyExclusion(brand: String!, id: String!): ShowLoyaltyExclusionOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  loyaltyExclusionConflicts(brand: String!, id: String!): LoyaltyExclusionConflictsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  listMarkets(brand: String!): ListMarketsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listMemberDiscountRules(brand: String!): ListMemberDiscountRulesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showMemberDiscountRule(brand: String!, id: String!): ShowMemberDiscountRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listNonrefundableRules(brand: String!): ListNonrefundableRulesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showNonrefundableRule(brand: String!, id: String!): ShowNonrefundableRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listPetBoardingBoardRules(brand: String!): ListPetBoardingBoardRulesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showPetBoardingBoardRule(brand: String!, id: String!): ShowPetBoardingBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  listPetTypes(brand: String!): ListPetTypesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showPlan(brand: String!, id: String!): ShowPlanOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showPlanChangeRequests(brand: String!, id: String!): ShowPlanChangeRequestsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listPropertyRefundPolicies(brand: String!): ListPropertyRefundPoliciesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  quotePreviewForecast(brand: String!): ClientQuote
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  listResortAmenities(brand: String!): ListResortAmenitiesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listResortLevies(brand: String!, after: String, cursor: String, limit: Int): ListResortLeviesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showResortLevy(brand: String!, id: String!): ShowResortLevyOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listResortLevyRevisions(brand: String!, id: String!): ListResortLevyRevisionsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listRoomClassExclusions(brand: String!, after: String, cursor: String, limit: Int): ListRoomClassExclusionsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showRoomClassExclusion(brand: String!, id: String!): ShowRoomClassExclusionOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  roomClassExclusionConflicts(brand: String!, id: String!): RoomClassExclusionConflictsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"idempotent\",\"audited\",\"tracked\",\"replay\"]}"
+  resendRoomPoolInvitesStatus(brand: String!, operation: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listSeasons(brand: String!): ListSeasonsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  listServiceBoardRules(brand: String!): ListServiceBoardRulesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showServiceBoardRule(brand: String!, id: String!): ShowServiceBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  stayLengthBands(brand: String!): StayLengthBandsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showStayLengthBandException(brand: String!, id: String!): ShowStayLengthBandExceptionOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listUpgradePrices(brand: String!): ListUpgradePricesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showUpgradePrice(brand: String!, id: String!): ShowUpgradePriceOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listWeekendRules(brand: String!): ListWeekendRulesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showWeekendRule(brand: String!, id: String!): ShowWeekendRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  listAllotments(t: String!): ListAllotmentsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  allotmentsStatus(runId: String!, t: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
+  copyDefaultEarlyBookingRulesStatus(operation: String!, t: String!): TrackedStatus
+  "{\"scope\":\"fanout\",\"roles\":[\"franchise-admin\"],\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
+  validateRoomPoolRosterStatus(operation: String!, t: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listTrialsHistory(t: String!): ListTrialsHistoryOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\",\"cached\"]}"
+  trialHistory(p: String!, t: String!): TrialHistoryOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
+  undoUpgradeQueueAssignmentBatchStatus(operation: String!, t: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
+  assignUpgradeQueueStatus(operation: String!, t: String!): TrackedStatus
+  "{\"scope\":\"fanout\",\"roles\":[\"franchise-admin\"],\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
+  undoUpgradeQueueAssignmentStatus(operation: String!, t: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\",\"multipart\"]}"
+  publishVoucherTermsStatus(operation: String!, t: String!): TrackedStatus
+  "{\"scope\":\"fanout\",\"roles\":[\"franchise-admin\"],\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"serializable\",\"audited\",\"tracked\",\"multipart\"]}"
+  publishFranchiseDraftRevisionsStatus(operation: String!): TrackedStatus
+  "{\"scope\":\"fanout\",\"roles\":[\"franchise-admin\"],\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
+  publishStayLengthSampleStatus(operation: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showSandboxRoom: ShowSandboxRoomOutput
+  "{\"scope\":\"regional\",\"roles\":[\"sandbox-admin\"],\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listSandboxSeasons: ListSandboxSeasonsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listCancellationPoliciesV2(brand: String!): ListCancellationPoliciesV2Output
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listEarlyBookingRulesV2(brand: String!): ListEarlyBookingRulesV2Output
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listPlansV2(brand: String!): ListPlansV2Output
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showResortLevyV2(brand: String!, id: String!): ShowResortLevyV2Output
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listResortLevyRevisionsV2(brand: String!, id: String!): ListResortLevyRevisionsV2Output
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  roomClassUpgradesQuote(brand: String!, id: String!): RoomClassUpgradesQuoteOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  roomClassUpgradeImportRuns(brand: String!): RoomClassUpgradeImportRunsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  roomClassUpgradeImportRunValues(brand: String!, id: String!): RoomClassUpgradeImportRunValuesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showRoomClassUpgrade(brand: String!, id: String!): ShowRoomClassUpgradeOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  roomClassUpgradeLoyaltyExclusions(brand: String!, id: String!): RoomClassUpgradeLoyaltyExclusionsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  roomClassUpgradeRoomClassExclusions(brand: String!, id: String!): RoomClassUpgradeRoomClassExclusionsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showTrial(brand: String!, id: String!): ShowTrialOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listWeekendRulesV2(brand: String!): ListWeekendRulesV2Output
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  previewMealPackages(brand: String!, planId: String): ClientResult
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  showPlanV3(brand: String!, id: String!): ShowPlanV3Output
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  planMealPackages(brand: String!, planId: String!): PlanMealPackagesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  planMealPackagesSummary(brand: String!, planId: String!): PlanMealPackagesSummaryOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  mealPackagesStatus(brand: String!, planId: String!, runId: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  listTrialRevisionsV3(brand: String!, id: String!): ListTrialRevisionsV3Output
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  groupBookingsPlans(t: String!): GroupBookingsPlansOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  blockAvailability(p: String!, t: String!): BlockAvailabilityOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  effectiveRates(p: String!, t: String!): EffectiveRatesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  planGroupBookingBlocks(p: String!, t: String!): PlanGroupBookingBlocksOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  planRateCodeLoyaltyExclusions(code: String!, p: String!, t: String!): PlanRateCodeLoyaltyExclusionsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  planRateCodeRoomClassExclusions(code: String!, p: String!, t: String!): PlanRateCodeRoomClassExclusionsOutput
+}
+
+type Mutation {
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"serializable\",\"audited\",\"tracked\"]}"
+  estimateBoard(t: String!, input: EstimateBoardBodyInput!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"serializable\",\"audited\",\"tracked\"]}"
+  verifyChildDiscountRoomUpgradeOptions(t: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  eligibleGuests(brand: String!): EligibleGuestsOutput
+  "{\"scope\":\"tenant\",\"roles\":[\"partner\"],\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"serializable\",\"audited\"]}"
+  createControlPlanPledges(brand: String!, input: CreateControlPlanPledgesBodyInput!): CreateControlPlanPledgesOutput
+  "{\"scope\":\"tenant\",\"roles\":[\"partner\"],\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  portalControlPlanPledgesImports(brand: String!, input: PortalControlPlanPledgesImportsBodyInput!): PortalControlPlanPledgesImportsOutput
+  "{\"scope\":\"tenant\",\"roles\":[\"partner\"],\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  confirmControlPlanPledges(brand: String!, p: String!): ConfirmControlPlanPledgesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
+  repairAllotmentOrder(brand: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createBreakfastBoardRule(brand: String!, input: CreateBreakfastBoardRuleBodyInput!): CreateBreakfastBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteBreakfastBoardRule(brand: String!, id: String!): DeleteBreakfastBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changeBreakfastBoardRule(brand: String!, id: String!, ifMatch: String!, input: ChangeBreakfastBoardRuleBodyInput!): ChangeBreakfastBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createCancellationPolicy(brand: String!, input: CreateCancellationPolicyBodyInput!): PolicyItem
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteCancellationPolicy(brand: String!, id: String!): DeleteCancellationPolicyOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changeCancellationPolicy(brand: String!, id: String!, ifMatch: String!, input: ChangeCancellationPolicyBodyInput!): PolicyItem
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteChildAge(brand: String!, id: String!): DeleteChildAgeOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createCleaningBoardRule(brand: String!, input: CreateCleaningBoardRuleBodyInput!): CreateCleaningBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteCleaningBoardRule(brand: String!, id: String!): DeleteCleaningBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changeCleaningBoardRule(brand: String!, id: String!, ifMatch: String!, input: ChangeCleaningBoardRuleBodyInput!): ChangeCleaningBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changeControlRules(brand: String!, input: ChangeControlRulesBodyInput!): ChangeControlRulesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createEarlyBookingRule(brand: String!, input: CreateEarlyBookingRuleBodyInput!): CreateEarlyBookingRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createGuestSegment(brand: String!, input: CreateGuestSegmentBodyInput!): CreateGuestSegmentOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  guestSegmentsImports(brand: String!, input: GuestSegmentsImportsBodyInput!): GuestSegmentsImportsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changeGuestSegment(brand: String!, id: String!, ifMatch: String!, input: ChangeGuestSegmentBodyInput!): ChangeGuestSegmentOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteEarlyBookingWaiver(brand: String!, id: String!): DeleteEarlyBookingWaiverOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteEarlyBookingRule(brand: String!, id: String!): DeleteEarlyBookingRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changeEarlyBookingRule(brand: String!, id: String!, ifMatch: String!, input: ChangeEarlyBookingRuleBodyInput!): ChangeEarlyBookingRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createExtraChildBoardRule(brand: String!, input: CreateExtraChildBoardRuleBodyInput!): CreateExtraChildBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteExtraChildBoardWaiver(brand: String!, id: String!): DeleteExtraChildBoardWaiverOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteExtraChildBoardRule(brand: String!, id: String!): DeleteExtraChildBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changeExtraChildBoardRule(brand: String!, id: String!, ifMatch: String!, input: ChangeExtraChildBoardRuleBodyInput!): ChangeExtraChildBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createForecast(brand: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteForecast(brand: String!, id: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changeForecast(brand: String!, id: String!, ifMatch: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createLateCheckOutRule(brand: String!, input: CreateLateCheckOutRuleBodyInput!): CreateLateCheckOutRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteLateCheckOutRule(brand: String!, id: String!): DeleteLateCheckOutRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changeLateCheckOutRule(brand: String!, id: String!, ifMatch: String!, input: ChangeLateCheckOutRuleBodyInput!): ChangeLateCheckOutRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createLinenBoardRule(brand: String!, input: CreateLinenBoardRuleBodyInput!): CreateLinenBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteLinenBoardRule(brand: String!, id: String!): DeleteLinenBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changeLinenBoardRule(brand: String!, id: String!, ifMatch: String!, input: ChangeLinenBoardRuleBodyInput!): ChangeLinenBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createLoyaltyExclusion(brand: String!, input: CreateLoyaltyExclusionBodyInput!): CreateLoyaltyExclusionOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteLoyaltyExclusion(brand: String!, id: String!): DeleteLoyaltyExclusionOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changeLoyaltyExclusion(brand: String!, id: String!, ifMatch: String!, input: ChangeLoyaltyExclusionBodyInput!): ChangeLoyaltyExclusionOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createMemberDiscountRule(brand: String!, input: CreateMemberDiscountRuleBodyInput!): CreateMemberDiscountRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteMemberDiscountWaiver(brand: String!, id: String!): DeleteMemberDiscountWaiverOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteMemberDiscountRule(brand: String!, id: String!): DeleteMemberDiscountRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changeMemberDiscountRule(brand: String!, id: String!, ifMatch: String!, input: ChangeMemberDiscountRuleBodyInput!): ChangeMemberDiscountRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createNonrefundableRule(brand: String!, input: CreateNonrefundableRuleBodyInput!): CreateNonrefundableRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteNonrefundableWaiver(brand: String!, id: String!): DeleteNonrefundableWaiverOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteNonrefundableRule(brand: String!, id: String!): DeleteNonrefundableRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changeNonrefundableRule(brand: String!, id: String!, ifMatch: String!, input: ChangeNonrefundableRuleBodyInput!): ChangeNonrefundableRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createPetBoardingBoardRule(brand: String!, input: CreatePetBoardingBoardRuleBodyInput!): CreatePetBoardingBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deletePetBoardingBoardRule(brand: String!, id: String!): DeletePetBoardingBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changePetBoardingBoardRule(brand: String!, id: String!, ifMatch: String!, input: ChangePetBoardingBoardRuleBodyInput!): ChangePetBoardingBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createPlan(brand: String!, input: CreatePlanBodyInput!): CreatePlanOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  plansImports(brand: String!, input: PlansImportsBodyInput!): PlansImportsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  draftUpgrades(brand: String!, input: DraftUpgradesBodyInput!): DraftUpgradesOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deletePlan(brand: String!, id: String!): DeletePlanOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  quoteCompareBundlesV1(brand: String!, input: QuoteCompareBundlesV1BodyInput!): ClientQuote
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  previewQuote(brand: String!, input: PreviewQuoteBodyInput!): ClientQuote
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  quoteWeekendPackageCost(brand: String!, input: QuoteWeekendPackageCostBodyInput!): ClientQuote
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  quoteWeekendTwoNightTotal(brand: String!, input: QuoteWeekendTwoNightTotalBodyInput!): ClientQuote
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  estimateBoardAmountV2(brand: String!, input: EstimateBoardAmountV2BodyInput!): ClientQuote
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createResortLevy(brand: String!, input: CreateResortLevyBodyInput!): CreateResortLevyOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  resortLeviesImports(brand: String!, input: ResortLeviesImportsBodyInput!): ResortLeviesImportsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteResortLevy(brand: String!, id: String!): DeleteResortLevyOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":true,\"maxAuthAge\":\"15m\",\"invariants\":[\"audited\",\"mfa\"]}"
+  changeResortLevy(brand: String!, id: String!, ifMatch: String!, input: ChangeResortLevyBodyInput!): ChangeResortLevyOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createRoomClassExclusion(brand: String!, input: CreateRoomClassExclusionBodyInput!): CreateRoomClassExclusionOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteRoomClassExclusion(brand: String!, id: String!): DeleteRoomClassExclusionOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changeRoomClassExclusion(brand: String!, id: String!, ifMatch: String!, input: ChangeRoomClassExclusionBodyInput!): ChangeRoomClassExclusionOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  rebuildRoomClassUpgradeRanks(brand: String!, input: RebuildRoomClassUpgradeRanksBodyInput!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"idempotent\",\"audited\",\"tracked\",\"replay\"]}"
+  resendRoomPoolInvites(brand: String!, idempotencyKey: String!, input: ResendRoomPoolInvitesBodyInput!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createServiceBoardRule(brand: String!, input: CreateServiceBoardRuleBodyInput!): CreateServiceBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteServiceBoardRule(brand: String!, id: String!): DeleteServiceBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changeServiceBoardRule(brand: String!, id: String!, ifMatch: String!, input: ChangeServiceBoardRuleBodyInput!): ChangeServiceBoardRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteStayLengthBandException(brand: String!, id: String!): DeleteStayLengthBandExceptionOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  stayRehearsalsImports(brand: String!, input: StayRehearsalsImportsBodyInput!): StayRehearsalsImportsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createUpgradePrice(brand: String!, input: CreateUpgradePriceBodyInput!): CreateUpgradePriceOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteUpgradePrice(brand: String!, id: String!): DeleteUpgradePriceOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  replaceUpgradePrice(brand: String!, id: String!, ifMatch: String!, input: ReplaceUpgradePriceBodyInput!): ReplaceUpgradePriceOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createWeekendRule(brand: String!, input: CreateWeekendRuleBodyInput!): CreateWeekendRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteWeekendRule(brand: String!, id: String!): DeleteWeekendRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changeWeekendRule(brand: String!, id: String!, ifMatch: String!, input: ChangeWeekendRuleBodyInput!): ChangeWeekendRuleOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createSevenDayEstimate(brand: String!, input: CreateSevenDayEstimateBodyInput!): CreateSevenDayEstimateOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createYieldProjection(brand: String!, input: CreateYieldProjectionBodyInput!): CreateYieldProjectionOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  allotmentsSubmit(t: String!, input: AllotmentsSubmitBodyInput!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  retireAllotment(p: String!, t: String!): RetireAllotmentOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  completeAllotment(p: String!, t: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
+  copyDefaultEarlyBookingRules(t: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changePlan(p: String!, t: String!, input: ChangePlanBodyInput!): ChangePlanOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"serializable\",\"audited\"]}"
+  replacePropertyRefundPolicies(t: String!): JSON
+  "{\"scope\":\"fanout\",\"roles\":[\"franchise-admin\"],\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
+  validateRoomPoolRoster(t: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteTestArmBindings(t: String!, input: DeleteTestArmBindingsBodyInput): DeleteTestArmBindingsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  searchTrials(t: String!, input: SearchTrialsBodyInput!): SearchTrialsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  trialsAllocation(t: String!, input: TrialsAllocationBodyInput!): TrialsAllocationOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\",\"cached\"]}"
+  restoreTrialHistory(t: String!, input: RestoreTrialHistoryBodyInput!): RestoreTrialHistoryOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  trialsPause(t: String!, input: TrialsPauseBodyInput!): TrialsPauseOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  trialsRoomPools(t: String!, input: TrialsRoomPoolsBodyInput!): TrialsRoomPoolsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  updateTrialVariantPriorities(t: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  updateTrialVariantWeights(t: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  undoTestArmBindings(t: String!, input: UndoTestArmBindingsBodyInput!): UndoTestArmBindingsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
+  assignUpgradeQueue(t: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
+  undoUpgradeQueueAssignmentBatch(t: String!): TrackedStatus
+  "{\"scope\":\"fanout\",\"roles\":[\"franchise-admin\"],\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
+  undoUpgradeQueueAssignment(t: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  seedSampleInventory(input: SeedSampleInventoryBodyInput!): SeedSampleInventoryOutput
+  "{\"scope\":\"fanout\",\"roles\":[\"franchise-admin\"],\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
+  publishStayLengthSample(input: PublishStayLengthSampleBodyInput!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  deleteSandboxRoom(roomCode: String): DeleteSandboxRoomOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  createSandboxRoom(input: CreateSandboxRoomBodyInput!): CreateSandboxRoomOutput
+  "{\"scope\":\"regional\",\"roles\":[\"sandbox-admin\"],\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  deleteSandboxSeason(code: String): DeleteSandboxSeasonOutput
+  "{\"scope\":\"regional\",\"roles\":[\"sandbox-admin\"],\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  createSandboxSeason(input: CreateSandboxSeasonBodyInput!): CreateSandboxSeasonOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  createStayRehearsal(input: CreateStayRehearsalBodyInput!): CreateStayRehearsalOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  deleteStayRehearsal(p: String!): DeleteStayRehearsalOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  forecastsImports(brand: String!, input: ForecastsImportsBodyInput!): ForecastsImportsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createPlanV2(brand: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changePlanV2(brand: String!, id: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  quoteCompareBundlesV2(brand: String!, input: QuoteCompareBundlesV2BodyInput!): ClientQuote
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  quotePreviewV2(brand: String!, input: QuotePreviewV2BodyInput!): ClientQuote
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"serializable\",\"audited\"]}"
+  createRoomClassUpgrade(brand: String!, input: CreateRoomClassUpgradeBodyInput!): CreateRoomClassUpgradeOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"serializable\",\"audited\"]}"
+  createBreakfastRoomClassUpgradesV2(brand: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  roomClassUpgradesImports(brand: String!, input: RoomClassUpgradesImportsBodyInput!): RoomClassUpgradesImportsOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  retireRoomClassUpgradesV2(brand: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"serializable\",\"audited\"]}"
+  deleteRoomClassUpgradeV2(brand: String!, id: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"serializable\",\"audited\"]}"
+  replaceRoomClassUpgradeV2(brand: String!, id: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteRoomClassUpgradeLoyaltyExclusion(brand: String!, exclusionId: String!, id: String!, rankId: String!): DeleteRoomClassUpgradeLoyaltyExclusionOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deleteRoomClassUpgradeRoomClassExclusion(brand: String!, exclusionId: String!, id: String!): DeleteRoomClassUpgradeRoomClassExclusionOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  createPlanV3(brand: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  changePlanV3(brand: String!, id: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  mealPackagesSubmit(brand: String!, planId: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  mealPackagesDiscard(brand: String!, planId: String!, runId: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  mealPackagesApply(brand: String!, planId: String!, runId: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deletePlanMealPackageEnrollment(brand: String!, planId: String!, runId: String!): DeletePlanMealPackageEnrollmentOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"serializable\",\"audited\"]}"
+  createRoomClassUpgradeV3(brand: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"serializable\",\"audited\"]}"
+  replaceRoomClassUpgradeV3(brand: String!, id: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  groupBookingBlocksSubmit(p: String!, t: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deletePlanRateCodeLoyaltyExclusion(code: String!, id: String!, p: String!, t: String!): DeletePlanRateCodeLoyaltyExclusionOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
+  deletePlanRateCodeRoomClassExclusion(code: String!, id: String!, p: String!, t: String!): DeletePlanRateCodeRoomClassExclusionOutput
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
+  savePlanTemplate(p: String!, t: String!): SavePlanTemplateOutput
+}
+

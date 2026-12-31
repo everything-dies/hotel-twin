@@ -49,5 +49,7 @@ jobs:
           diff -u topology.mmd /tmp/topology.check.mmd
           go tool mtc -anatomy -anatomy-repo https://github.com/fernandocamargo/hotel-twin/blob/main -anatomy-trace "Live PG 17 Trace=docs/live-pg17-trace.json" > /tmp/anatomy.check.html
           diff -u anatomy.html /tmp/anatomy.check.html
+          go tool mtc -anatomy-json -anatomy-repo https://github.com/fernandocamargo/hotel-twin/blob/main -anatomy-trace "Live PG 17 Trace=docs/live-pg17-trace.json" > /tmp/anatomy.check.json
+          go tool mtc-graphql -skip-unsupported-media -openapi openapi.json -anatomy /tmp/anatomy.check.json -check -out schema.graphql
       - run: ./verify.sh
       - run: ./lint.sh

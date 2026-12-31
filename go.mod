@@ -3,7 +3,11 @@ module example.com/hotel-twin
 go 1.27.5
 
 require (
-	github.com/everything-dies/mechanization-takes-command v0.9.0
+	github.com/coder/websocket v1.8.15
+	github.com/everything-dies/mechanization-takes-command v0.11.1
+	github.com/everything-dies/mtc-auth v0.1.0
+	github.com/everything-dies/mtc-graphql v0.1.1
+	github.com/everything-dies/mtc-realtime v0.1.0
 	github.com/go-faster/errors v0.8.0
 	github.com/go-faster/jx v1.2.0
 	github.com/golang-jwt/jwt/v5 v5.4.0
@@ -36,6 +40,7 @@ require (
 	github.com/MicahParks/keyfunc/v3 v3.9.2 // indirect
 	github.com/Microsoft/go-winio v0.6.4 // indirect
 	github.com/adhocore/gronx v1.20.17 // indirect
+	github.com/agnivade/levenshtein v1.2.2 // indirect
 	github.com/antlr4-go/antlr/v4 v4.13.1 // indirect
 	github.com/bits-and-blooms/bitset v1.24.4 // indirect
 	github.com/blang/semver v3.5.1+incompatible // indirect
@@ -157,6 +162,7 @@ require (
 	github.com/tklauser/numcpus v0.12.0 // indirect
 	github.com/twpayne/go-geom v1.7.0 // indirect
 	github.com/twpayne/pgx-geom v1.0.0 // indirect
+	github.com/vektah/gqlparser/v2 v2.5.67 // indirect
 	github.com/vmihailenco/msgpack/v5 v5.4.1 // indirect
 	github.com/vmihailenco/tagparser/v2 v2.0.0 // indirect
 	github.com/wasilibs/go-pgquery v0.0.0-20250409022910-10ac41983c07 // indirect
@@ -197,5 +203,6 @@ require (
 
 tool (
 	github.com/everything-dies/mechanization-takes-command/cmd/mtc
+	github.com/everything-dies/mtc-graphql/cmd/mtc-graphql
 	github.com/sqlc-dev/sqlc/cmd/sqlc
 )

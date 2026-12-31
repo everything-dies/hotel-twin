@@ -36,6 +36,7 @@ jobs:
           cp openapi.json _site/openapi.json
           cp client.ts _site/client.ts
           cp topology.mmd _site/topology.mmd
+          cp schema.graphql _site/schema.graphql
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -6,11 +6,16 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/everything-dies/mechanization-takes-command/platform"
+	"github.com/everything-dies/mechanization-takes-command/platform/fake"
 )
 
 func TestM6_CreatesAndOptimisticUpdates(t *testing.T) {
 	ctx := t.Context()
-	h := startHotel(t, nil)
+	h := startHotel(t, nil, func(deps *platform.Dependencies) {
+		deps.Tokens.(fake.Tokens)["a-mfa"] = platform.Identity{UserID: "alice", Tenant: "a", Grants: map[string][]string{"a": {"write"}}, AuthMethods: []string{"pwd", "otp"}, AuthTime: deps.Clock.Now()}
+	})
 
 	reqMatch := func(token, method, path, body, ifMatch string, want int) *httptest.ResponseRecorder {
 		t.Helper()
@@ -236,7 +241,7 @@ func TestM6_CreatesAndOptimisticUpdates(t *testing.T) {
 
 		// Update levy (F10) -> appends revision 2
 		updateBody := `{"name":"Environmental Levy Updated","rateBps":300,"effectiveOn":"2026-06-01"}`
-		updateResp := reqMatch("a", http.MethodPut, itemPath, updateBody, etag, http.StatusOK)
+		updateResp := reqMatch("a-mfa", http.MethodPut, itemPath, updateBody, etag, http.StatusOK)
 		updated := decode[struct {
 			ID        string `json:"id"`
 			RateBps   int32  `json:"rateBps"`

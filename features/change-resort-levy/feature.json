@@ -2,6 +2,8 @@
   "route": "PUT /api/v1/brands/{brand}/resort-levies/{id}",
   "tenant": {"from": "path", "param": "brand"},
   "permission": "write",
+  "requireMFA": true,
+  "maxAuthAge": "15m",
   "resource": {"row": "resort_levies", "param": "id"},
   "work": "apply",
   "audit": {"action": "resort-levy.changed"}

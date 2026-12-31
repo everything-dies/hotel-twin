@@ -3,6 +3,8 @@
 package changeresortlevy
 
 import (
+	"time"
+
 	"example.com/hotel-twin/app"
 	"example.com/hotel-twin/store/tables"
 	"github.com/everything-dies/mechanization-takes-command/factory"
@@ -20,6 +22,8 @@ func Mount(runtime *factory.Runtime, service *factory.Service, services app.Serv
 		AuditSettings: factory.AuditSettings{Action: "resort-levy.changed", Hide: nil},
 		Resource:      &factory.Source{Param: "id", Row: "resort_levies"},
 		Row:           factory.RowResource(tables.ResortLevies, func(row Resource) (string, int64) { return row.ID, row.Version }),
+		RequireMFA:    true,
+		MaxAuthAge:    900 * time.Second,
 		Validate:      Validate,
 		Authorize:     Authorize,
 		Apply:         Apply,
