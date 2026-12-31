@@ -1,0 +1,19 @@
+README.md
+  s_f074b028b76aa7::t_54088ad4635b44 3,5,7,9,11,40-47,65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e778084608364004299310e11e3b3560f7fbf77b",
+  "prompts": {},
+  "sessions": {
+    "s_f074b028b76aa7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "34a3e205-8a8a-461b-a1c0-b8984740f783",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
