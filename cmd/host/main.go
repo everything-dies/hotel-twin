@@ -17,6 +17,7 @@ import (
 	"github.com/everything-dies/mechanization-takes-command/platform/host"
 	"github.com/everything-dies/mechanization-takes-command/platform/postgres"
 	mtcblob "github.com/everything-dies/mtc-blob"
+	mtcguard "github.com/everything-dies/mtc-guard"
 	mtckafka "github.com/everything-dies/mtc-kafka"
 	mtcpubsub "github.com/everything-dies/mtc-pubsub"
 )
@@ -51,6 +52,14 @@ func main() {
 				return nil, nil, fmt.Errorf("unknown sink type %q", policy.Type)
 			}
 		}
+		guard := mtcguard.New(mtcguard.Config{
+			InitialLimit:   64,
+			MinLimit:       8,
+			MaxLimit:       256,
+			BusyThreshold:  0.50,
+			MaxTenantShare: 0.40,
+		})
+		settings.WrapHandler = guard.Wrap
 		err = host.Run(ctx, settings, service.NewServiceWithServices, service.OutboxPolicies(), app.ConfiguredServices, postgres.WithMigrations(migrations.Files))
 	}
 	stop()

@@ -39,17 +39,16 @@ jobs:
           go mod tidy -diff
       - name: Architecture audit, migration lint & zero-drift spec/client/anatomy check
         run: |
-          go tool mtc -audit
-          go tool mtc -lint-migrations -fail-on ERROR
-          go tool mtc -openapi > /tmp/openapi.check.json
+          go tool mtc check --fail-on ERROR
+          go tool mtc export openapi > /tmp/openapi.check.json
           diff -u openapi.json /tmp/openapi.check.json
-          go tool mtc -ts-client > /tmp/client.check.ts
+          go tool mtc export ts-client > /tmp/client.check.ts
           diff -u client.ts /tmp/client.check.ts
-          go tool mtc -graph > /tmp/topology.check.mmd
+          go tool mtc export graph > /tmp/topology.check.mmd
           diff -u topology.mmd /tmp/topology.check.mmd
-          go tool mtc -anatomy -anatomy-repo https://github.com/fernandocamargo/hotel-twin/blob/main -anatomy-trace "Live PG 17 Trace=docs/live-pg17-trace.json" > /tmp/anatomy.check.html
+          go tool mtc anatomy --repo https://github.com/fernandocamargo/hotel-twin/blob/main --trace "Live PG 17 Trace=docs/live-pg17-trace.json" > /tmp/anatomy.check.html
           diff -u anatomy.html /tmp/anatomy.check.html
-          go tool mtc -anatomy-json -anatomy-repo https://github.com/fernandocamargo/hotel-twin/blob/main -anatomy-trace "Live PG 17 Trace=docs/live-pg17-trace.json" > /tmp/anatomy.check.json
+          go tool mtc anatomy json --repo https://github.com/fernandocamargo/hotel-twin/blob/main --trace "Live PG 17 Trace=docs/live-pg17-trace.json" > /tmp/anatomy.check.json
           go tool mtc-graphql -skip-unsupported-media -openapi openapi.json -anatomy /tmp/anatomy.check.json -check -out schema.graphql
       - run: ./verify.sh
       - run: ./lint.sh

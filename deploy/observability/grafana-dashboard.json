@@ -241,6 +241,159 @@
         },
         "overrides": []
       }
+    },
+    {
+      "id": 8,
+      "title": "PostgreSQL 17 pool utilization",
+      "description": "Acquired, idle, and configured max connections from pgxpool.Stat().",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "acquired",
+          "expr": "db_pool_acquired_connections",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
+        },
+        {
+          "refId": "B",
+          "legendFormat": "idle",
+          "expr": "db_pool_idle_connections",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
+        },
+        {
+          "refId": "C",
+          "legendFormat": "max",
+          "expr": "db_pool_max_connections",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "title": "PostgreSQL pool starvation & wait",
+      "description": "Empty pool acquires and cumulative connection wait seconds per second (ideal KEDA/HPA signal).",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "empty acquires/s",
+          "expr": "rate(db_pool_empty_acquires_total[5m])",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
+        },
+        {
+          "refId": "B",
+          "legendFormat": "wait s/s",
+          "expr": "rate(db_pool_acquire_duration_seconds_total[5m])",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "title": "Adaptive load shedding & tenant bulkheads (mtc-guard)",
+      "description": "Live concurrency ceiling, in-flight count, 503 load sheds, and 429 noisy-neighbor throttles.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "limit",
+          "expr": "mtc_guard_concurrency_limit",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
+        },
+        {
+          "refId": "B",
+          "legendFormat": "in-flight",
+          "expr": "mtc_guard_in_flight",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
+        },
+        {
+          "refId": "C",
+          "legendFormat": "503 shed/s",
+          "expr": "rate(mtc_guard_shed_total[5m])",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
+        },
+        {
+          "refId": "D",
+          "legendFormat": "429 tenant-throttled/s",
+          "expr": "rate(mtc_guard_tenant_throttled_total[5m])",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
     }
   ]
 }
