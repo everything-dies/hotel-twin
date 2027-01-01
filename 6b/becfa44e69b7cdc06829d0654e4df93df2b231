@@ -1,0 +1,35 @@
+features/record-listing-impression/feature.json
+  s_2e1e73c861ea94::t_a44743a5f5e94a 1-14
+features/triage-guest-review/feature.json
+  s_2e1e73c861ea94::t_2550c5a852c993 1-27
+integration/hotel_test.go
+  s_2e1e73c861ea94::t_723fa21927da86 15-17,26,28,37-45,125-176,188
+services/concierge-llm/service.json
+  s_e4ac1cecede236::t_3617315f0b9219 1
+store/migrations/00016_concierge_triage_and_impressions.sql
+  s_e4ac1cecede236::t_26f7854c72b06a 1-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6bbecfa44e69b7cdc06829d0654e4df93df2b231",
+  "prompts": {},
+  "sessions": {
+    "s_2e1e73c861ea94": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b10f64ec-3cc5-4146-a999-e273fdf29e66",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    },
+    "s_e4ac1cecede236": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "070006df-29e4-4828-b1a8-566234e43f21",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
