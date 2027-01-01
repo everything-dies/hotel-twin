@@ -1,0 +1,14 @@
+deploy/observability/grafana-dashboard.json
+  h_c82b19fdcb9818 24,39,45-53,81-82,114-115,327,336,387,396
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "eb6c3c71da7d3f5c81d35b1fbddf410bdee68388",
+  "prompts": {},
+  "humans": {
+    "h_c82b19fdcb9818": {
+      "author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
