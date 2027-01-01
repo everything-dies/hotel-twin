@@ -1,0 +1,14 @@
+{
+  "work": "ask",
+  "route": "POST /api/v1/brands/{brand}/impressions",
+  "tenant": {
+    "from": "path",
+    "param": "brand"
+  },
+  "permission": "write",
+  "calls": {
+    "listing-impressions": {
+      "attempts": 1
+    }
+  }
+}

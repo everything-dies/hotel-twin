@@ -82,6 +82,9 @@ type ForecastPeriod = sqlc.ForecastPeriod
 // GroupBookingBlock is the generated database row model.
 type GroupBookingBlock = sqlc.GroupBookingBlock
 
+// GuestReviewTriage is the generated database row model.
+type GuestReviewTriage = sqlc.GuestReviewTriage
+
 // GuestSegment is the generated database row model.
 type GuestSegment = sqlc.GuestSegment
 
@@ -96,6 +99,9 @@ type LateCheckOutRuleTier = sqlc.LateCheckOutRuleTier
 
 // LinenBoardRule is the generated database row model.
 type LinenBoardRule = sqlc.LinenBoardRule
+
+// ListingImpression is the generated database row model.
+type ListingImpression = sqlc.ListingImpression
 
 // LoyaltyExclusion is the generated database row model.
 type LoyaltyExclusion = sqlc.LoyaltyExclusion
@@ -868,6 +874,37 @@ var GroupBookingBlocks = genruntime.NewTable[GroupBookingBlock]("group_booking_b
 	UpdatedAt:    genruntime.NewColumn[pgtype.Timestamptz, GroupBookingBlock]("updated_at"),
 })
 
+type guestReviewTriagesColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[GuestReviewTriage]
+	// ID filters and sorts by id.
+	ID store.Text[GuestReviewTriage]
+	// ReviewText filters and sorts by review_text.
+	ReviewText store.Text[GuestReviewTriage]
+	// Sentiment filters and sorts by sentiment.
+	Sentiment store.Text[GuestReviewTriage]
+	// Category filters and sorts by category.
+	Category store.Text[GuestReviewTriage]
+	// Priority filters and sorts by priority.
+	Priority store.Text[GuestReviewTriage]
+	// Summary filters and sorts by summary.
+	Summary store.Text[GuestReviewTriage]
+	// Version filters and sorts by version.
+	Version store.Column[int64, GuestReviewTriage]
+}
+
+// GuestReviewTriages is the typed handle for the guest_review_triages table.
+var GuestReviewTriages = genruntime.NewTable[GuestReviewTriage]("guest_review_triages", true, guestReviewTriagesColumns{
+	Tenant:     store.Text[GuestReviewTriage]{Column: genruntime.NewColumn[string, GuestReviewTriage]("tenant")},
+	ID:         store.Text[GuestReviewTriage]{Column: genruntime.NewColumn[string, GuestReviewTriage]("id")},
+	ReviewText: store.Text[GuestReviewTriage]{Column: genruntime.NewColumn[string, GuestReviewTriage]("review_text")},
+	Sentiment:  store.Text[GuestReviewTriage]{Column: genruntime.NewColumn[string, GuestReviewTriage]("sentiment")},
+	Category:   store.Text[GuestReviewTriage]{Column: genruntime.NewColumn[string, GuestReviewTriage]("category")},
+	Priority:   store.Text[GuestReviewTriage]{Column: genruntime.NewColumn[string, GuestReviewTriage]("priority")},
+	Summary:    store.Text[GuestReviewTriage]{Column: genruntime.NewColumn[string, GuestReviewTriage]("summary")},
+	Version:    genruntime.NewColumn[int64, GuestReviewTriage]("version"),
+})
+
 type guestSegmentCriteriaColumns struct {
 	// Tenant filters and sorts by tenant.
 	Tenant store.Text[GuestSegmentCriterium]
@@ -994,6 +1031,28 @@ var LinenBoardRules = genruntime.NewTable[LinenBoardRule]("linen_board_rules", t
 	FeeCents:  genruntime.NewColumn[int64, LinenBoardRule]("fee_cents"),
 	Active:    genruntime.NewColumn[bool, LinenBoardRule]("active"),
 	UpdatedAt: genruntime.NewColumn[pgtype.Timestamptz, LinenBoardRule]("updated_at"),
+})
+
+type listingImpressionsColumns struct {
+	// Tenant filters and sorts by tenant.
+	Tenant store.Text[ListingImpression]
+	// ID filters and sorts by id.
+	ID store.Text[ListingImpression]
+	// Views filters and sorts by views.
+	Views store.Column[int64, ListingImpression]
+	// LastCursor filters and sorts by last_cursor.
+	LastCursor store.Column[int64, ListingImpression]
+	// Version filters and sorts by version.
+	Version store.Column[int64, ListingImpression]
+}
+
+// ListingImpressions is the typed handle for the listing_impressions table.
+var ListingImpressions = genruntime.NewTable[ListingImpression]("listing_impressions", true, listingImpressionsColumns{
+	Tenant:     store.Text[ListingImpression]{Column: genruntime.NewColumn[string, ListingImpression]("tenant")},
+	ID:         store.Text[ListingImpression]{Column: genruntime.NewColumn[string, ListingImpression]("id")},
+	Views:      genruntime.NewColumn[int64, ListingImpression]("views"),
+	LastCursor: genruntime.NewColumn[int64, ListingImpression]("last_cursor"),
+	Version:    genruntime.NewColumn[int64, ListingImpression]("version"),
 })
 
 type loyaltyExclusionVersionsColumns struct {

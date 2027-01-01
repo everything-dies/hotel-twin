@@ -12,6 +12,9 @@ import (
 	"testing"
 	"time"
 
+	"example.com/hotel-twin/adapters/conciergellm"
+	"example.com/hotel-twin/adapters/listingimpressions"
+	"example.com/hotel-twin/app"
 	"example.com/hotel-twin/service"
 	"example.com/hotel-twin/store/migrations"
 	"github.com/everything-dies/mechanization-takes-command/platform"
@@ -20,7 +23,9 @@ import (
 	"github.com/everything-dies/mechanization-takes-command/platform/postgres"
 	"github.com/everything-dies/mechanization-takes-command/platform/storetest"
 	mtcblob "github.com/everything-dies/mtc-blob"
+	mtccoalesce "github.com/everything-dies/mtc-coalesce"
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/riverqueue/river"
 	"gocloud.dev/blob"
@@ -29,13 +34,15 @@ import (
 )
 
 type hotel struct {
-	t          *testing.T
-	http       http.Handler
-	admin      *pgxpool.Pool
-	store      platform.Store
-	files      platform.Files
-	pushToken  string
-	partnerKey string
+	t           *testing.T
+	http        http.Handler
+	admin       *pgxpool.Pool
+	pool        *pgxpool.Pool
+	store       platform.Store
+	files       platform.Files
+	pushToken   string
+	partnerKey  string
+	impressions *mtccoalesce.Coalescer[int64]
 }
 
 func pushProtocol(t *testing.T) (platform.PushProtocol, string) {
@@ -115,7 +122,58 @@ func startHotel(t *testing.T, outside http.Handler, configure ...func(*platform.
 	for _, setup := range configure {
 		setup(&deps)
 	}
-	instance, err := service.NewService(deps)
+	impressions, err := mtccoalesce.New(mtccoalesce.Config[int64]{
+		MaxKeys:       10_000,
+		FlushInterval: 10 * time.Millisecond,
+		Merge:         mtccoalesce.AddInt64,
+		Flush: func(fctx context.Context, tenant string, batch []mtccoalesce.Entry[int64]) error {
+			tx, txErr := pool.Begin(fctx)
+			if txErr != nil {
+				return txErr
+			}
+			defer func() { _ = tx.Rollback(fctx) }()
+			var b pgx.Batch
+			b.Queue("SELECT set_config('app.tenant', $1, true)", tenant)
+			var ids []string
+			var views []int64
+			for _, entry := range batch {
+				ids = append(ids, entry.ID)
+				views = append(views, entry.Value)
+			}
+			b.Queue(`
+				INSERT INTO public.listing_impressions (tenant, id, views)
+				SELECT $1, unnest($2::text[]), unnest($3::bigint[])
+				ON CONFLICT (tenant, id) DO UPDATE
+					SET views = listing_impressions.views + EXCLUDED.views,
+						version = listing_impressions.version + 1
+			`, tenant, ids, views)
+			res := tx.SendBatch(fctx, &b)
+			for range b.Len() {
+				if _, execErr := res.Exec(); execErr != nil {
+					_ = res.Close()
+					return execErr
+				}
+			}
+			if closeErr := res.Close(); closeErr != nil {
+				return closeErr
+			}
+			return tx.Commit(fctx)
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	impressions.Start(ctx)
+	t.Cleanup(func() { _ = impressions.Close(context.Background()) })
+
+	services, err := app.ConfiguredServices(deps)
+	if err != nil {
+		t.Fatal(err)
+	}
+	services.ConciergeLlm = app.NewConciergeLlm(&conciergellm.SyntheticClient{})
+	services.ListingImpressions = app.NewListingImpressions(listingimpressions.New(impressions))
+
+	instance, err := service.NewServiceWithServices(deps, services)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -127,7 +185,7 @@ func startHotel(t *testing.T, outside http.Handler, configure ...func(*platform.
 			t.Error(err)
 		}
 	})
-	return hotel{t: t, http: instance.HTTP, admin: storetest.Admin(t, pool), store: store, files: deps.Files, pushToken: token, partnerKey: partnerKey}
+	return hotel{t: t, http: instance.HTTP, admin: storetest.Admin(t, pool), pool: pool, store: store, files: deps.Files, pushToken: token, partnerKey: partnerKey, impressions: impressions}
 }
 
 func (h hotel) send(req *http.Request, want int) *httptest.ResponseRecorder {

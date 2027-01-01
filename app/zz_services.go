@@ -7,7 +7,9 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	conciergellm "example.com/hotel-twin/services/concierge-llm"
 	hotelaudit "example.com/hotel-twin/services/hotel-audit/client"
+	listingimpressions "example.com/hotel-twin/services/listing-impressions"
 	mealpackageengine "example.com/hotel-twin/services/meal-package-engine/client"
 	plansync "example.com/hotel-twin/services/plan-sync/client"
 	quoteengine "example.com/hotel-twin/services/quote-engine/client"
@@ -24,8 +26,12 @@ type Services struct {
 	Clock platform.Clock
 	// Logger writes runtime events.
 	Logger platform.Logger
+	// ConciergeLlm is the generated handle for ConciergeLlm.
+	ConciergeLlm *ConciergeLlm
 	// HotelAudit is the generated handle for HotelAudit.
 	HotelAudit *HotelAudit
+	// ListingImpressions is the generated handle for ListingImpressions.
+	ListingImpressions *ListingImpressions
 	// MealPackageEngine is the generated handle for MealPackageEngine.
 	MealPackageEngine *MealPackageEngine
 	// PlanSync is the generated handle for PlanSync.
@@ -50,8 +56,14 @@ func Build(deps platform.Dependencies, mounts ...Mount) (factory.Service, error)
 
 // WithPolicies returns service handles with the feature's call overrides.
 func (services Services) WithPolicies(policies map[string]factory.Policy) Services {
+	if services.ConciergeLlm != nil {
+		services.ConciergeLlm = services.ConciergeLlm.WithConciergeLlmPolicy(policies["concierge-llm"])
+	}
 	if services.HotelAudit != nil {
 		services.HotelAudit = services.HotelAudit.WithHotelAuditPolicy(policies["hotel-audit"])
+	}
+	if services.ListingImpressions != nil {
+		services.ListingImpressions = services.ListingImpressions.WithListingImpressionsPolicy(policies["listing-impressions"])
 	}
 	if services.MealPackageEngine != nil {
 		services.MealPackageEngine = services.MealPackageEngine.WithMealPackageEnginePolicy(policies["meal-package-engine"])
@@ -71,8 +83,12 @@ func (services Services) WithPolicies(policies map[string]factory.Policy) Servic
 // Has reports whether a named outside-service handle is configured.
 func (services Services) Has(name string) bool {
 	switch name {
+	case "concierge-llm":
+		return services.ConciergeLlm != nil
 	case "hotel-audit":
 		return services.HotelAudit != nil
+	case "listing-impressions":
+		return services.ListingImpressions != nil
 	case "meal-package-engine":
 		return services.MealPackageEngine != nil
 	case "plan-sync":
@@ -140,10 +156,20 @@ func ConfiguredServices(deps platform.Dependencies) (Services, error) {
 
 // WithTransient returns service handles that use the feature's retry rule.
 func (services Services) WithTransient(transient factory.Transient) Services {
+	if services.ConciergeLlm != nil {
+		copy := *services.ConciergeLlm
+		copy.ServiceHandle = copy.ServiceHandle.WithTransient(transient)
+		services.ConciergeLlm = &copy
+	}
 	if services.HotelAudit != nil {
 		copy := *services.HotelAudit
 		copy.ServiceHandle = copy.ServiceHandle.WithTransient(transient)
 		services.HotelAudit = &copy
+	}
+	if services.ListingImpressions != nil {
+		copy := *services.ListingImpressions
+		copy.ServiceHandle = copy.ServiceHandle.WithTransient(transient)
+		services.ListingImpressions = &copy
 	}
 	if services.MealPackageEngine != nil {
 		copy := *services.MealPackageEngine
@@ -166,6 +192,37 @@ func (services Services) WithTransient(transient factory.Transient) Services {
 		services.RosterService = &copy
 	}
 	return services
+}
+
+// ConciergeLlm calls the ConciergeLlm service with its client.
+type ConciergeLlm struct {
+	client conciergellm.Client
+	factory.ServiceHandle
+}
+
+// NewConciergeLlm creates the typed handle for ConciergeLlm.
+func NewConciergeLlm(impl conciergellm.Client) *ConciergeLlm {
+	policy := factory.Policy{Dependency: "concierge-llm", Attempts: 2, Base: time.Duration(200000000), Max: time.Duration(2000000000), Timeout: time.Duration(10000000000), Failures: 5, Cooldown: time.Duration(30000000000)}
+	return &ConciergeLlm{client: impl, ServiceHandle: factory.NewServiceHandle(policy)}
+}
+
+// WithConciergeLlmPolicy returns a handle that uses the feature's call policy.
+func (handle *ConciergeLlm) WithConciergeLlmPolicy(policy factory.Policy) *ConciergeLlm {
+	copy := *handle
+	copy.ServiceHandle = handle.ServiceHandle.WithPolicy(policy)
+	return &copy
+}
+
+// TriageReview calls ConciergeLlm.TriageReview with the client.
+func (handle *ConciergeLlm) TriageReview(ctx context.Context, argument1 conciergellm.TriageRequest) (conciergellm.TriageResult, error) {
+	return factory.CallService(ctx, handle.ServiceHandle, false, func(executionContext context.Context) (conciergellm.TriageResult, error) {
+		var zeroResult conciergellm.TriageResult
+		result, err := handle.client.TriageReview(executionContext, argument1)
+		if err != nil {
+			return zeroResult, err
+		}
+		return result, nil
+	})
 }
 
 // HotelAudit calls the HotelAudit service with its client.
@@ -217,6 +274,33 @@ func (handle *HotelAudit) Send(ctx context.Context, event platform.Outbound, del
 	if errors.Is(err, factory.ErrBreakerOpen) {
 		return platform.ErrUnavailable
 	}
+	return err
+}
+
+// ListingImpressions calls the ListingImpressions service with its client.
+type ListingImpressions struct {
+	client listingimpressions.Client
+	factory.ServiceHandle
+}
+
+// NewListingImpressions creates the typed handle for ListingImpressions.
+func NewListingImpressions(impl listingimpressions.Client) *ListingImpressions {
+	policy := factory.Policy{Dependency: "listing-impressions", Attempts: 2, Base: time.Duration(200000000), Max: time.Duration(2000000000), Timeout: time.Duration(5000000000), Failures: 5, Cooldown: time.Duration(30000000000)}
+	return &ListingImpressions{client: impl, ServiceHandle: factory.NewServiceHandle(policy)}
+}
+
+// WithListingImpressionsPolicy returns a handle that uses the feature's call policy.
+func (handle *ListingImpressions) WithListingImpressionsPolicy(policy factory.Policy) *ListingImpressions {
+	copy := *handle
+	copy.ServiceHandle = handle.ServiceHandle.WithPolicy(policy)
+	return &copy
+}
+
+// Record calls ListingImpressions.Record with the client.
+func (handle *ListingImpressions) Record(ctx context.Context, argument1 string, argument2 string, argument3 int64) error {
+	_, err := factory.CallService(ctx, handle.ServiceHandle, false, func(executionContext context.Context) (struct{}, error) {
+		return struct{}{}, handle.client.Record(executionContext, argument1, argument2, argument3)
+	})
 	return err
 }
 

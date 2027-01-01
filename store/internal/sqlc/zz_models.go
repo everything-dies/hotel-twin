@@ -315,6 +315,17 @@ type GroupBookingBlock struct {
 	UpdatedAt    pgtype.Timestamptz `db:"updated_at"`
 }
 
+type GuestReviewTriage struct {
+	Tenant     string `db:"tenant"`
+	ID         string `db:"id"`
+	ReviewText string `db:"review_text"`
+	Sentiment  string `db:"sentiment"`
+	Category   string `db:"category"`
+	Priority   string `db:"priority"`
+	Summary    string `db:"summary"`
+	Version    int64  `db:"version"`
+}
+
 type GuestSegment struct {
 	Tenant    string             `db:"tenant"`
 	ID        string             `db:"id"`
@@ -359,6 +370,14 @@ type LinenBoardRule struct {
 	FeeCents  int64              `db:"fee_cents"`
 	Active    bool               `db:"active"`
 	UpdatedAt pgtype.Timestamptz `db:"updated_at"`
+}
+
+type ListingImpression struct {
+	Tenant     string `db:"tenant"`
+	ID         string `db:"id"`
+	Views      int64  `db:"views"`
+	LastCursor int64  `db:"last_cursor"`
+	Version    int64  `db:"version"`
 }
 
 type LoyaltyExclusion struct {

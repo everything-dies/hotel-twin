@@ -24,6 +24,11 @@ import (
 	mtcpubsub "github.com/everything-dies/mtc-pubsub"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.opentelemetry.io/otel/metric"
+
+	"example.com/hotel-twin/adapters/conciergellm"
+	"example.com/hotel-twin/adapters/listingimpressions"
+	mtccoalesce "github.com/everything-dies/mtc-coalesce"
+	"github.com/jackc/pgx/v5"
 )
 
 func main() {
@@ -75,6 +80,54 @@ func main() {
 			}
 		}
 		var dbPool atomic.Pointer[pgxpool.Pool]
+		impressions, impErr := mtccoalesce.New(mtccoalesce.Config[int64]{
+			MaxKeys:       10_000,
+			FlushInterval: 250 * time.Millisecond,
+			Merge:         mtccoalesce.AddInt64,
+			Flush: func(fctx context.Context, tenant string, batch []mtccoalesce.Entry[int64]) error {
+				pool := dbPool.Load()
+				if pool == nil {
+					return nil
+				}
+				tx, txErr := pool.Begin(fctx)
+				if txErr != nil {
+					return txErr
+				}
+				defer func() { _ = tx.Rollback(fctx) }()
+				var b pgx.Batch
+				b.Queue("SELECT set_config('app.tenant', $1, true)", tenant)
+				var ids []string
+				var views []int64
+				for _, entry := range batch {
+					ids = append(ids, entry.ID)
+					views = append(views, entry.Value)
+				}
+				b.Queue(`
+					INSERT INTO public.listing_impressions (tenant, id, views)
+					SELECT $1, unnest($2::text[]), unnest($3::bigint[])
+					ON CONFLICT (tenant, id) DO UPDATE
+						SET views = listing_impressions.views + EXCLUDED.views,
+							version = listing_impressions.version + 1
+				`, tenant, ids, views)
+				res := tx.SendBatch(fctx, &b)
+				for range b.Len() {
+					if _, execErr := res.Exec(); execErr != nil {
+						_ = res.Close()
+						return execErr
+					}
+				}
+				if closeErr := res.Close(); closeErr != nil {
+					return closeErr
+				}
+				return tx.Commit(fctx)
+			},
+		})
+		if impErr != nil {
+			err = fmt.Errorf("init coalescer: %w", impErr)
+			goto STOP
+		}
+		impressions.Start(ctx)
+
 		guard := mtcguard.New(mtcguard.Config{
 			InitialLimit:   64,
 			MinLimit:       8,
@@ -95,25 +148,43 @@ func main() {
 		})
 		settings.OnPool = func(pool *pgxpool.Pool) { dbPool.Store(pool) }
 		settings.RegisterMetrics = func(meter metric.Meter) (func(context.Context) error, error) {
-			reg, regErr := guard.RegisterMetrics(meter)
-			if regErr != nil || reg == nil {
+			reg1, regErr := guard.RegisterMetrics(meter)
+			if regErr != nil || reg1 == nil {
 				return nil, regErr
 			}
-			return func(context.Context) error { return reg.Unregister() }, nil
+			reg2, regErr := impressions.RegisterMetrics(meter)
+			if regErr != nil || reg2 == nil {
+				_ = reg1.Unregister()
+				return nil, regErr
+			}
+			return func(context.Context) error {
+				_ = reg1.Unregister()
+				_ = reg2.Unregister()
+				return nil
+			}, nil
 		}
 		settings.WrapHandler = guard.Wrap
 		shutdownTracing, traceErr := initTracing(ctx, settings.Name, string(settings.Deployment.Environment))
 		if traceErr != nil {
 			err = fmt.Errorf("init OTLP tracing: %w", traceErr)
 		} else {
-			err = host.Run(ctx, settings, service.NewServiceWithServices, service.OutboxPolicies(), app.ConfiguredServices, postgres.WithMigrations(migrations.Files))
+			err = host.Run(ctx, settings, service.NewServiceWithServices, service.OutboxPolicies(), func(deps platform.Dependencies) (app.Services, error) {
+				services, sErr := app.ConfiguredServices(deps)
+				if sErr == nil {
+					services.ConciergeLlm = app.NewConciergeLlm(conciergellm.NewFromEnv())
+					services.ListingImpressions = app.NewListingImpressions(listingimpressions.New(impressions))
+				}
+				return services, sErr
+			}, postgres.WithMigrations(migrations.Files))
 			flushCtx, cancelFlush := context.WithTimeout(context.Background(), 5*time.Second)
 			if flushErr := shutdownTracing(flushCtx); flushErr != nil {
 				slog.Warn("failed to flush OTLP traces", "error", flushErr)
 			}
+			_ = impressions.Close(flushCtx)
 			cancelFlush()
 		}
 	}
+STOP:
 	stop()
 	if shutdownStandalone != nil {
 		closeCtx, cancelClose := context.WithTimeout(context.Background(), 3*time.Second)

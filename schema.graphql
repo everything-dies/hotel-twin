@@ -1568,6 +1568,15 @@ input RebuildRoomClassUpgradeRanksBodyInput {
   payload: JSON!
 }
 
+input RecordListingImpressionBodyInput {
+  listingId: String!
+  views: Int!
+}
+
+type RecordListingImpressionOutput {
+  accepted: Boolean
+}
+
 input ReplaceUpgradePriceBodyInput {
   currency: String!
   items: [ReplaceUpgradePriceItemInput]!
@@ -2073,6 +2082,11 @@ type TrackedStatusError {
   code: String
 }
 
+input TriageGuestReviewBodyInput {
+  reviewId: String!
+  reviewText: String!
+}
+
 type TrialHistoryOutput {
   revisions: [TrialHistoryRevision]
 }
@@ -2284,6 +2298,8 @@ type Query {
   allotmentsStatus(runId: String!, t: String!): TrackedStatus
   "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
   copyDefaultEarlyBookingRulesStatus(operation: String!, t: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
+  triageGuestReviewStatus(operation: String!, t: String!): TrackedStatus
   "{\"scope\":\"fanout\",\"roles\":[\"franchise-admin\"],\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
   validateRoomPoolRosterStatus(operation: String!, t: String!): TrackedStatus
   "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"readonly\"]}"
@@ -2423,6 +2439,8 @@ type Mutation {
   deleteForecast(brand: String!, id: String!): JSON
   "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
   changeForecast(brand: String!, id: String!, ifMatch: String!): JSON
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":null}"
+  recordListingImpression(brand: String!, input: RecordListingImpressionBodyInput!): RecordListingImpressionOutput
   "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
   createLateCheckOutRule(brand: String!, input: CreateLateCheckOutRuleBodyInput!): CreateLateCheckOutRuleOutput
   "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
@@ -2533,6 +2551,8 @@ type Mutation {
   completeAllotment(p: String!, t: String!): JSON
   "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
   copyDefaultEarlyBookingRules(t: String!): TrackedStatus
+  "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\",\"tracked\"]}"
+  triageGuestReview(t: String!, input: TriageGuestReviewBodyInput!): TrackedStatus
   "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"audited\"]}"
   changePlan(p: String!, t: String!, input: ChangePlanBodyInput!): ChangePlanOutput
   "{\"scope\":\"tenant\",\"roles\":null,\"requireMFA\":false,\"maxAuthAge\":\"\",\"invariants\":[\"serializable\",\"audited\"]}"

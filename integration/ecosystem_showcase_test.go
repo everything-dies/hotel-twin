@@ -12,6 +12,8 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -22,6 +24,8 @@ import (
 	"github.com/everything-dies/mtc-auth/devidp"
 	graphql "github.com/everything-dies/mtc-graphql"
 	realtime "github.com/everything-dies/mtc-realtime"
+	"go.opentelemetry.io/otel/sdk/metric"
+	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 
 	"github.com/everything-dies/mechanization-takes-command/platform/repro"
 )
@@ -325,5 +329,298 @@ func TestShowcaseAuthBFFStepUpMFA(t *testing.T) {
 	status, body = update()
 	if status != http.StatusOK {
 		t.Fatalf("update: %d %s", status, body)
+	}
+}
+
+func TestShowcaseLLMTriageOutsideTx(t *testing.T) {
+	h := startHotel(t, nil)
+
+	body := `{"reviewId": "rev1", "reviewText": "I have a problem with my billing"}`
+	resp := h.request("a", http.MethodPost, "/api/v1/brands/a/guest-reviews/triage", body, "k1", http.StatusAccepted)
+
+	loc := resp.Header().Get("Location")
+	if loc == "" {
+		t.Fatal("expected Location header")
+	}
+
+	var state string
+	for range 100 {
+		res := h.request("a", http.MethodGet, loc, "", "", http.StatusOK)
+		var op struct {
+			State string `json:"state"`
+		}
+		if err := json.NewDecoder(res.Body).Decode(&op); err != nil {
+			t.Fatal(err)
+		}
+		state = op.State
+		if state == "succeeded" {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if state != "succeeded" {
+		t.Fatalf("triage operation did not succeed: last state %q", state)
+	}
+
+	h.check(`SELECT true FROM public.guest_review_triages WHERE tenant='a' AND id='rev1' AND sentiment='negative' AND category='billing'`)
+
+	// Verify PG 17 FORCE ROW LEVEL SECURITY through the non-superuser app pool without any WHERE clause.
+	tx, err := h.pool.Begin(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback(t.Context()) }()
+	if _, err := tx.Exec(t.Context(), "SELECT set_config('app.tenant', $1, true)", "b"); err != nil {
+		t.Fatal(err)
+	}
+	var bCount int
+	if err := tx.QueryRow(t.Context(), `SELECT count(*) FROM public.guest_review_triages`).Scan(&bCount); err != nil {
+		t.Fatal(err)
+	}
+	if bCount != 0 {
+		t.Fatalf("expected 0 visible rows for tenant b under FORCE RLS, got %d", bCount)
+	}
+}
+
+func TestShowcaseCoalescedImpressionsPG17(t *testing.T) {
+	h := startHotel(t, nil)
+
+	reader := metric.NewManualReader()
+	provider := metric.NewMeterProvider(metric.WithReader(reader))
+	reg, err := h.impressions.RegisterMetrics(provider.Meter("test"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = reg.Unregister() })
+
+	var wg sync.WaitGroup
+	startCh := make(chan struct{})
+
+	for range 2000 {
+		wg.Add(2)
+		go func() {
+			defer wg.Done()
+			<-startCh
+			_ = h.impressions.Record(t.Context(), "a", "list1", 1)
+		}()
+		go func() {
+			defer wg.Done()
+			<-startCh
+			_ = h.impressions.Record(t.Context(), "b", "list1", 1)
+		}()
+	}
+
+	close(startCh)
+	wg.Wait()
+
+	h.request("a", http.MethodPost, "/api/v1/brands/a/impressions", `{"listingId":"list1", "views": 5}`, "", http.StatusOK)
+
+	if err := h.impressions.Close(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+
+	readViewsAsTenant := func(tenant string) int64 {
+		t.Helper()
+		tx, txErr := h.pool.Begin(t.Context())
+		if txErr != nil {
+			t.Fatal(txErr)
+		}
+		defer func() { _ = tx.Rollback(t.Context()) }()
+		if _, txErr := tx.Exec(t.Context(), "SELECT set_config('app.tenant', $1, true)", tenant); txErr != nil {
+			t.Fatal(txErr)
+		}
+		var total int64
+		if txErr := tx.QueryRow(t.Context(), `SELECT COALESCE(sum(views), 0) FROM public.listing_impressions`).Scan(&total); txErr != nil {
+			t.Fatal(txErr)
+		}
+		return total
+	}
+
+	if got := readViewsAsTenant("a"); got != 2005 {
+		t.Errorf("tenant a under FORCE RLS: expected 2005, got %d", got)
+	}
+	if got := readViewsAsTenant("b"); got != 2000 {
+		t.Errorf("tenant b under FORCE RLS: expected 2000, got %d", got)
+	}
+
+	var rm metricdata.ResourceMetrics
+	if err := reader.Collect(t.Context(), &rm); err != nil {
+		t.Fatal(err)
+	}
+	var recordsTotal, flushesTotal, flushErrors int64
+	for _, sm := range rm.ScopeMetrics {
+		for _, m := range sm.Metrics {
+			sum, ok := m.Data.(metricdata.Sum[int64])
+			if !ok || len(sum.DataPoints) == 0 {
+				continue
+			}
+			switch m.Name {
+			case "mtc_coalesce_records_total":
+				recordsTotal = sum.DataPoints[0].Value
+			case "mtc_coalesce_flushes_total":
+				flushesTotal = sum.DataPoints[0].Value
+			case "mtc_coalesce_flush_errors_total":
+				flushErrors = sum.DataPoints[0].Value
+			}
+		}
+	}
+	if recordsTotal != 4001 {
+		t.Errorf("mtc_coalesce_records_total = %d, want 4001", recordsTotal)
+	}
+	if flushErrors != 0 {
+		t.Errorf("mtc_coalesce_flush_errors_total = %d, want 0", flushErrors)
+	}
+	if flushesTotal == 0 || flushesTotal > 80 {
+		t.Errorf("mtc_coalesce_flushes_total = %d, expected >50x reduction from 4001 records", flushesTotal)
+	}
+}
+
+func TestShowcaseRealtimeLLMStreamStopGenerating(t *testing.T) {
+	hub := realtime.NewHub(realtime.HubConfig{BufferSize: 16})
+	gw := realtime.NewGateway(realtime.GatewayConfig{
+		Hub:        hub,
+		CancelPath: "/realtime/cancel",
+		SSEPath:    "/realtime/sse",
+		Tokens: fake.Tokens{
+			"a": {UserID: "alice", Tenant: "a", Grants: map[string][]string{"a": {"read", "write"}}},
+			"b": {UserID: "bob", Tenant: "b", Grants: map[string][]string{"b": {"read", "write"}}},
+		},
+	})
+
+	server := httptest.NewServer(gw.Wrap(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+	})))
+	t.Cleanup(func() {
+		_ = hub.Close(context.Background())
+		server.Close()
+	})
+
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+
+	reqAStream, err := http.NewRequestWithContext(ctx, http.MethodGet, server.URL+"/realtime/sse?topic=concierge-stream-1", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reqAStream.Header.Set("Authorization", "Bearer a")
+	resAStream, err := server.Client().Do(reqAStream)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resAStream.StatusCode != http.StatusOK {
+		t.Fatalf("tenant A SSE status: %d", resAStream.StatusCode)
+	}
+	defer func() { _ = resAStream.Body.Close() }()
+
+	reqBStream, err := http.NewRequestWithContext(ctx, http.MethodGet, server.URL+"/realtime/sse?topic=concierge-stream-1", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reqBStream.Header.Set("Authorization", "Bearer b")
+	resBStream, err := server.Client().Do(reqBStream)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resBStream.StatusCode != http.StatusOK {
+		t.Fatalf("tenant B SSE status: %d", resBStream.StatusCode)
+	}
+	defer func() { _ = resBStream.Body.Close() }()
+
+	genCtx, stopWatch := hub.WatchCancel(ctx, "a", "concierge-stream-1")
+	defer stopWatch()
+
+	var aTokens atomic.Int32
+	var bTokens atomic.Int32
+	firstToken := make(chan struct{})
+	var firstOnce sync.Once
+
+	go func() {
+		scanner := bufio.NewScanner(resAStream.Body)
+		for scanner.Scan() {
+			if strings.HasPrefix(scanner.Text(), "data:") {
+				aTokens.Add(1)
+				firstOnce.Do(func() { close(firstToken) })
+			}
+		}
+	}()
+	go func() {
+		scanner := bufio.NewScanner(resBStream.Body)
+		for scanner.Scan() {
+			if strings.HasPrefix(scanner.Text(), "data:") {
+				bTokens.Add(1)
+			}
+		}
+	}()
+
+	var emitted atomic.Int32
+	emitterDone := make(chan struct{})
+	go func() {
+		defer close(emitterDone)
+		for range 100 {
+			select {
+			case <-genCtx.Done():
+				return
+			default:
+				emitted.Add(1)
+				_ = hub.Publish(ctx, realtime.Event{Tenant: "a", Topic: "concierge-stream-1", Type: "token", Data: []byte(`"hello"`)})
+				time.Sleep(10 * time.Millisecond)
+			}
+		}
+	}()
+
+	select {
+	case <-firstToken:
+	case <-ctx.Done():
+		t.Fatal("timed out waiting for first tenant A token")
+	}
+
+	reqB, err := http.NewRequestWithContext(ctx, http.MethodPost, server.URL+"/realtime/cancel?topic=concierge-stream-1", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reqB.Header.Set("Authorization", "Bearer b")
+	resB, err := server.Client().Do(reqB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resB.Body.Close()
+	if resB.StatusCode != http.StatusOK && resB.StatusCode != http.StatusNoContent && resB.StatusCode != http.StatusAccepted {
+		t.Fatalf("tenant B cancel status: %d", resB.StatusCode)
+	}
+
+	time.Sleep(25 * time.Millisecond)
+	if genCtx.Err() != nil {
+		t.Fatal("tenant B canceled tenant A's stream")
+	}
+
+	reqA, err := http.NewRequestWithContext(ctx, http.MethodPost, server.URL+"/realtime/cancel?topic=concierge-stream-1", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reqA.Header.Set("Authorization", "Bearer a")
+	resA, err := server.Client().Do(reqA)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resA.Body.Close()
+	if resA.StatusCode != http.StatusOK && resA.StatusCode != http.StatusNoContent && resA.StatusCode != http.StatusAccepted {
+		t.Fatalf("tenant A cancel status: %d", resA.StatusCode)
+	}
+
+	select {
+	case <-genCtx.Done():
+	case <-ctx.Done():
+		t.Fatal("tenant A cancel did not stop generator context")
+	}
+	<-emitterDone
+
+	if emitted.Load() >= 100 {
+		t.Fatalf("emission did not stop early: emitted %d tokens", emitted.Load())
+	}
+	if aTokens.Load() == 0 {
+		t.Fatal("tenant A received 0 tokens")
+	}
+	if bTokens.Load() > 0 {
+		t.Fatalf("tenant B received %d of tenant A's tokens", bTokens.Load())
 	}
 }

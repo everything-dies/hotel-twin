@@ -1,0 +1,27 @@
+{
+  "work": "process",
+  "route": "POST /api/v1/brands/{t}/guest-reviews/triage",
+  "tenant": {
+    "from": "path",
+    "param": "t"
+  },
+  "permission": "write",
+  "capacity": {
+    "waiting": 50,
+    "workers": 2
+  },
+  "tracked": {
+    "route": "GET /api/v1/brands/{t}/guest-reviews/triage/{operation}",
+    "attempts": 2,
+    "timeout": "1m",
+    "retain": "168h"
+  },
+  "calls": {
+    "concierge-llm": {
+      "attempts": 1
+    }
+  },
+  "audit": {
+    "action": "guest-review.triaged"
+  }
+}

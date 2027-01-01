@@ -1287,6 +1287,10 @@ export interface PublishStayLengthSampleSample {
 
 export type RebuildRoomClassUpgradeRanksOutput = Record<string, unknown>;
 
+export interface RecordListingImpressionOutput {
+  accepted: boolean;
+}
+
 export type ReplacePropertyRefundPoliciesOutput = Record<string, unknown>;
 
 export type ReplaceRoomClassUpgradeV2Output = Record<string, unknown>;
@@ -3361,6 +3365,15 @@ export function createClient(options: ClientOptions) {
       })).data;
     },
 
+    async recordListingImpression(params: { brand: string }, body: { listingId: string; views: number }, reqOptions?: RequestOptions): Promise<RecordListingImpressionOutput> {
+      return (await request<RecordListingImpressionOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/impressions`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
     async repairAllotmentOrder(params: { brand: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
       return (await request<TrackedStatus>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/allotments/order`, {
         responseMode: "json",
@@ -3736,6 +3749,22 @@ export function createClient(options: ClientOptions) {
       return (await request<StayRehearsalsImportsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/stay-rehearsals/imports`, {
         body,
         bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async triageGuestReview(params: { t: string }, body: { reviewId: string; reviewText: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/guest-reviews/triage`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      })).data;
+    },
+
+    async triageGuestReviewStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<TrackedStatus> {
+      return (await request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/guest-reviews/triage/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       })).data;
@@ -5073,6 +5102,14 @@ export function createClient(options: ClientOptions) {
         reqOptions,
       });
     },
+    async recordListingImpression(params: { brand: string }, body: { listingId: string; views: number }, reqOptions?: RequestOptions): Promise<MTCResponse<RecordListingImpressionOutput>> {
+      return request<RecordListingImpressionOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/impressions`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      });
+    },
     async repairAllotmentOrder(params: { brand: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
       return request<TrackedStatus>("PUT", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/allotments/order`, {
         responseMode: "json",
@@ -5397,6 +5434,20 @@ export function createClient(options: ClientOptions) {
       return request<StayRehearsalsImportsOutput>("POST", `/api/v1/brands/${encodeURIComponent(String(params.brand))}/stay-rehearsals/imports`, {
         body,
         bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      });
+    },
+    async triageGuestReview(params: { t: string }, body: { reviewId: string; reviewText: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
+      return request<TrackedStatus>("POST", `/api/v1/brands/${encodeURIComponent(String(params.t))}/guest-reviews/triage`, {
+        body,
+        bodyType: "json",
+        responseMode: "json",
+        reqOptions,
+      });
+    },
+    async triageGuestReviewStatus(params: { operation: string; t: string }, reqOptions?: RequestOptions): Promise<MTCResponse<TrackedStatus>> {
+      return request<TrackedStatus>("GET", `/api/v1/brands/${encodeURIComponent(String(params.t))}/guest-reviews/triage/${encodeURIComponent(String(params.operation))}`, {
         responseMode: "json",
         reqOptions,
       });

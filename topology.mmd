@@ -33,7 +33,9 @@ flowchart LR
   feat_quote_weekend_two_night_total["quote-weekend-two-night-total (http)"] --> svc_quote_engine[["service: quote-engine"]]
   feat_rebuild_room_class_upgrade_ranks["rebuild-room-class-upgrade-ranks (http)"] --> svc_quote_engine[["service: quote-engine"]]
   topic_early_booking_rules_feed(("topic: early-booking-rules.feed")) --> feat_receive_early_booking_rules["receive-early-booking-rules (consumer)"]
+  feat_record_listing_impression["record-listing-impression (http)"] --> svc_listing_impressions[["service: listing-impressions"]]
   feat_replace_room_class_upgrade_v2["replace-room-class-upgrade-v2 (http)"] --> topic_room_class_upgrade_v2_replaced(("topic: room-class-upgrade.v2-replaced"))
   topic_room_class_upgrade_v2_replaced --> sink_upgrade_events{{"sink: upgrade-events"}}
   feat_replace_room_class_upgrade_v3["replace-room-class-upgrade-v3 (http)"] --> topic_room_class_upgrade_v3_replaced(("topic: room-class-upgrade.v3-replaced"))
   topic_room_class_upgrade_v3_replaced --> sink_upgrade_events{{"sink: upgrade-events"}}
+  feat_triage_guest_review["triage-guest-review (http)"] --> svc_concierge_llm[["service: concierge-llm"]]

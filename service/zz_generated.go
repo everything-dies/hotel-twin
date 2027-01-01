@@ -172,6 +172,7 @@ import (
 	quoteweekendtwonighttotal "example.com/hotel-twin/features/quote-weekend-two-night-total"
 	rebuildroomclassupgraderanks "example.com/hotel-twin/features/rebuild-room-class-upgrade-ranks"
 	receiveearlybookingrules "example.com/hotel-twin/features/receive-early-booking-rules"
+	recordlistingimpression "example.com/hotel-twin/features/record-listing-impression"
 	repairallotmentorder "example.com/hotel-twin/features/repair-allotment-order"
 	replacepropertyrefundpolicies "example.com/hotel-twin/features/replace-property-refund-policies"
 	replaceroomclassupgradev2 "example.com/hotel-twin/features/replace-room-class-upgrade-v2"
@@ -222,6 +223,7 @@ import (
 	showweekendrule "example.com/hotel-twin/features/show-weekend-rule"
 	staylengthbands "example.com/hotel-twin/features/stay-length-bands"
 	stayrehearsalsimports "example.com/hotel-twin/features/stay-rehearsals-imports"
+	triageguestreview "example.com/hotel-twin/features/triage-guest-review"
 	trialhistory "example.com/hotel-twin/features/trial-history"
 	trialsallocation "example.com/hotel-twin/features/trials-allocation"
 	trialspause "example.com/hotel-twin/features/trials-pause"
@@ -417,6 +419,7 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		quoteweekendtwonighttotal.Mount,
 		rebuildroomclassupgraderanks.Mount,
 		receiveearlybookingrules.Mount,
+		recordlistingimpression.Mount,
 		repairallotmentorder.Mount,
 		replacepropertyrefundpolicies.Mount,
 		replaceroomclassupgradev2.Mount,
@@ -467,6 +470,7 @@ func NewServiceWithServices(deps platform.Dependencies, services app.Services) (
 		showweekendrule.Mount,
 		staylengthbands.Mount,
 		stayrehearsalsimports.Mount,
+		triageguestreview.Mount,
 		trialhistory.Mount,
 		trialsallocation.Mount,
 		trialspause.Mount,
