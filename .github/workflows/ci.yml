@@ -50,5 +50,6 @@ jobs:
           diff -u anatomy.html /tmp/anatomy.check.html
           go tool mtc anatomy json --repo https://github.com/fernandocamargo/hotel-twin/blob/main --trace "Live PG 17 Trace=docs/live-pg17-trace.json" > /tmp/anatomy.check.json
           go tool mtc-graphql -skip-unsupported-media -openapi openapi.json -anatomy /tmp/anatomy.check.json -check -out schema.graphql
+          go tool mtc-grpc -skip-unsupported-media -package hotel.v1 -service HotelTwin -openapi openapi.json -anatomy /tmp/anatomy.check.json -check -out service.proto
       - run: ./verify.sh
       - run: ./lint.sh

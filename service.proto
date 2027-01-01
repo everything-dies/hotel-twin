@@ -1,0 +1,4584 @@
+syntax = "proto3";
+
+package hotel.v1;
+
+import "google/protobuf/struct.proto";
+
+message AllotmentsStatusRequest {
+  string runId = 1 [json_name = "runId"];
+  string t = 2 [json_name = "t"];
+}
+
+message AllotmentsStatusResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message AllotmentsSubmitBody {
+  string allotmentId = 1 [json_name = "allotmentId"];
+  string mode = 2 [json_name = "mode"];
+}
+
+message AllotmentsSubmitRequest {
+  string t = 1 [json_name = "t"];
+  hotel.v1.AllotmentsSubmitBody body = 2 [json_name = "body"];
+}
+
+message AllotmentsSubmitResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message AssignUpgradeQueueRequest {
+  string t = 1 [json_name = "t"];
+}
+
+message AssignUpgradeQueueResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message AssignUpgradeQueueStatusRequest {
+  string operation = 1 [json_name = "operation"];
+  string t = 2 [json_name = "t"];
+}
+
+message AssignUpgradeQueueStatusResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message BlockAvailabilityOutput {
+  string url = 1 [json_name = "url"];
+}
+
+message BlockAvailabilityRequest {
+  string p = 1 [json_name = "p"];
+  string t = 2 [json_name = "t"];
+}
+
+message BlockAvailabilityResponse {
+  hotel.v1.BlockAvailabilityOutput data = 1 [json_name = "data"];
+}
+
+message ChangeBreakfastBoardRuleBody {
+  int64 feeCents = 1 [json_name = "feeCents"];
+  string name = 2 [json_name = "name"];
+}
+
+message ChangeBreakfastBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message ChangeBreakfastBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+  hotel.v1.ChangeBreakfastBoardRuleBody body = 4 [json_name = "body"];
+}
+
+message ChangeBreakfastBoardRuleResponse {
+  hotel.v1.ChangeBreakfastBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message ChangeCancellationPolicyBody {
+  int32 cutoffHours = 1 [json_name = "cutoffHours"];
+  string name = 2 [json_name = "name"];
+  int32 penaltyBps = 3 [json_name = "penaltyBps"];
+}
+
+message ChangeCancellationPolicyRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+  hotel.v1.ChangeCancellationPolicyBody body = 4 [json_name = "body"];
+}
+
+message ChangeCancellationPolicyResponse {
+  hotel.v1.PolicyItem data = 1 [json_name = "data"];
+}
+
+message ChangeCleaningBoardRuleBody {
+  int64 feeCents = 1 [json_name = "feeCents"];
+  string name = 2 [json_name = "name"];
+}
+
+message ChangeCleaningBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message ChangeCleaningBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+  hotel.v1.ChangeCleaningBoardRuleBody body = 4 [json_name = "body"];
+}
+
+message ChangeCleaningBoardRuleResponse {
+  hotel.v1.ChangeCleaningBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message ChangeControlRulesBody {
+  bytes payload = 1 [json_name = "payload"];
+}
+
+message ChangeControlRulesOutput {
+  string id = 1 [json_name = "id"];
+  bytes payload = 2 [json_name = "payload"];
+}
+
+message ChangeControlRulesRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.ChangeControlRulesBody body = 2 [json_name = "body"];
+}
+
+message ChangeControlRulesResponse {
+  hotel.v1.ChangeControlRulesOutput data = 1 [json_name = "data"];
+}
+
+message ChangeEarlyBookingRuleBody {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  int32 leadDays = 3 [json_name = "leadDays"];
+  string name = 4 [json_name = "name"];
+  repeated hotel.v1.ChangeEarlyBookingRuleWaiver waivers = 5 [json_name = "waivers"];
+}
+
+message ChangeEarlyBookingRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  string id = 3 [json_name = "id"];
+  int32 leadDays = 4 [json_name = "leadDays"];
+  string name = 5 [json_name = "name"];
+  repeated hotel.v1.ChangeEarlyBookingRuleWaiver waivers = 6 [json_name = "waivers"];
+}
+
+message ChangeEarlyBookingRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+  hotel.v1.ChangeEarlyBookingRuleBody body = 4 [json_name = "body"];
+}
+
+message ChangeEarlyBookingRuleResponse {
+  hotel.v1.ChangeEarlyBookingRuleOutput data = 1 [json_name = "data"];
+}
+
+message ChangeEarlyBookingRuleWaiver {
+  string roomClassCode = 1 [json_name = "roomClassCode"];
+  int32 waiverBps = 2 [json_name = "waiverBps"];
+}
+
+message ChangeExtraChildBoardRuleBody {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.ChangeExtraChildBoardRuleWaiver waivers = 4 [json_name = "waivers"];
+}
+
+message ChangeExtraChildBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+  repeated hotel.v1.ChangeExtraChildBoardRuleWaiver waivers = 5 [json_name = "waivers"];
+}
+
+message ChangeExtraChildBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+  hotel.v1.ChangeExtraChildBoardRuleBody body = 4 [json_name = "body"];
+}
+
+message ChangeExtraChildBoardRuleResponse {
+  hotel.v1.ChangeExtraChildBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message ChangeExtraChildBoardRuleWaiver {
+  string childAgeId = 1 [json_name = "childAgeId"];
+  bool waived = 2 [json_name = "waived"];
+}
+
+message ChangeForecastOutput {
+}
+
+message ChangeForecastRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+}
+
+message ChangeForecastResponse {
+  hotel.v1.ChangeForecastOutput data = 1 [json_name = "data"];
+}
+
+message ChangeGuestSegmentBody {
+  bool active = 1 [json_name = "active"];
+  repeated hotel.v1.ChangeGuestSegmentCriterion criteria = 2 [json_name = "criteria"];
+  string name = 3 [json_name = "name"];
+}
+
+message ChangeGuestSegmentCriterion {
+  string key = 1 [json_name = "key"];
+  string value = 2 [json_name = "value"];
+}
+
+message ChangeGuestSegmentOutput {
+  bool active = 1 [json_name = "active"];
+  repeated hotel.v1.ChangeGuestSegmentCriterion criteria = 2 [json_name = "criteria"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message ChangeGuestSegmentRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+  hotel.v1.ChangeGuestSegmentBody body = 4 [json_name = "body"];
+}
+
+message ChangeGuestSegmentResponse {
+  hotel.v1.ChangeGuestSegmentOutput data = 1 [json_name = "data"];
+}
+
+message ChangeLateCheckOutRuleBody {
+  bool active = 1 [json_name = "active"];
+  string name = 2 [json_name = "name"];
+  repeated hotel.v1.ChangeLateCheckOutRuleTier tiers = 3 [json_name = "tiers"];
+}
+
+message ChangeLateCheckOutRuleOutput {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.ChangeLateCheckOutRuleTier tiers = 4 [json_name = "tiers"];
+}
+
+message ChangeLateCheckOutRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+  hotel.v1.ChangeLateCheckOutRuleBody body = 4 [json_name = "body"];
+}
+
+message ChangeLateCheckOutRuleResponse {
+  hotel.v1.ChangeLateCheckOutRuleOutput data = 1 [json_name = "data"];
+}
+
+message ChangeLateCheckOutRuleTier {
+  int32 checkoutHour = 1 [json_name = "checkoutHour"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+}
+
+message ChangeLinenBoardRuleBody {
+  int64 feeCents = 1 [json_name = "feeCents"];
+  string name = 2 [json_name = "name"];
+}
+
+message ChangeLinenBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message ChangeLinenBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+  hotel.v1.ChangeLinenBoardRuleBody body = 4 [json_name = "body"];
+}
+
+message ChangeLinenBoardRuleResponse {
+  hotel.v1.ChangeLinenBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message ChangeLoyaltyExclusionBody {
+  string name = 1 [json_name = "name"];
+  bytes payload = 2 [json_name = "payload"];
+}
+
+message ChangeLoyaltyExclusionOutput {
+  string id = 1 [json_name = "id"];
+  string name = 2 [json_name = "name"];
+  bytes payload = 3 [json_name = "payload"];
+  int32 revision = 4 [json_name = "revision"];
+  string versionId = 5 [json_name = "versionId"];
+}
+
+message ChangeLoyaltyExclusionRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+  hotel.v1.ChangeLoyaltyExclusionBody body = 4 [json_name = "body"];
+}
+
+message ChangeLoyaltyExclusionResponse {
+  hotel.v1.ChangeLoyaltyExclusionOutput data = 1 [json_name = "data"];
+}
+
+message ChangeMemberDiscountRuleBody {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.ChangeMemberDiscountRuleWaiver waivers = 4 [json_name = "waivers"];
+}
+
+message ChangeMemberDiscountRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+  repeated hotel.v1.ChangeMemberDiscountRuleWaiver waivers = 5 [json_name = "waivers"];
+}
+
+message ChangeMemberDiscountRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+  hotel.v1.ChangeMemberDiscountRuleBody body = 4 [json_name = "body"];
+}
+
+message ChangeMemberDiscountRuleResponse {
+  hotel.v1.ChangeMemberDiscountRuleOutput data = 1 [json_name = "data"];
+}
+
+message ChangeMemberDiscountRuleWaiver {
+  string tierCode = 1 [json_name = "tierCode"];
+  int32 waiverBps = 2 [json_name = "waiverBps"];
+}
+
+message ChangeNonrefundableRuleBody {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.ChangeNonrefundableRuleWaiver waivers = 4 [json_name = "waivers"];
+}
+
+message ChangeNonrefundableRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+  repeated hotel.v1.ChangeNonrefundableRuleWaiver waivers = 5 [json_name = "waivers"];
+}
+
+message ChangeNonrefundableRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+  hotel.v1.ChangeNonrefundableRuleBody body = 4 [json_name = "body"];
+}
+
+message ChangeNonrefundableRuleResponse {
+  hotel.v1.ChangeNonrefundableRuleOutput data = 1 [json_name = "data"];
+}
+
+message ChangeNonrefundableRuleWaiver {
+  string channelCode = 1 [json_name = "channelCode"];
+  string note = 2 [json_name = "note"];
+}
+
+message ChangePetBoardingBoardRuleBody {
+  bool active = 1 [json_name = "active"];
+  string name = 2 [json_name = "name"];
+  repeated hotel.v1.ChangePetBoardingBoardRuleTier tiers = 3 [json_name = "tiers"];
+}
+
+message ChangePetBoardingBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.ChangePetBoardingBoardRuleTier tiers = 4 [json_name = "tiers"];
+}
+
+message ChangePetBoardingBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+  hotel.v1.ChangePetBoardingBoardRuleBody body = 4 [json_name = "body"];
+}
+
+message ChangePetBoardingBoardRuleResponse {
+  hotel.v1.ChangePetBoardingBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message ChangePetBoardingBoardRuleTier {
+  int64 feeCents = 1 [json_name = "feeCents"];
+  string petTypeId = 2 [json_name = "petTypeId"];
+}
+
+message ChangePlanBody {
+  string name = 1 [json_name = "name"];
+  repeated hotel.v1.PlanRateCode rateCodes = 2 [json_name = "rateCodes"];
+  string status = 3 [json_name = "status"];
+}
+
+message ChangePlanOutput {
+  string id = 1 [json_name = "id"];
+  string status = 2 [json_name = "status"];
+}
+
+message ChangePlanRequest {
+  string p = 1 [json_name = "p"];
+  string t = 2 [json_name = "t"];
+  hotel.v1.ChangePlanBody body = 3 [json_name = "body"];
+}
+
+message ChangePlanResponse {
+  hotel.v1.ChangePlanOutput data = 1 [json_name = "data"];
+}
+
+message ChangePlanV2Output {
+}
+
+message ChangePlanV2Request {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ChangePlanV2Response {
+  hotel.v1.ChangePlanV2Output data = 1 [json_name = "data"];
+}
+
+message ChangePlanV3Output {
+}
+
+message ChangePlanV3Request {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ChangePlanV3Response {
+  hotel.v1.ChangePlanV3Output data = 1 [json_name = "data"];
+}
+
+message ChangeResortLevyBody {
+  bool active = 1 [json_name = "active"];
+  string effectiveOn = 2 [json_name = "effectiveOn"];
+  string name = 3 [json_name = "name"];
+  int32 rateBps = 4 [json_name = "rateBps"];
+}
+
+message ChangeResortLevyOutput {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  int32 rateBps = 4 [json_name = "rateBps"];
+  repeated hotel.v1.ChangeResortLevyRevision revisions = 5 [json_name = "revisions"];
+}
+
+message ChangeResortLevyRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+  hotel.v1.ChangeResortLevyBody body = 4 [json_name = "body"];
+}
+
+message ChangeResortLevyResponse {
+  hotel.v1.ChangeResortLevyOutput data = 1 [json_name = "data"];
+}
+
+message ChangeResortLevyRevision {
+  string effectiveOn = 1 [json_name = "effectiveOn"];
+  int32 rateBps = 2 [json_name = "rateBps"];
+  int32 revision = 3 [json_name = "revision"];
+}
+
+message ChangeRoomClassExclusionBody {
+  string name = 1 [json_name = "name"];
+  bytes payload = 2 [json_name = "payload"];
+}
+
+message ChangeRoomClassExclusionOutput {
+  string id = 1 [json_name = "id"];
+  string name = 2 [json_name = "name"];
+  bytes payload = 3 [json_name = "payload"];
+  int32 revision = 4 [json_name = "revision"];
+  string versionId = 5 [json_name = "versionId"];
+}
+
+message ChangeRoomClassExclusionRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+  hotel.v1.ChangeRoomClassExclusionBody body = 4 [json_name = "body"];
+}
+
+message ChangeRoomClassExclusionResponse {
+  hotel.v1.ChangeRoomClassExclusionOutput data = 1 [json_name = "data"];
+}
+
+message ChangeServiceBoardRuleBody {
+  int64 feeCents = 1 [json_name = "feeCents"];
+  string name = 2 [json_name = "name"];
+}
+
+message ChangeServiceBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message ChangeServiceBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+  hotel.v1.ChangeServiceBoardRuleBody body = 4 [json_name = "body"];
+}
+
+message ChangeServiceBoardRuleResponse {
+  hotel.v1.ChangeServiceBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message ChangeWeekendRuleBody {
+  bool active = 1 [json_name = "active"];
+  string name = 2 [json_name = "name"];
+  repeated hotel.v1.ChangeWeekendRuleTier tiers = 3 [json_name = "tiers"];
+}
+
+message ChangeWeekendRuleOutput {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.ChangeWeekendRuleTier tiers = 4 [json_name = "tiers"];
+}
+
+message ChangeWeekendRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+  hotel.v1.ChangeWeekendRuleBody body = 4 [json_name = "body"];
+}
+
+message ChangeWeekendRuleResponse {
+  hotel.v1.ChangeWeekendRuleOutput data = 1 [json_name = "data"];
+}
+
+message ChangeWeekendRuleTier {
+  int32 surchargeBps = 1 [json_name = "surchargeBps"];
+  int32 weekday = 2 [json_name = "weekday"];
+}
+
+message ClientOptResultResultPayload {
+  bool set = 1 [json_name = "Set"];
+  google.protobuf.Struct value = 2 [json_name = "Value"];
+}
+
+message ClientQuote {
+  int64 amountCents = 1 [json_name = "amountCents"];
+  string currency = 2 [json_name = "currency"];
+}
+
+message ClientResult {
+  hotel.v1.ClientOptResultResultPayload resultPayload = 1 [json_name = "resultPayload"];
+  string status = 2 [json_name = "status"];
+}
+
+message CompleteAllotmentOutput {
+}
+
+message CompleteAllotmentRequest {
+  string p = 1 [json_name = "p"];
+  string t = 2 [json_name = "t"];
+}
+
+message CompleteAllotmentResponse {
+  hotel.v1.CompleteAllotmentOutput data = 1 [json_name = "data"];
+}
+
+message ConfirmControlPlanPledgesOutput {
+  string id = 1 [json_name = "id"];
+  string status = 2 [json_name = "status"];
+}
+
+message ConfirmControlPlanPledgesRequest {
+  string brand = 1 [json_name = "brand"];
+  string p = 2 [json_name = "p"];
+}
+
+message ConfirmControlPlanPledgesResponse {
+  hotel.v1.ConfirmControlPlanPledgesOutput data = 1 [json_name = "data"];
+}
+
+message CopyDefaultEarlyBookingRulesRequest {
+  string t = 1 [json_name = "t"];
+}
+
+message CopyDefaultEarlyBookingRulesResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CopyDefaultEarlyBookingRulesStatusRequest {
+  string operation = 1 [json_name = "operation"];
+  string t = 2 [json_name = "t"];
+}
+
+message CopyDefaultEarlyBookingRulesStatusResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message CreateBreakfastBoardRuleBody {
+  int64 feeCents = 1 [json_name = "feeCents"];
+  string name = 2 [json_name = "name"];
+}
+
+message CreateBreakfastBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message CreateBreakfastBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateBreakfastBoardRuleBody body = 2 [json_name = "body"];
+}
+
+message CreateBreakfastBoardRuleResponse {
+  hotel.v1.CreateBreakfastBoardRuleOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateBreakfastRoomClassUpgradesV2Output {
+}
+
+message CreateBreakfastRoomClassUpgradesV2Request {
+  string brand = 1 [json_name = "brand"];
+}
+
+message CreateBreakfastRoomClassUpgradesV2Response {
+  hotel.v1.CreateBreakfastRoomClassUpgradesV2Output data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateCancellationPolicyBody {
+  int32 cutoffHours = 1 [json_name = "cutoffHours"];
+  string name = 2 [json_name = "name"];
+  int32 penaltyBps = 3 [json_name = "penaltyBps"];
+}
+
+message CreateCancellationPolicyRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateCancellationPolicyBody body = 2 [json_name = "body"];
+}
+
+message CreateCancellationPolicyResponse {
+  hotel.v1.PolicyItem data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateCleaningBoardRuleBody {
+  int64 feeCents = 1 [json_name = "feeCents"];
+  string name = 2 [json_name = "name"];
+}
+
+message CreateCleaningBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message CreateCleaningBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateCleaningBoardRuleBody body = 2 [json_name = "body"];
+}
+
+message CreateCleaningBoardRuleResponse {
+  hotel.v1.CreateCleaningBoardRuleOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateControlPlanPledgesBody {
+  repeated hotel.v1.CreateControlPlanPledgesPledge pledges = 1 [json_name = "pledges"];
+}
+
+message CreateControlPlanPledgesOutput {
+  repeated string ids = 1 [json_name = "ids"];
+}
+
+message CreateControlPlanPledgesPledge {
+  string roomPoolId = 1 [json_name = "roomPoolId"];
+  int32 roomsCount = 2 [json_name = "roomsCount"];
+}
+
+message CreateControlPlanPledgesRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateControlPlanPledgesBody body = 2 [json_name = "body"];
+}
+
+message CreateControlPlanPledgesResponse {
+  hotel.v1.CreateControlPlanPledgesOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateEarlyBookingRuleBody {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  int32 leadDays = 3 [json_name = "leadDays"];
+  string name = 4 [json_name = "name"];
+  repeated hotel.v1.CreateEarlyBookingRuleWaiver waivers = 5 [json_name = "waivers"];
+}
+
+message CreateEarlyBookingRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  string id = 3 [json_name = "id"];
+  int32 leadDays = 4 [json_name = "leadDays"];
+  string name = 5 [json_name = "name"];
+  repeated hotel.v1.CreateEarlyBookingRuleWaiver waivers = 6 [json_name = "waivers"];
+}
+
+message CreateEarlyBookingRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateEarlyBookingRuleBody body = 2 [json_name = "body"];
+}
+
+message CreateEarlyBookingRuleResponse {
+  hotel.v1.CreateEarlyBookingRuleOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateEarlyBookingRuleWaiver {
+  string roomClassCode = 1 [json_name = "roomClassCode"];
+  int32 waiverBps = 2 [json_name = "waiverBps"];
+}
+
+message CreateExtraChildBoardRuleBody {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.CreateExtraChildBoardRuleWaiver waivers = 4 [json_name = "waivers"];
+}
+
+message CreateExtraChildBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+  repeated hotel.v1.CreateExtraChildBoardRuleWaiver waivers = 5 [json_name = "waivers"];
+}
+
+message CreateExtraChildBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateExtraChildBoardRuleBody body = 2 [json_name = "body"];
+}
+
+message CreateExtraChildBoardRuleResponse {
+  hotel.v1.CreateExtraChildBoardRuleOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateExtraChildBoardRuleWaiver {
+  string childAgeId = 1 [json_name = "childAgeId"];
+  bool waived = 2 [json_name = "waived"];
+}
+
+message CreateForecastOutput {
+}
+
+message CreateForecastRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message CreateForecastResponse {
+  hotel.v1.CreateForecastOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateGuestSegmentBody {
+  bool active = 1 [json_name = "active"];
+  repeated hotel.v1.CreateGuestSegmentCriterion criteria = 2 [json_name = "criteria"];
+  string name = 3 [json_name = "name"];
+}
+
+message CreateGuestSegmentCriterion {
+  string key = 1 [json_name = "key"];
+  string value = 2 [json_name = "value"];
+}
+
+message CreateGuestSegmentOutput {
+  bool active = 1 [json_name = "active"];
+  repeated hotel.v1.CreateGuestSegmentCriterion criteria = 2 [json_name = "criteria"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message CreateGuestSegmentRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateGuestSegmentBody body = 2 [json_name = "body"];
+}
+
+message CreateGuestSegmentResponse {
+  hotel.v1.CreateGuestSegmentOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateLateCheckOutRuleBody {
+  bool active = 1 [json_name = "active"];
+  string name = 2 [json_name = "name"];
+  repeated hotel.v1.CreateLateCheckOutRuleTier tiers = 3 [json_name = "tiers"];
+}
+
+message CreateLateCheckOutRuleOutput {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.CreateLateCheckOutRuleTier tiers = 4 [json_name = "tiers"];
+}
+
+message CreateLateCheckOutRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateLateCheckOutRuleBody body = 2 [json_name = "body"];
+}
+
+message CreateLateCheckOutRuleResponse {
+  hotel.v1.CreateLateCheckOutRuleOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateLateCheckOutRuleTier {
+  int32 checkoutHour = 1 [json_name = "checkoutHour"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+}
+
+message CreateLinenBoardRuleBody {
+  int64 feeCents = 1 [json_name = "feeCents"];
+  string name = 2 [json_name = "name"];
+}
+
+message CreateLinenBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message CreateLinenBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateLinenBoardRuleBody body = 2 [json_name = "body"];
+}
+
+message CreateLinenBoardRuleResponse {
+  hotel.v1.CreateLinenBoardRuleOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateLoyaltyExclusionBody {
+  string name = 1 [json_name = "name"];
+  bytes payload = 2 [json_name = "payload"];
+}
+
+message CreateLoyaltyExclusionOutput {
+  string id = 1 [json_name = "id"];
+  string name = 2 [json_name = "name"];
+  bytes payload = 3 [json_name = "payload"];
+  int32 revision = 4 [json_name = "revision"];
+  string versionId = 5 [json_name = "versionId"];
+}
+
+message CreateLoyaltyExclusionRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateLoyaltyExclusionBody body = 2 [json_name = "body"];
+}
+
+message CreateLoyaltyExclusionResponse {
+  hotel.v1.CreateLoyaltyExclusionOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateMemberDiscountRuleBody {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.CreateMemberDiscountRuleWaiver waivers = 4 [json_name = "waivers"];
+}
+
+message CreateMemberDiscountRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+  repeated hotel.v1.CreateMemberDiscountRuleWaiver waivers = 5 [json_name = "waivers"];
+}
+
+message CreateMemberDiscountRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateMemberDiscountRuleBody body = 2 [json_name = "body"];
+}
+
+message CreateMemberDiscountRuleResponse {
+  hotel.v1.CreateMemberDiscountRuleOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateMemberDiscountRuleWaiver {
+  string tierCode = 1 [json_name = "tierCode"];
+  int32 waiverBps = 2 [json_name = "waiverBps"];
+}
+
+message CreateNonrefundableRuleBody {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.CreateNonrefundableRuleWaiver waivers = 4 [json_name = "waivers"];
+}
+
+message CreateNonrefundableRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+  repeated hotel.v1.CreateNonrefundableRuleWaiver waivers = 5 [json_name = "waivers"];
+}
+
+message CreateNonrefundableRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateNonrefundableRuleBody body = 2 [json_name = "body"];
+}
+
+message CreateNonrefundableRuleResponse {
+  hotel.v1.CreateNonrefundableRuleOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateNonrefundableRuleWaiver {
+  string channelCode = 1 [json_name = "channelCode"];
+  string note = 2 [json_name = "note"];
+}
+
+message CreatePetBoardingBoardRuleBody {
+  bool active = 1 [json_name = "active"];
+  string name = 2 [json_name = "name"];
+  repeated hotel.v1.CreatePetBoardingBoardRuleTier tiers = 3 [json_name = "tiers"];
+}
+
+message CreatePetBoardingBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.CreatePetBoardingBoardRuleTier tiers = 4 [json_name = "tiers"];
+}
+
+message CreatePetBoardingBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreatePetBoardingBoardRuleBody body = 2 [json_name = "body"];
+}
+
+message CreatePetBoardingBoardRuleResponse {
+  hotel.v1.CreatePetBoardingBoardRuleOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreatePetBoardingBoardRuleTier {
+  int64 feeCents = 1 [json_name = "feeCents"];
+  string petTypeId = 2 [json_name = "petTypeId"];
+}
+
+message CreatePlanBody {
+  string name = 1 [json_name = "name"];
+  repeated hotel.v1.PlanRateCode rateCodes = 2 [json_name = "rateCodes"];
+  string status = 3 [json_name = "status"];
+}
+
+message CreatePlanOutput {
+  string id = 1 [json_name = "id"];
+  string status = 2 [json_name = "status"];
+}
+
+message CreatePlanRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreatePlanBody body = 2 [json_name = "body"];
+}
+
+message CreatePlanResponse {
+  hotel.v1.CreatePlanOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreatePlanV2Output {
+}
+
+message CreatePlanV2Request {
+  string brand = 1 [json_name = "brand"];
+}
+
+message CreatePlanV2Response {
+  hotel.v1.CreatePlanV2Output data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreatePlanV3Output {
+}
+
+message CreatePlanV3Request {
+  string brand = 1 [json_name = "brand"];
+}
+
+message CreatePlanV3Response {
+  hotel.v1.CreatePlanV3Output data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateResortLevyBody {
+  string effectiveOn = 1 [json_name = "effectiveOn"];
+  string name = 2 [json_name = "name"];
+  int32 rateBps = 3 [json_name = "rateBps"];
+}
+
+message CreateResortLevyOutput {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  int32 rateBps = 4 [json_name = "rateBps"];
+  repeated hotel.v1.CreateResortLevyRevision revisions = 5 [json_name = "revisions"];
+}
+
+message CreateResortLevyRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateResortLevyBody body = 2 [json_name = "body"];
+}
+
+message CreateResortLevyResponse {
+  hotel.v1.CreateResortLevyOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateResortLevyRevision {
+  string effectiveOn = 1 [json_name = "effectiveOn"];
+  int32 rateBps = 2 [json_name = "rateBps"];
+  int32 revision = 3 [json_name = "revision"];
+}
+
+message CreateRoomClassExclusionBody {
+  string name = 1 [json_name = "name"];
+  bytes payload = 2 [json_name = "payload"];
+}
+
+message CreateRoomClassExclusionOutput {
+  string id = 1 [json_name = "id"];
+  string name = 2 [json_name = "name"];
+  bytes payload = 3 [json_name = "payload"];
+  int32 revision = 4 [json_name = "revision"];
+  string versionId = 5 [json_name = "versionId"];
+}
+
+message CreateRoomClassExclusionRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateRoomClassExclusionBody body = 2 [json_name = "body"];
+}
+
+message CreateRoomClassExclusionResponse {
+  hotel.v1.CreateRoomClassExclusionOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateRoomClassUpgradeBody {
+  string name = 1 [json_name = "name"];
+  repeated string ranks = 2 [json_name = "ranks"];
+}
+
+message CreateRoomClassUpgradeOutput {
+  string id = 1 [json_name = "id"];
+  string name = 2 [json_name = "name"];
+  int64 position = 3 [json_name = "position"];
+  repeated string ranks = 4 [json_name = "ranks"];
+}
+
+message CreateRoomClassUpgradeRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateRoomClassUpgradeBody body = 2 [json_name = "body"];
+}
+
+message CreateRoomClassUpgradeResponse {
+  hotel.v1.CreateRoomClassUpgradeOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateRoomClassUpgradeV3Output {
+}
+
+message CreateRoomClassUpgradeV3Request {
+  string brand = 1 [json_name = "brand"];
+}
+
+message CreateRoomClassUpgradeV3Response {
+  hotel.v1.CreateRoomClassUpgradeV3Output data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateSandboxRoomBody {
+  string roomClass = 1 [json_name = "roomClass"];
+  string roomCode = 2 [json_name = "roomCode"];
+}
+
+message CreateSandboxRoomOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message CreateSandboxRoomRequest {
+  hotel.v1.CreateSandboxRoomBody body = 1 [json_name = "body"];
+}
+
+message CreateSandboxRoomResponse {
+  hotel.v1.CreateSandboxRoomOutput data = 1 [json_name = "data"];
+}
+
+message CreateSandboxSeasonBody {
+  bool active = 1 [json_name = "active"];
+  string code = 2 [json_name = "code"];
+  string name = 3 [json_name = "name"];
+}
+
+message CreateSandboxSeasonOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message CreateSandboxSeasonRequest {
+  hotel.v1.CreateSandboxSeasonBody body = 1 [json_name = "body"];
+}
+
+message CreateSandboxSeasonResponse {
+  hotel.v1.CreateSandboxSeasonOutput data = 1 [json_name = "data"];
+}
+
+message CreateServiceBoardRuleBody {
+  int64 feeCents = 1 [json_name = "feeCents"];
+  string name = 2 [json_name = "name"];
+}
+
+message CreateServiceBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message CreateServiceBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateServiceBoardRuleBody body = 2 [json_name = "body"];
+}
+
+message CreateServiceBoardRuleResponse {
+  hotel.v1.CreateServiceBoardRuleOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateSevenDayEstimateBody {
+  int64 horizonCents = 1 [json_name = "horizonCents"];
+}
+
+message CreateSevenDayEstimateOutput {
+  int64 horizonCents = 1 [json_name = "horizonCents"];
+  string id = 2 [json_name = "id"];
+}
+
+message CreateSevenDayEstimateRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateSevenDayEstimateBody body = 2 [json_name = "body"];
+}
+
+message CreateSevenDayEstimateResponse {
+  hotel.v1.CreateSevenDayEstimateOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateStayRehearsalBody {
+  string checkIn = 1 [json_name = "checkIn"];
+  string label = 2 [json_name = "label"];
+  int32 nights = 3 [json_name = "nights"];
+  bytes payload = 4 [json_name = "payload"];
+}
+
+message CreateStayRehearsalOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message CreateStayRehearsalRequest {
+  hotel.v1.CreateStayRehearsalBody body = 1 [json_name = "body"];
+}
+
+message CreateStayRehearsalResponse {
+  hotel.v1.CreateStayRehearsalOutput data = 1 [json_name = "data"];
+}
+
+message CreateUpgradePriceBody {
+  string currency = 1 [json_name = "currency"];
+  repeated hotel.v1.CreateUpgradePriceItem items = 2 [json_name = "items"];
+  string name = 3 [json_name = "name"];
+}
+
+message CreateUpgradePriceItem {
+  int64 amountCents = 1 [json_name = "amountCents"];
+  string roomClassCode = 2 [json_name = "roomClassCode"];
+  string stayDate = 3 [json_name = "stayDate"];
+}
+
+message CreateUpgradePriceOutput {
+  int32 count = 1 [json_name = "count"];
+  string id = 2 [json_name = "id"];
+  int64 version = 3 [json_name = "version"];
+}
+
+message CreateUpgradePriceRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateUpgradePriceBody body = 2 [json_name = "body"];
+}
+
+message CreateUpgradePriceResponse {
+  hotel.v1.CreateUpgradePriceOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateWeekendRuleBody {
+  bool active = 1 [json_name = "active"];
+  string name = 2 [json_name = "name"];
+  repeated hotel.v1.CreateWeekendRuleTier tiers = 3 [json_name = "tiers"];
+}
+
+message CreateWeekendRuleOutput {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.CreateWeekendRuleTier tiers = 4 [json_name = "tiers"];
+}
+
+message CreateWeekendRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateWeekendRuleBody body = 2 [json_name = "body"];
+}
+
+message CreateWeekendRuleResponse {
+  hotel.v1.CreateWeekendRuleOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateWeekendRuleTier {
+  int32 surchargeBps = 1 [json_name = "surchargeBps"];
+  int32 weekday = 2 [json_name = "weekday"];
+}
+
+message CreateYieldProjectionBody {
+  string name = 1 [json_name = "name"];
+  repeated hotel.v1.CreateYieldProjectionWindowInput windows = 2 [json_name = "windows"];
+}
+
+message CreateYieldProjectionOutput {
+  string id = 1 [json_name = "id"];
+  string name = 2 [json_name = "name"];
+}
+
+message CreateYieldProjectionRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.CreateYieldProjectionBody body = 2 [json_name = "body"];
+}
+
+message CreateYieldProjectionResponse {
+  hotel.v1.CreateYieldProjectionOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message CreateYieldProjectionTargetInput {
+  google.protobuf.Value targetCents = 1 [json_name = "targetCents"];
+}
+
+message CreateYieldProjectionTierInput {
+  repeated hotel.v1.CreateYieldProjectionTargetInput targets = 1 [json_name = "targets"];
+  string tierCode = 2 [json_name = "tierCode"];
+  int32 weightBps = 3 [json_name = "weightBps"];
+}
+
+message CreateYieldProjectionWindowInput {
+  string endsOn = 1 [json_name = "endsOn"];
+  string startsOn = 2 [json_name = "startsOn"];
+  repeated hotel.v1.CreateYieldProjectionTierInput tiers = 3 [json_name = "tiers"];
+}
+
+message CurrenciesOutput {
+  repeated string tenants = 1 [json_name = "tenants"];
+}
+
+message CurrenciesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message CurrenciesResponse {
+  hotel.v1.CurrenciesOutput data = 1 [json_name = "data"];
+}
+
+message CurrencyOptionsOutput {
+  repeated string options = 1 [json_name = "options"];
+}
+
+message CurrencyOptionsRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message CurrencyOptionsResponse {
+  hotel.v1.CurrencyOptionsOutput data = 1 [json_name = "data"];
+}
+
+message DeleteBreakfastBoardRuleOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteBreakfastBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteBreakfastBoardRuleResponse {
+  hotel.v1.DeleteBreakfastBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message DeleteCancellationPolicyOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteCancellationPolicyRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteCancellationPolicyResponse {
+  hotel.v1.DeleteCancellationPolicyOutput data = 1 [json_name = "data"];
+}
+
+message DeleteChildAgeOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteChildAgeRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteChildAgeResponse {
+  hotel.v1.DeleteChildAgeOutput data = 1 [json_name = "data"];
+}
+
+message DeleteCleaningBoardRuleOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteCleaningBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteCleaningBoardRuleResponse {
+  hotel.v1.DeleteCleaningBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message DeleteEarlyBookingRuleOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteEarlyBookingRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteEarlyBookingRuleResponse {
+  hotel.v1.DeleteEarlyBookingRuleOutput data = 1 [json_name = "data"];
+}
+
+message DeleteEarlyBookingWaiverOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteEarlyBookingWaiverRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteEarlyBookingWaiverResponse {
+  hotel.v1.DeleteEarlyBookingWaiverOutput data = 1 [json_name = "data"];
+}
+
+message DeleteExtraChildBoardRuleOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteExtraChildBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteExtraChildBoardRuleResponse {
+  hotel.v1.DeleteExtraChildBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message DeleteExtraChildBoardWaiverOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteExtraChildBoardWaiverRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteExtraChildBoardWaiverResponse {
+  hotel.v1.DeleteExtraChildBoardWaiverOutput data = 1 [json_name = "data"];
+}
+
+message DeleteForecastOutput {
+}
+
+message DeleteForecastRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteForecastResponse {
+  hotel.v1.DeleteForecastOutput data = 1 [json_name = "data"];
+}
+
+message DeleteLateCheckOutRuleOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteLateCheckOutRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteLateCheckOutRuleResponse {
+  hotel.v1.DeleteLateCheckOutRuleOutput data = 1 [json_name = "data"];
+}
+
+message DeleteLinenBoardRuleOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteLinenBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteLinenBoardRuleResponse {
+  hotel.v1.DeleteLinenBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message DeleteLoyaltyExclusionOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteLoyaltyExclusionRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteLoyaltyExclusionResponse {
+  hotel.v1.DeleteLoyaltyExclusionOutput data = 1 [json_name = "data"];
+}
+
+message DeleteMemberDiscountRuleOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteMemberDiscountRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteMemberDiscountRuleResponse {
+  hotel.v1.DeleteMemberDiscountRuleOutput data = 1 [json_name = "data"];
+}
+
+message DeleteMemberDiscountWaiverOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteMemberDiscountWaiverRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteMemberDiscountWaiverResponse {
+  hotel.v1.DeleteMemberDiscountWaiverOutput data = 1 [json_name = "data"];
+}
+
+message DeleteNonrefundableRuleOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteNonrefundableRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteNonrefundableRuleResponse {
+  hotel.v1.DeleteNonrefundableRuleOutput data = 1 [json_name = "data"];
+}
+
+message DeleteNonrefundableWaiverOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteNonrefundableWaiverRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteNonrefundableWaiverResponse {
+  hotel.v1.DeleteNonrefundableWaiverOutput data = 1 [json_name = "data"];
+}
+
+message DeletePetBoardingBoardRuleOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeletePetBoardingBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeletePetBoardingBoardRuleResponse {
+  hotel.v1.DeletePetBoardingBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message DeletePlanMealPackageEnrollmentOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeletePlanMealPackageEnrollmentRequest {
+  string brand = 1 [json_name = "brand"];
+  string planId = 2 [json_name = "planId"];
+  string runId = 3 [json_name = "runId"];
+}
+
+message DeletePlanMealPackageEnrollmentResponse {
+  hotel.v1.DeletePlanMealPackageEnrollmentOutput data = 1 [json_name = "data"];
+}
+
+message DeletePlanOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeletePlanRateCodeLoyaltyExclusionOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeletePlanRateCodeLoyaltyExclusionRequest {
+  string code = 1 [json_name = "code"];
+  string id = 2 [json_name = "id"];
+  string p = 3 [json_name = "p"];
+  string t = 4 [json_name = "t"];
+}
+
+message DeletePlanRateCodeLoyaltyExclusionResponse {
+  hotel.v1.DeletePlanRateCodeLoyaltyExclusionOutput data = 1 [json_name = "data"];
+}
+
+message DeletePlanRateCodeRoomClassExclusionOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeletePlanRateCodeRoomClassExclusionRequest {
+  string code = 1 [json_name = "code"];
+  string id = 2 [json_name = "id"];
+  string p = 3 [json_name = "p"];
+  string t = 4 [json_name = "t"];
+}
+
+message DeletePlanRateCodeRoomClassExclusionResponse {
+  hotel.v1.DeletePlanRateCodeRoomClassExclusionOutput data = 1 [json_name = "data"];
+}
+
+message DeletePlanRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeletePlanResponse {
+  hotel.v1.DeletePlanOutput data = 1 [json_name = "data"];
+}
+
+message DeleteResortLevyOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteResortLevyRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteResortLevyResponse {
+  hotel.v1.DeleteResortLevyOutput data = 1 [json_name = "data"];
+}
+
+message DeleteRoomClassExclusionOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteRoomClassExclusionRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteRoomClassExclusionResponse {
+  hotel.v1.DeleteRoomClassExclusionOutput data = 1 [json_name = "data"];
+}
+
+message DeleteRoomClassUpgradeLoyaltyExclusionOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteRoomClassUpgradeLoyaltyExclusionRequest {
+  string brand = 1 [json_name = "brand"];
+  string exclusionId = 2 [json_name = "exclusionId"];
+  string id = 3 [json_name = "id"];
+  string rankId = 4 [json_name = "rankId"];
+}
+
+message DeleteRoomClassUpgradeLoyaltyExclusionResponse {
+  hotel.v1.DeleteRoomClassUpgradeLoyaltyExclusionOutput data = 1 [json_name = "data"];
+}
+
+message DeleteRoomClassUpgradeRoomClassExclusionOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteRoomClassUpgradeRoomClassExclusionRequest {
+  string brand = 1 [json_name = "brand"];
+  string exclusionId = 2 [json_name = "exclusionId"];
+  string id = 3 [json_name = "id"];
+}
+
+message DeleteRoomClassUpgradeRoomClassExclusionResponse {
+  hotel.v1.DeleteRoomClassUpgradeRoomClassExclusionOutput data = 1 [json_name = "data"];
+}
+
+message DeleteRoomClassUpgradeV2Output {
+}
+
+message DeleteRoomClassUpgradeV2Request {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteRoomClassUpgradeV2Response {
+  hotel.v1.DeleteRoomClassUpgradeV2Output data = 1 [json_name = "data"];
+}
+
+message DeleteSandboxRoomOutput {
+  bool deleted = 1 [json_name = "deleted"];
+}
+
+message DeleteSandboxRoomRequest {
+  string roomCode = 1 [json_name = "roomCode"];
+}
+
+message DeleteSandboxRoomResponse {
+  hotel.v1.DeleteSandboxRoomOutput data = 1 [json_name = "data"];
+}
+
+message DeleteSandboxSeasonOutput {
+  bool deleted = 1 [json_name = "deleted"];
+}
+
+message DeleteSandboxSeasonRequest {
+  string code = 1 [json_name = "code"];
+}
+
+message DeleteSandboxSeasonResponse {
+  hotel.v1.DeleteSandboxSeasonOutput data = 1 [json_name = "data"];
+}
+
+message DeleteServiceBoardRuleOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteServiceBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteServiceBoardRuleResponse {
+  hotel.v1.DeleteServiceBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message DeleteStayLengthBandExceptionOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteStayLengthBandExceptionRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteStayLengthBandExceptionResponse {
+  hotel.v1.DeleteStayLengthBandExceptionOutput data = 1 [json_name = "data"];
+}
+
+message DeleteStayRehearsalOutput {
+  bool deleted = 1 [json_name = "deleted"];
+}
+
+message DeleteStayRehearsalRequest {
+  string p = 1 [json_name = "p"];
+}
+
+message DeleteStayRehearsalResponse {
+  hotel.v1.DeleteStayRehearsalOutput data = 1 [json_name = "data"];
+}
+
+message DeleteTestArmBindingsBody {
+  repeated string iDs = 1 [json_name = "IDs"];
+}
+
+message DeleteTestArmBindingsOutput {
+  int64 deleted = 1 [json_name = "deleted"];
+}
+
+message DeleteTestArmBindingsRequest {
+  string t = 1 [json_name = "t"];
+  hotel.v1.DeleteTestArmBindingsBody body = 2 [json_name = "body"];
+}
+
+message DeleteTestArmBindingsResponse {
+  hotel.v1.DeleteTestArmBindingsOutput data = 1 [json_name = "data"];
+}
+
+message DeleteUpgradePriceOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteUpgradePriceRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteUpgradePriceResponse {
+  hotel.v1.DeleteUpgradePriceOutput data = 1 [json_name = "data"];
+}
+
+message DeleteWeekendRuleOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message DeleteWeekendRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message DeleteWeekendRuleResponse {
+  hotel.v1.DeleteWeekendRuleOutput data = 1 [json_name = "data"];
+}
+
+message DestinationAreasOutput {
+  bool destinationAreaPricing = 1 [json_name = "destination-area-pricing"];
+  bool groupBookingBlocksEnabled = 2 [json_name = "group-booking-blocks-enabled"];
+  bool stayLengthBandsFromTable = 3 [json_name = "stay-length-bands-from-table"];
+}
+
+message DestinationAreasRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message DestinationAreasResponse {
+  hotel.v1.DestinationAreasOutput data = 1 [json_name = "data"];
+}
+
+message DraftUpgradesBody {
+  string planId = 1 [json_name = "planId"];
+}
+
+message DraftUpgradesOutput {
+  bytes draft = 1 [json_name = "draft"];
+  string revision = 2 [json_name = "revision"];
+}
+
+message DraftUpgradesRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.DraftUpgradesBody body = 2 [json_name = "body"];
+}
+
+message DraftUpgradesResponse {
+  hotel.v1.DraftUpgradesOutput data = 1 [json_name = "data"];
+}
+
+message EarlyBookingGuestSegmentsCriterion {
+  string key = 1 [json_name = "key"];
+  string value = 2 [json_name = "value"];
+}
+
+message EarlyBookingGuestSegmentsOutput {
+  repeated hotel.v1.EarlyBookingGuestSegmentsSegment segments = 1 [json_name = "segments"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message EarlyBookingGuestSegmentsRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message EarlyBookingGuestSegmentsResponse {
+  hotel.v1.EarlyBookingGuestSegmentsOutput data = 1 [json_name = "data"];
+}
+
+message EarlyBookingGuestSegmentsSegment {
+  bool active = 1 [json_name = "active"];
+  repeated hotel.v1.EarlyBookingGuestSegmentsCriterion criteria = 2 [json_name = "criteria"];
+  int32 criteriaCount = 3 [json_name = "criteriaCount"];
+  string id = 4 [json_name = "id"];
+  string name = 5 [json_name = "name"];
+}
+
+message EffectiveRatesOutput {
+  string text = 1 [json_name = "text"];
+}
+
+message EffectiveRatesRequest {
+  string p = 1 [json_name = "p"];
+  string t = 2 [json_name = "t"];
+}
+
+message EffectiveRatesResponse {
+  hotel.v1.EffectiveRatesOutput data = 1 [json_name = "data"];
+}
+
+message EligibleGuestsOutput {
+  bool eligible = 1 [json_name = "eligible"];
+}
+
+message EligibleGuestsRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message EligibleGuestsResponse {
+  hotel.v1.EligibleGuestsOutput data = 1 [json_name = "data"];
+}
+
+message EstimateBoardAmountV2Body {
+  google.protobuf.Struct payload = 1 [json_name = "payload"];
+}
+
+message EstimateBoardAmountV2Request {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.EstimateBoardAmountV2Body body = 2 [json_name = "body"];
+}
+
+message EstimateBoardAmountV2Response {
+  hotel.v1.ClientQuote data = 1 [json_name = "data"];
+}
+
+message EstimateBoardBody {
+  repeated hotel.v1.EstimateBoardItem items = 1 [json_name = "items"];
+}
+
+message EstimateBoardItem {
+  int64 boardCents = 1 [json_name = "boardCents"];
+  string id = 2 [json_name = "id"];
+}
+
+message EstimateBoardRequest {
+  string t = 1 [json_name = "t"];
+  hotel.v1.EstimateBoardBody body = 2 [json_name = "body"];
+}
+
+message EstimateBoardResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message EstimateBoardStatusRequest {
+  string operation = 1 [json_name = "operation"];
+  string t = 2 [json_name = "t"];
+}
+
+message EstimateBoardStatusResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message ForecastHistoryOutput {
+  repeated string history = 1 [json_name = "history"];
+}
+
+message ForecastHistoryRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ForecastHistoryResponse {
+  hotel.v1.ForecastHistoryOutput data = 1 [json_name = "data"];
+}
+
+message ForecastHistoryValuesOutput {
+  bool truncated = 1 [json_name = "truncated"];
+  repeated string values = 2 [json_name = "values"];
+}
+
+message ForecastHistoryValuesRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ForecastHistoryValuesResponse {
+  hotel.v1.ForecastHistoryValuesOutput data = 1 [json_name = "data"];
+}
+
+message ForecastsImportsBody {
+  string after = 1 [json_name = "after"];
+  string cursor = 2 [json_name = "cursor"];
+  int32 limit = 3 [json_name = "limit"];
+  string status = 4 [json_name = "status"];
+}
+
+message ForecastsImportsForecastItem {
+  int32 horizonDays = 1 [json_name = "horizonDays"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  string status = 4 [json_name = "status"];
+}
+
+message ForecastsImportsOutput {
+  repeated hotel.v1.ForecastsImportsForecastItem items = 1 [json_name = "items"];
+  string nextCursor = 2 [json_name = "nextCursor"];
+}
+
+message ForecastsImportsRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.ForecastsImportsBody body = 2 [json_name = "body"];
+}
+
+message ForecastsImportsResponse {
+  hotel.v1.ForecastsImportsOutput data = 1 [json_name = "data"];
+}
+
+message GroupBookingBlocksSubmitRequest {
+  string p = 1 [json_name = "p"];
+  string t = 2 [json_name = "t"];
+}
+
+message GroupBookingBlocksSubmitResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message GroupBookingsPlansOutput {
+  repeated hotel.v1.GroupBookingsPlansPlanItem plans = 1 [json_name = "plans"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message GroupBookingsPlansPlanItem {
+  int32 blocksCount = 1 [json_name = "blocksCount"];
+  string planId = 2 [json_name = "planId"];
+}
+
+message GroupBookingsPlansRequest {
+  string t = 1 [json_name = "t"];
+}
+
+message GroupBookingsPlansResponse {
+  hotel.v1.GroupBookingsPlansOutput data = 1 [json_name = "data"];
+}
+
+message GuestSegmentsImportsBody {
+  string after = 1 [json_name = "after"];
+  string cursor = 2 [json_name = "cursor"];
+  int32 limit = 3 [json_name = "limit"];
+}
+
+message GuestSegmentsImportsOutput {
+  repeated hotel.v1.GuestSegmentsImportsSegmentItem items = 1 [json_name = "items"];
+  string nextCursor = 2 [json_name = "nextCursor"];
+}
+
+message GuestSegmentsImportsRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.GuestSegmentsImportsBody body = 2 [json_name = "body"];
+}
+
+message GuestSegmentsImportsResponse {
+  hotel.v1.GuestSegmentsImportsOutput data = 1 [json_name = "data"];
+}
+
+message GuestSegmentsImportsSegmentItem {
+  bool active = 1 [json_name = "active"];
+  int32 criteriaCount = 2 [json_name = "criteriaCount"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message GuestSegmentsSchemaOutput {
+  repeated string fields = 1 [json_name = "fields"];
+  string version = 2 [json_name = "version"];
+}
+
+message GuestSegmentsSchemaRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message GuestSegmentsSchemaResponse {
+  hotel.v1.GuestSegmentsSchemaOutput data = 1 [json_name = "data"];
+}
+
+message ListAllotmentsOutput {
+  repeated hotel.v1.ListAllotmentsRun runs = 1 [json_name = "runs"];
+}
+
+message ListAllotmentsRequest {
+  string t = 1 [json_name = "t"];
+}
+
+message ListAllotmentsResponse {
+  hotel.v1.ListAllotmentsOutput data = 1 [json_name = "data"];
+}
+
+message ListAllotmentsRun {
+  string allotmentId = 1 [json_name = "allotmentId"];
+  bool guarded = 2 [json_name = "guarded"];
+  string id = 3 [json_name = "id"];
+  string state = 4 [json_name = "state"];
+}
+
+message ListBreakfastBoardRulesOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message ListBreakfastBoardRulesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListBreakfastBoardRulesResponse {
+  hotel.v1.ListBreakfastBoardRulesOutput data = 1 [json_name = "data"];
+}
+
+message ListCancellationPoliciesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListCancellationPoliciesResponse {
+  hotel.v1.PolicyItem data = 1 [json_name = "data"];
+}
+
+message ListCancellationPoliciesV2Output {
+  repeated hotel.v1.ListCancellationPoliciesV2PolicyItem policies = 1 [json_name = "policies"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message ListCancellationPoliciesV2PolicyItem {
+  bool active = 1 [json_name = "active"];
+  int32 cutoffHours = 2 [json_name = "cutoffHours"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+  int32 penaltyBps = 5 [json_name = "penaltyBps"];
+  int32 plansCount = 6 [json_name = "plansCount"];
+}
+
+message ListCancellationPoliciesV2Request {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListCancellationPoliciesV2Response {
+  hotel.v1.ListCancellationPoliciesV2Output data = 1 [json_name = "data"];
+}
+
+message ListChildAgesOutput {
+  string id = 1 [json_name = "id"];
+  string label = 2 [json_name = "label"];
+  int32 maxAge = 3 [json_name = "maxAge"];
+  int32 minAge = 4 [json_name = "minAge"];
+}
+
+message ListChildAgesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListChildAgesResponse {
+  hotel.v1.ListChildAgesOutput data = 1 [json_name = "data"];
+}
+
+message ListCleaningBoardRulesOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message ListCleaningBoardRulesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListCleaningBoardRulesResponse {
+  hotel.v1.ListCleaningBoardRulesOutput data = 1 [json_name = "data"];
+}
+
+message ListEarlyBookingRulesOutput {
+  repeated hotel.v1.ListEarlyBookingRulesRule rules = 1 [json_name = "rules"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message ListEarlyBookingRulesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListEarlyBookingRulesResponse {
+  hotel.v1.ListEarlyBookingRulesOutput data = 1 [json_name = "data"];
+}
+
+message ListEarlyBookingRulesRule {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  string id = 3 [json_name = "id"];
+  int32 leadDays = 4 [json_name = "leadDays"];
+  string name = 5 [json_name = "name"];
+  repeated hotel.v1.ListEarlyBookingRulesWaiver waivers = 6 [json_name = "waivers"];
+}
+
+message ListEarlyBookingRulesV2Output {
+  repeated hotel.v1.ListEarlyBookingRulesV2Rule rules = 1 [json_name = "rules"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message ListEarlyBookingRulesV2Request {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListEarlyBookingRulesV2Response {
+  hotel.v1.ListEarlyBookingRulesV2Output data = 1 [json_name = "data"];
+}
+
+message ListEarlyBookingRulesV2Rule {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  string id = 3 [json_name = "id"];
+  int32 leadDays = 4 [json_name = "leadDays"];
+  string name = 5 [json_name = "name"];
+  repeated hotel.v1.ListEarlyBookingRulesV2Waiver waivers = 6 [json_name = "waivers"];
+}
+
+message ListEarlyBookingRulesV2Waiver {
+  string roomClassCode = 1 [json_name = "roomClassCode"];
+  int32 waiverBps = 2 [json_name = "waiverBps"];
+}
+
+message ListEarlyBookingRulesWaiver {
+  string roomClassCode = 1 [json_name = "roomClassCode"];
+  int32 waiverBps = 2 [json_name = "waiverBps"];
+}
+
+message ListEligibleLoyaltyGuestsOutput {
+  bool active = 1 [json_name = "active"];
+  string guestCode = 2 [json_name = "guestCode"];
+  string id = 3 [json_name = "id"];
+  string tierCode = 4 [json_name = "tierCode"];
+}
+
+message ListEligibleLoyaltyGuestsRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListEligibleLoyaltyGuestsResponse {
+  hotel.v1.ListEligibleLoyaltyGuestsOutput data = 1 [json_name = "data"];
+}
+
+message ListExtraChildBoardRulesOutput {
+  repeated hotel.v1.ListExtraChildBoardRulesRule rules = 1 [json_name = "rules"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message ListExtraChildBoardRulesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListExtraChildBoardRulesResponse {
+  hotel.v1.ListExtraChildBoardRulesOutput data = 1 [json_name = "data"];
+}
+
+message ListExtraChildBoardRulesRule {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+  repeated hotel.v1.ListExtraChildBoardRulesWaiver waivers = 5 [json_name = "waivers"];
+}
+
+message ListExtraChildBoardRulesWaiver {
+  string childAgeId = 1 [json_name = "childAgeId"];
+  bool waived = 2 [json_name = "waived"];
+}
+
+message ListLateCheckOutRulesOutput {
+  repeated hotel.v1.ListLateCheckOutRulesRule rules = 1 [json_name = "rules"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message ListLateCheckOutRulesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListLateCheckOutRulesResponse {
+  hotel.v1.ListLateCheckOutRulesOutput data = 1 [json_name = "data"];
+}
+
+message ListLateCheckOutRulesRule {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.ListLateCheckOutRulesTier tiers = 4 [json_name = "tiers"];
+}
+
+message ListLateCheckOutRulesTier {
+  int32 checkoutHour = 1 [json_name = "checkoutHour"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+}
+
+message ListLinenBoardRulesOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message ListLinenBoardRulesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListLinenBoardRulesResponse {
+  hotel.v1.ListLinenBoardRulesOutput data = 1 [json_name = "data"];
+}
+
+message ListLoyaltyExclusionsExclusionItem {
+  string currentVersionId = 1 [json_name = "currentVersionId"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+}
+
+message ListLoyaltyExclusionsOutput {
+  repeated hotel.v1.ListLoyaltyExclusionsExclusionItem items = 1 [json_name = "items"];
+  string nextCursor = 2 [json_name = "nextCursor"];
+}
+
+message ListLoyaltyExclusionsRequest {
+  string brand = 1 [json_name = "brand"];
+  string after = 2 [json_name = "after"];
+  string cursor = 3 [json_name = "cursor"];
+  int32 limit = 4 [json_name = "limit"];
+}
+
+message ListLoyaltyExclusionsResponse {
+  hotel.v1.ListLoyaltyExclusionsOutput data = 1 [json_name = "data"];
+}
+
+message ListMarketsOutput {
+  string code = 1 [json_name = "code"];
+  string currency = 2 [json_name = "currency"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message ListMarketsRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListMarketsResponse {
+  hotel.v1.ListMarketsOutput data = 1 [json_name = "data"];
+}
+
+message ListMemberDiscountRulesOutput {
+  repeated hotel.v1.ListMemberDiscountRulesRule rules = 1 [json_name = "rules"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message ListMemberDiscountRulesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListMemberDiscountRulesResponse {
+  hotel.v1.ListMemberDiscountRulesOutput data = 1 [json_name = "data"];
+}
+
+message ListMemberDiscountRulesRule {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+  repeated hotel.v1.ListMemberDiscountRulesWaiver waivers = 5 [json_name = "waivers"];
+}
+
+message ListMemberDiscountRulesWaiver {
+  string tierCode = 1 [json_name = "tierCode"];
+  int32 waiverBps = 2 [json_name = "waiverBps"];
+}
+
+message ListNonrefundableRulesOutput {
+  repeated hotel.v1.ListNonrefundableRulesRule rules = 1 [json_name = "rules"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message ListNonrefundableRulesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListNonrefundableRulesResponse {
+  hotel.v1.ListNonrefundableRulesOutput data = 1 [json_name = "data"];
+}
+
+message ListNonrefundableRulesRule {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+  repeated hotel.v1.ListNonrefundableRulesWaiver waivers = 5 [json_name = "waivers"];
+}
+
+message ListNonrefundableRulesWaiver {
+  string channelCode = 1 [json_name = "channelCode"];
+  string note = 2 [json_name = "note"];
+}
+
+message ListPetBoardingBoardRulesOutput {
+  repeated hotel.v1.ListPetBoardingBoardRulesRule rules = 1 [json_name = "rules"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message ListPetBoardingBoardRulesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListPetBoardingBoardRulesResponse {
+  hotel.v1.ListPetBoardingBoardRulesOutput data = 1 [json_name = "data"];
+}
+
+message ListPetBoardingBoardRulesRule {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.ListPetBoardingBoardRulesTier tiers = 4 [json_name = "tiers"];
+}
+
+message ListPetBoardingBoardRulesTier {
+  int64 feeCents = 1 [json_name = "feeCents"];
+  string petTypeId = 2 [json_name = "petTypeId"];
+}
+
+message ListPetTypesOutput {
+  string code = 1 [json_name = "code"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+}
+
+message ListPetTypesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListPetTypesResponse {
+  hotel.v1.ListPetTypesOutput data = 1 [json_name = "data"];
+}
+
+message ListPlansV2Output {
+  repeated hotel.v1.ListPlansV2PlanItem plans = 1 [json_name = "plans"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message ListPlansV2PlanItem {
+  string id = 1 [json_name = "id"];
+  string name = 2 [json_name = "name"];
+  repeated hotel.v1.PlanRateCode rateCodes = 3 [json_name = "rateCodes"];
+  string status = 4 [json_name = "status"];
+}
+
+message ListPlansV2Request {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListPlansV2Response {
+  hotel.v1.ListPlansV2Output data = 1 [json_name = "data"];
+}
+
+message ListPropertyRefundPoliciesOutput {
+  repeated hotel.v1.ListPropertyRefundPoliciesPolicyItem policies = 1 [json_name = "policies"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message ListPropertyRefundPoliciesPolicyItem {
+  string id = 1 [json_name = "id"];
+  bool isDefault = 2 [json_name = "isDefault"];
+  string policyCode = 3 [json_name = "policyCode"];
+  string propertyCode = 4 [json_name = "propertyCode"];
+}
+
+message ListPropertyRefundPoliciesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListPropertyRefundPoliciesResponse {
+  hotel.v1.ListPropertyRefundPoliciesOutput data = 1 [json_name = "data"];
+}
+
+message ListResortAmenitiesOutput {
+  string category = 1 [json_name = "category"];
+  string code = 2 [json_name = "code"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message ListResortAmenitiesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListResortAmenitiesResponse {
+  hotel.v1.ListResortAmenitiesOutput data = 1 [json_name = "data"];
+}
+
+message ListResortLeviesLevyItem {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  int32 rateBps = 4 [json_name = "rateBps"];
+  int32 revisionsCount = 5 [json_name = "revisionsCount"];
+}
+
+message ListResortLeviesOutput {
+  repeated hotel.v1.ListResortLeviesLevyItem items = 1 [json_name = "items"];
+  string nextCursor = 2 [json_name = "nextCursor"];
+}
+
+message ListResortLeviesRequest {
+  string brand = 1 [json_name = "brand"];
+  string after = 2 [json_name = "after"];
+  string cursor = 3 [json_name = "cursor"];
+  int32 limit = 4 [json_name = "limit"];
+}
+
+message ListResortLeviesResponse {
+  hotel.v1.ListResortLeviesOutput data = 1 [json_name = "data"];
+}
+
+message ListResortLevyRevisionsOutput {
+  repeated hotel.v1.ListResortLevyRevisionsRevision revisions = 1 [json_name = "revisions"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message ListResortLevyRevisionsRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ListResortLevyRevisionsResponse {
+  hotel.v1.ListResortLevyRevisionsOutput data = 1 [json_name = "data"];
+}
+
+message ListResortLevyRevisionsRevision {
+  string effectiveOn = 1 [json_name = "effectiveOn"];
+  int32 rateBps = 2 [json_name = "rateBps"];
+  int32 revision = 3 [json_name = "revision"];
+}
+
+message ListResortLevyRevisionsV2Output {
+  repeated hotel.v1.ListResortLevyRevisionsV2Revision revisions = 1 [json_name = "revisions"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message ListResortLevyRevisionsV2Request {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ListResortLevyRevisionsV2Response {
+  hotel.v1.ListResortLevyRevisionsV2Output data = 1 [json_name = "data"];
+}
+
+message ListResortLevyRevisionsV2Revision {
+  string effectiveOn = 1 [json_name = "effectiveOn"];
+  int32 rateBps = 2 [json_name = "rateBps"];
+  int32 revision = 3 [json_name = "revision"];
+}
+
+message ListRoomClassExclusionsExclusionItem {
+  string currentVersionId = 1 [json_name = "currentVersionId"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+}
+
+message ListRoomClassExclusionsOutput {
+  repeated hotel.v1.ListRoomClassExclusionsExclusionItem items = 1 [json_name = "items"];
+  string nextCursor = 2 [json_name = "nextCursor"];
+}
+
+message ListRoomClassExclusionsRequest {
+  string brand = 1 [json_name = "brand"];
+  string after = 2 [json_name = "after"];
+  string cursor = 3 [json_name = "cursor"];
+  int32 limit = 4 [json_name = "limit"];
+}
+
+message ListRoomClassExclusionsResponse {
+  hotel.v1.ListRoomClassExclusionsOutput data = 1 [json_name = "data"];
+}
+
+message ListSandboxSeasonsOutput {
+  repeated hotel.v1.ListSandboxSeasonsSeasonItem seasons = 1 [json_name = "seasons"];
+}
+
+message ListSandboxSeasonsRequest {
+}
+
+message ListSandboxSeasonsResponse {
+  hotel.v1.ListSandboxSeasonsOutput data = 1 [json_name = "data"];
+}
+
+message ListSandboxSeasonsSeasonItem {
+  bool active = 1 [json_name = "active"];
+  string code = 2 [json_name = "code"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message ListSeasonsOutput {
+  repeated hotel.v1.ListSeasonsSeasonItem seasons = 1 [json_name = "seasons"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message ListSeasonsRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListSeasonsResponse {
+  hotel.v1.ListSeasonsOutput data = 1 [json_name = "data"];
+}
+
+message ListSeasonsSeasonItem {
+  bool active = 1 [json_name = "active"];
+  string code = 2 [json_name = "code"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+  repeated hotel.v1.ListSeasonsWindow windows = 5 [json_name = "windows"];
+}
+
+message ListSeasonsWindow {
+  string endsOn = 1 [json_name = "endsOn"];
+  string id = 2 [json_name = "id"];
+  string startsOn = 3 [json_name = "startsOn"];
+}
+
+message ListServiceBoardRulesOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message ListServiceBoardRulesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListServiceBoardRulesResponse {
+  hotel.v1.ListServiceBoardRulesOutput data = 1 [json_name = "data"];
+}
+
+message ListTrialRevisionsV3Item {
+  string createdAt = 1 [json_name = "createdAt"];
+  string id = 2 [json_name = "id"];
+  int32 revision = 3 [json_name = "revision"];
+  bytes snapshot = 4 [json_name = "snapshot"];
+  string trialId = 5 [json_name = "trialId"];
+}
+
+message ListTrialRevisionsV3Output {
+  repeated hotel.v1.ListTrialRevisionsV3Item revisions = 1 [json_name = "revisions"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message ListTrialRevisionsV3Request {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ListTrialRevisionsV3Response {
+  hotel.v1.ListTrialRevisionsV3Output data = 1 [json_name = "data"];
+}
+
+message ListTrialsHistoryOutput {
+  repeated string history = 1 [json_name = "history"];
+}
+
+message ListTrialsHistoryRequest {
+  string t = 1 [json_name = "t"];
+}
+
+message ListTrialsHistoryResponse {
+  hotel.v1.ListTrialsHistoryOutput data = 1 [json_name = "data"];
+}
+
+message ListUpgradePricesItem {
+  int64 amountCents = 1 [json_name = "amountCents"];
+  string roomClassCode = 2 [json_name = "roomClassCode"];
+  string stayDate = 3 [json_name = "stayDate"];
+}
+
+message ListUpgradePricesOutput {
+  repeated hotel.v1.ListUpgradePricesPrice prices = 1 [json_name = "prices"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message ListUpgradePricesPrice {
+  string currency = 1 [json_name = "currency"];
+  string id = 2 [json_name = "id"];
+  repeated hotel.v1.ListUpgradePricesItem items = 3 [json_name = "items"];
+  string name = 4 [json_name = "name"];
+}
+
+message ListUpgradePricesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListUpgradePricesResponse {
+  hotel.v1.ListUpgradePricesOutput data = 1 [json_name = "data"];
+}
+
+message ListWeekendRulesOutput {
+  repeated hotel.v1.ListWeekendRulesRule rules = 1 [json_name = "rules"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message ListWeekendRulesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListWeekendRulesResponse {
+  hotel.v1.ListWeekendRulesOutput data = 1 [json_name = "data"];
+}
+
+message ListWeekendRulesRule {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.ListWeekendRulesTier tiers = 4 [json_name = "tiers"];
+}
+
+message ListWeekendRulesTier {
+  int32 surchargeBps = 1 [json_name = "surchargeBps"];
+  int32 weekday = 2 [json_name = "weekday"];
+}
+
+message ListWeekendRulesV2Output {
+  repeated hotel.v1.ListWeekendRulesV2Rule rules = 1 [json_name = "rules"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message ListWeekendRulesV2Request {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ListWeekendRulesV2Response {
+  hotel.v1.ListWeekendRulesV2Output data = 1 [json_name = "data"];
+}
+
+message ListWeekendRulesV2Rule {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.ListWeekendRulesV2Tier tiers = 4 [json_name = "tiers"];
+}
+
+message ListWeekendRulesV2Tier {
+  int32 surchargeBps = 1 [json_name = "surchargeBps"];
+  int32 weekday = 2 [json_name = "weekday"];
+}
+
+message LoyaltyExclusionConflictsConflict {
+  string id = 1 [json_name = "id"];
+  string kind = 2 [json_name = "kind"];
+  string referenceId = 3 [json_name = "referenceId"];
+}
+
+message LoyaltyExclusionConflictsOutput {
+  repeated hotel.v1.LoyaltyExclusionConflictsConflict conflicts = 1 [json_name = "conflicts"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message LoyaltyExclusionConflictsRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message LoyaltyExclusionConflictsResponse {
+  hotel.v1.LoyaltyExclusionConflictsOutput data = 1 [json_name = "data"];
+}
+
+message MealPackagesApplyRequest {
+  string brand = 1 [json_name = "brand"];
+  string planId = 2 [json_name = "planId"];
+  string runId = 3 [json_name = "runId"];
+}
+
+message MealPackagesApplyResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message MealPackagesDiscardRequest {
+  string brand = 1 [json_name = "brand"];
+  string planId = 2 [json_name = "planId"];
+  string runId = 3 [json_name = "runId"];
+}
+
+message MealPackagesDiscardResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message MealPackagesStatusRequest {
+  string brand = 1 [json_name = "brand"];
+  string planId = 2 [json_name = "planId"];
+  string runId = 3 [json_name = "runId"];
+}
+
+message MealPackagesStatusResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message MealPackagesSubmitRequest {
+  string brand = 1 [json_name = "brand"];
+  string planId = 2 [json_name = "planId"];
+}
+
+message MealPackagesSubmitResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message PlanGroupBookingBlocksBlockItem {
+  string id = 1 [json_name = "id"];
+  string planId = 2 [json_name = "planId"];
+  string resultBucket = 3 [json_name = "resultBucket"];
+  string resultObject = 4 [json_name = "resultObject"];
+  string status = 5 [json_name = "status"];
+}
+
+message PlanGroupBookingBlocksOutput {
+  repeated hotel.v1.PlanGroupBookingBlocksBlockItem blocks = 1 [json_name = "blocks"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message PlanGroupBookingBlocksRequest {
+  string p = 1 [json_name = "p"];
+  string t = 2 [json_name = "t"];
+}
+
+message PlanGroupBookingBlocksResponse {
+  hotel.v1.PlanGroupBookingBlocksOutput data = 1 [json_name = "data"];
+}
+
+message PlanMealPackagesOutput {
+  repeated hotel.v1.PlanMealPackagesRun runs = 1 [json_name = "runs"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message PlanMealPackagesRequest {
+  string brand = 1 [json_name = "brand"];
+  string planId = 2 [json_name = "planId"];
+}
+
+message PlanMealPackagesResponse {
+  hotel.v1.PlanMealPackagesOutput data = 1 [json_name = "data"];
+}
+
+message PlanMealPackagesRun {
+  bool enrolled = 1 [json_name = "enrolled"];
+  bool guarded = 2 [json_name = "guarded"];
+  string id = 3 [json_name = "id"];
+  string planId = 4 [json_name = "planId"];
+  bytes resultPayload = 5 [json_name = "resultPayload"];
+  string status = 6 [json_name = "status"];
+}
+
+message PlanMealPackagesSummaryOutput {
+  bool guarded = 1 [json_name = "guarded"];
+  string planId = 2 [json_name = "planId"];
+}
+
+message PlanMealPackagesSummaryRequest {
+  string brand = 1 [json_name = "brand"];
+  string planId = 2 [json_name = "planId"];
+}
+
+message PlanMealPackagesSummaryResponse {
+  hotel.v1.PlanMealPackagesSummaryOutput data = 1 [json_name = "data"];
+}
+
+message PlanRateCode {
+  int64 baseCents = 1 [json_name = "baseCents"];
+  string code = 2 [json_name = "code"];
+  string currency = 3 [json_name = "currency"];
+}
+
+message PlanRateCodeLoyaltyExclusionsExclusionItem {
+  string exclusionId = 1 [json_name = "exclusionId"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  string planId = 4 [json_name = "planId"];
+  string rateCodeId = 5 [json_name = "rateCodeId"];
+}
+
+message PlanRateCodeLoyaltyExclusionsOutput {
+  repeated hotel.v1.PlanRateCodeLoyaltyExclusionsExclusionItem exclusions = 1 [json_name = "exclusions"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message PlanRateCodeLoyaltyExclusionsRequest {
+  string code = 1 [json_name = "code"];
+  string p = 2 [json_name = "p"];
+  string t = 3 [json_name = "t"];
+}
+
+message PlanRateCodeLoyaltyExclusionsResponse {
+  hotel.v1.PlanRateCodeLoyaltyExclusionsOutput data = 1 [json_name = "data"];
+}
+
+message PlanRateCodeRoomClassExclusionsExclusionItem {
+  string exclusionId = 1 [json_name = "exclusionId"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  string planId = 4 [json_name = "planId"];
+  string rateCodeId = 5 [json_name = "rateCodeId"];
+}
+
+message PlanRateCodeRoomClassExclusionsOutput {
+  repeated hotel.v1.PlanRateCodeRoomClassExclusionsExclusionItem exclusions = 1 [json_name = "exclusions"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message PlanRateCodeRoomClassExclusionsRequest {
+  string code = 1 [json_name = "code"];
+  string p = 2 [json_name = "p"];
+  string t = 3 [json_name = "t"];
+}
+
+message PlanRateCodeRoomClassExclusionsResponse {
+  hotel.v1.PlanRateCodeRoomClassExclusionsOutput data = 1 [json_name = "data"];
+}
+
+message PlansImportsBody {
+  string after = 1 [json_name = "after"];
+  string cursor = 2 [json_name = "cursor"];
+  int32 limit = 3 [json_name = "limit"];
+  string status = 4 [json_name = "status"];
+}
+
+message PlansImportsOutput {
+  repeated hotel.v1.PlansImportsPlanItem items = 1 [json_name = "items"];
+  string nextCursor = 2 [json_name = "nextCursor"];
+}
+
+message PlansImportsPlanItem {
+  string id = 1 [json_name = "id"];
+  string name = 2 [json_name = "name"];
+  int32 rateCodesCount = 3 [json_name = "rateCodesCount"];
+  string status = 4 [json_name = "status"];
+}
+
+message PlansImportsRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.PlansImportsBody body = 2 [json_name = "body"];
+}
+
+message PlansImportsResponse {
+  hotel.v1.PlansImportsOutput data = 1 [json_name = "data"];
+}
+
+message PolicyItem {
+  int32 cutoffHours = 1 [json_name = "cutoffHours"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  int32 penaltyBps = 4 [json_name = "penaltyBps"];
+}
+
+message PortalControlPlanPledgesImportsBody {
+  repeated hotel.v1.PortalControlPlanPledgesImportsImportPledgeItem pledges = 1 [json_name = "pledges"];
+}
+
+message PortalControlPlanPledgesImportsImportPledgeItem {
+  string roomPoolId = 1 [json_name = "roomPoolId"];
+  int32 roomsCount = 2 [json_name = "roomsCount"];
+}
+
+message PortalControlPlanPledgesImportsOutput {
+  int32 totalRooms = 1 [json_name = "totalRooms"];
+  int32 validCount = 2 [json_name = "validCount"];
+}
+
+message PortalControlPlanPledgesImportsRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.PortalControlPlanPledgesImportsBody body = 2 [json_name = "body"];
+}
+
+message PortalControlPlanPledgesImportsResponse {
+  hotel.v1.PortalControlPlanPledgesImportsOutput data = 1 [json_name = "data"];
+}
+
+message PortalRoomPoolControlPlanForecastsForecastItem {
+  string pledgeId = 1 [json_name = "pledgeId"];
+  int32 roomsCount = 2 [json_name = "roomsCount"];
+  string status = 3 [json_name = "status"];
+}
+
+message PortalRoomPoolControlPlanForecastsOutput {
+  repeated hotel.v1.PortalRoomPoolControlPlanForecastsForecastItem forecasts = 1 [json_name = "forecasts"];
+  string roomPoolId = 2 [json_name = "roomPoolId"];
+}
+
+message PortalRoomPoolControlPlanForecastsRequest {
+  string brand = 1 [json_name = "brand"];
+  string p = 2 [json_name = "p"];
+}
+
+message PortalRoomPoolControlPlanForecastsResponse {
+  hotel.v1.PortalRoomPoolControlPlanForecastsOutput data = 1 [json_name = "data"];
+}
+
+message PreviewAllotmentRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message PreviewAllotmentResponse {
+  hotel.v1.ClientQuote data = 1 [json_name = "data"];
+}
+
+message PreviewMealPackagesRequest {
+  string brand = 1 [json_name = "brand"];
+  string planId = 2 [json_name = "planId"];
+}
+
+message PreviewMealPackagesResponse {
+  hotel.v1.ClientResult data = 1 [json_name = "data"];
+}
+
+message PreviewQuoteBody {
+  google.protobuf.Struct payload = 1 [json_name = "payload"];
+}
+
+message PreviewQuoteRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.PreviewQuoteBody body = 2 [json_name = "body"];
+}
+
+message PreviewQuoteResponse {
+  hotel.v1.ClientQuote data = 1 [json_name = "data"];
+}
+
+message PublishFranchiseDraftRevisionsStatusRequest {
+  string operation = 1 [json_name = "operation"];
+}
+
+message PublishFranchiseDraftRevisionsStatusResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message PublishStayLengthSampleBody {
+  repeated hotel.v1.PublishStayLengthSampleSample samples = 1 [json_name = "samples"];
+}
+
+message PublishStayLengthSampleRequest {
+  hotel.v1.PublishStayLengthSampleBody body = 1 [json_name = "body"];
+}
+
+message PublishStayLengthSampleResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message PublishStayLengthSampleSample {
+  string id = 1 [json_name = "id"];
+  int32 nights = 2 [json_name = "nights"];
+}
+
+message PublishStayLengthSampleStatusRequest {
+  string operation = 1 [json_name = "operation"];
+}
+
+message PublishStayLengthSampleStatusResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message PublishVoucherTermsStatusRequest {
+  string operation = 1 [json_name = "operation"];
+  string t = 2 [json_name = "t"];
+}
+
+message PublishVoucherTermsStatusResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message QuoteCompareBundlesV1Body {
+  google.protobuf.Struct payload = 1 [json_name = "payload"];
+}
+
+message QuoteCompareBundlesV1Request {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.QuoteCompareBundlesV1Body body = 2 [json_name = "body"];
+}
+
+message QuoteCompareBundlesV1Response {
+  hotel.v1.ClientQuote data = 1 [json_name = "data"];
+}
+
+message QuoteCompareBundlesV2Body {
+  google.protobuf.Struct payload = 1 [json_name = "payload"];
+}
+
+message QuoteCompareBundlesV2Request {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.QuoteCompareBundlesV2Body body = 2 [json_name = "body"];
+}
+
+message QuoteCompareBundlesV2Response {
+  hotel.v1.ClientQuote data = 1 [json_name = "data"];
+}
+
+message QuotePreviewForecastRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message QuotePreviewForecastResponse {
+  hotel.v1.ClientQuote data = 1 [json_name = "data"];
+}
+
+message QuotePreviewV2Body {
+  google.protobuf.Struct payload = 1 [json_name = "payload"];
+}
+
+message QuotePreviewV2Request {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.QuotePreviewV2Body body = 2 [json_name = "body"];
+}
+
+message QuotePreviewV2Response {
+  hotel.v1.ClientQuote data = 1 [json_name = "data"];
+}
+
+message QuoteWeekendPackageCostBody {
+  google.protobuf.Struct payload = 1 [json_name = "payload"];
+}
+
+message QuoteWeekendPackageCostRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.QuoteWeekendPackageCostBody body = 2 [json_name = "body"];
+}
+
+message QuoteWeekendPackageCostResponse {
+  hotel.v1.ClientQuote data = 1 [json_name = "data"];
+}
+
+message QuoteWeekendTwoNightTotalBody {
+  google.protobuf.Struct payload = 1 [json_name = "payload"];
+}
+
+message QuoteWeekendTwoNightTotalRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.QuoteWeekendTwoNightTotalBody body = 2 [json_name = "body"];
+}
+
+message QuoteWeekendTwoNightTotalResponse {
+  hotel.v1.ClientQuote data = 1 [json_name = "data"];
+}
+
+message RebuildRoomClassUpgradeRanksBody {
+  google.protobuf.Struct payload = 1 [json_name = "payload"];
+}
+
+message RebuildRoomClassUpgradeRanksOutput {
+}
+
+message RebuildRoomClassUpgradeRanksRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.RebuildRoomClassUpgradeRanksBody body = 2 [json_name = "body"];
+}
+
+message RebuildRoomClassUpgradeRanksResponse {
+  hotel.v1.RebuildRoomClassUpgradeRanksOutput data = 1 [json_name = "data"];
+}
+
+message RecordListingImpressionBody {
+  string listingId = 1 [json_name = "listingId"];
+  int64 views = 2 [json_name = "views"];
+}
+
+message RecordListingImpressionOutput {
+  bool accepted = 1 [json_name = "accepted"];
+}
+
+message RecordListingImpressionRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.RecordListingImpressionBody body = 2 [json_name = "body"];
+}
+
+message RecordListingImpressionResponse {
+  hotel.v1.RecordListingImpressionOutput data = 1 [json_name = "data"];
+}
+
+message RepairAllotmentOrderRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message RepairAllotmentOrderResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message RepairAllotmentOrderStatusRequest {
+  string brand = 1 [json_name = "brand"];
+  string operation = 2 [json_name = "operation"];
+}
+
+message RepairAllotmentOrderStatusResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message ReplacePropertyRefundPoliciesOutput {
+}
+
+message ReplacePropertyRefundPoliciesRequest {
+  string t = 1 [json_name = "t"];
+}
+
+message ReplacePropertyRefundPoliciesResponse {
+  hotel.v1.ReplacePropertyRefundPoliciesOutput data = 1 [json_name = "data"];
+}
+
+message ReplaceRoomClassUpgradeV2Output {
+}
+
+message ReplaceRoomClassUpgradeV2Request {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ReplaceRoomClassUpgradeV2Response {
+  hotel.v1.ReplaceRoomClassUpgradeV2Output data = 1 [json_name = "data"];
+}
+
+message ReplaceRoomClassUpgradeV3Output {
+}
+
+message ReplaceRoomClassUpgradeV3Request {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ReplaceRoomClassUpgradeV3Response {
+  hotel.v1.ReplaceRoomClassUpgradeV3Output data = 1 [json_name = "data"];
+}
+
+message ReplaceUpgradePriceBody {
+  string currency = 1 [json_name = "currency"];
+  repeated hotel.v1.ReplaceUpgradePriceItem items = 2 [json_name = "items"];
+  string name = 3 [json_name = "name"];
+}
+
+message ReplaceUpgradePriceItem {
+  int64 amountCents = 1 [json_name = "amountCents"];
+  string roomClassCode = 2 [json_name = "roomClassCode"];
+  string stayDate = 3 [json_name = "stayDate"];
+}
+
+message ReplaceUpgradePriceOutput {
+  int32 count = 1 [json_name = "count"];
+  string id = 2 [json_name = "id"];
+  int64 version = 3 [json_name = "version"];
+}
+
+message ReplaceUpgradePriceRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+  string if_match = 3 [json_name = "If-Match"];
+  hotel.v1.ReplaceUpgradePriceBody body = 4 [json_name = "body"];
+}
+
+message ReplaceUpgradePriceResponse {
+  hotel.v1.ReplaceUpgradePriceOutput data = 1 [json_name = "data"];
+}
+
+message ResendRoomPoolInvitesBody {
+  repeated string deliveryIds = 1 [json_name = "deliveryIds"];
+  string reason = 2 [json_name = "reason"];
+}
+
+message ResendRoomPoolInvitesRequest {
+  string brand = 1 [json_name = "brand"];
+  string idempotency_key = 2 [json_name = "Idempotency-Key"];
+  hotel.v1.ResendRoomPoolInvitesBody body = 3 [json_name = "body"];
+}
+
+message ResendRoomPoolInvitesResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message ResendRoomPoolInvitesStatusRequest {
+  string brand = 1 [json_name = "brand"];
+  string operation = 2 [json_name = "operation"];
+}
+
+message ResendRoomPoolInvitesStatusResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message ResortLeviesImportsBody {
+  string after = 1 [json_name = "after"];
+  string cursor = 2 [json_name = "cursor"];
+  int32 limit = 3 [json_name = "limit"];
+}
+
+message ResortLeviesImportsLevyImportItem {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  int32 rateBps = 4 [json_name = "rateBps"];
+}
+
+message ResortLeviesImportsOutput {
+  repeated hotel.v1.ResortLeviesImportsLevyImportItem items = 1 [json_name = "items"];
+  string nextCursor = 2 [json_name = "nextCursor"];
+}
+
+message ResortLeviesImportsRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.ResortLeviesImportsBody body = 2 [json_name = "body"];
+}
+
+message ResortLeviesImportsResponse {
+  hotel.v1.ResortLeviesImportsOutput data = 1 [json_name = "data"];
+}
+
+message RestoreTrialHistoryBody {
+  string trialId = 1 [json_name = "trialId"];
+}
+
+message RestoreTrialHistoryOutput {
+  repeated hotel.v1.RestoreTrialHistoryRevisionItem revisions = 1 [json_name = "revisions"];
+  string trialId = 2 [json_name = "trialId"];
+}
+
+message RestoreTrialHistoryRequest {
+  string t = 1 [json_name = "t"];
+  hotel.v1.RestoreTrialHistoryBody body = 2 [json_name = "body"];
+}
+
+message RestoreTrialHistoryResponse {
+  hotel.v1.RestoreTrialHistoryOutput data = 1 [json_name = "data"];
+}
+
+message RestoreTrialHistoryRevisionItem {
+  int32 revision = 1 [json_name = "revision"];
+  bytes snapshot = 2 [json_name = "snapshot"];
+}
+
+message RetireAllotmentOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message RetireAllotmentRequest {
+  string p = 1 [json_name = "p"];
+  string t = 2 [json_name = "t"];
+}
+
+message RetireAllotmentResponse {
+  hotel.v1.RetireAllotmentOutput data = 1 [json_name = "data"];
+}
+
+message RetireRoomClassUpgradesV2Output {
+}
+
+message RetireRoomClassUpgradesV2Request {
+  string brand = 1 [json_name = "brand"];
+}
+
+message RetireRoomClassUpgradesV2Response {
+  hotel.v1.RetireRoomClassUpgradesV2Output data = 1 [json_name = "data"];
+}
+
+message RoomClassExclusionConflictsConflict {
+  string id = 1 [json_name = "id"];
+  string kind = 2 [json_name = "kind"];
+  string referenceId = 3 [json_name = "referenceId"];
+}
+
+message RoomClassExclusionConflictsOutput {
+  repeated hotel.v1.RoomClassExclusionConflictsConflict conflicts = 1 [json_name = "conflicts"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message RoomClassExclusionConflictsRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message RoomClassExclusionConflictsResponse {
+  hotel.v1.RoomClassExclusionConflictsOutput data = 1 [json_name = "data"];
+}
+
+message RoomClassUpgradeImportRunValuesOutput {
+  bool truncated = 1 [json_name = "truncated"];
+  repeated string values = 2 [json_name = "values"];
+}
+
+message RoomClassUpgradeImportRunValuesRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message RoomClassUpgradeImportRunValuesResponse {
+  hotel.v1.RoomClassUpgradeImportRunValuesOutput data = 1 [json_name = "data"];
+}
+
+message RoomClassUpgradeImportRunsOutput {
+  repeated string runs = 1 [json_name = "runs"];
+}
+
+message RoomClassUpgradeImportRunsRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message RoomClassUpgradeImportRunsResponse {
+  hotel.v1.RoomClassUpgradeImportRunsOutput data = 1 [json_name = "data"];
+}
+
+message RoomClassUpgradeLoyaltyExclusionsItem {
+  string exclusionId = 1 [json_name = "exclusionId"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  string rankId = 4 [json_name = "rankId"];
+  string upgradeId = 5 [json_name = "upgradeId"];
+}
+
+message RoomClassUpgradeLoyaltyExclusionsOutput {
+  repeated hotel.v1.RoomClassUpgradeLoyaltyExclusionsItem items = 1 [json_name = "items"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message RoomClassUpgradeLoyaltyExclusionsRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message RoomClassUpgradeLoyaltyExclusionsResponse {
+  hotel.v1.RoomClassUpgradeLoyaltyExclusionsOutput data = 1 [json_name = "data"];
+}
+
+message RoomClassUpgradeRoomClassExclusionsItem {
+  string exclusionId = 1 [json_name = "exclusionId"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  string upgradeId = 4 [json_name = "upgradeId"];
+}
+
+message RoomClassUpgradeRoomClassExclusionsOutput {
+  repeated hotel.v1.RoomClassUpgradeRoomClassExclusionsItem items = 1 [json_name = "items"];
+  bool truncated = 2 [json_name = "truncated"];
+}
+
+message RoomClassUpgradeRoomClassExclusionsRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message RoomClassUpgradeRoomClassExclusionsResponse {
+  hotel.v1.RoomClassUpgradeRoomClassExclusionsOutput data = 1 [json_name = "data"];
+}
+
+message RoomClassUpgradesImportsBody {
+  string after = 1 [json_name = "after"];
+  string cursor = 2 [json_name = "cursor"];
+  int32 limit = 3 [json_name = "limit"];
+  string name = 4 [json_name = "name"];
+}
+
+message RoomClassUpgradesImportsOutput {
+  repeated hotel.v1.RoomClassUpgradesImportsUpgradeItem items = 1 [json_name = "items"];
+  string nextCursor = 2 [json_name = "nextCursor"];
+}
+
+message RoomClassUpgradesImportsRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.RoomClassUpgradesImportsBody body = 2 [json_name = "body"];
+}
+
+message RoomClassUpgradesImportsResponse {
+  hotel.v1.RoomClassUpgradesImportsOutput data = 1 [json_name = "data"];
+}
+
+message RoomClassUpgradesImportsUpgradeItem {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  int64 position = 4 [json_name = "position"];
+}
+
+message RoomClassUpgradesQuoteOutput {
+  string allotmentId = 1 [json_name = "allotmentId"];
+  bool guarded = 2 [json_name = "guarded"];
+  string id = 3 [json_name = "id"];
+  repeated hotel.v1.RoomClassUpgradesQuoteRun runs = 4 [json_name = "runs"];
+  string state = 5 [json_name = "state"];
+}
+
+message RoomClassUpgradesQuoteRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message RoomClassUpgradesQuoteResponse {
+  hotel.v1.RoomClassUpgradesQuoteOutput data = 1 [json_name = "data"];
+}
+
+message RoomClassUpgradesQuoteRun {
+  string allotmentId = 1 [json_name = "allotmentId"];
+  bool guarded = 2 [json_name = "guarded"];
+  string id = 3 [json_name = "id"];
+  string state = 4 [json_name = "state"];
+}
+
+message SavePlanTemplateOutput {
+  hotel.v1.SavePlanTemplateTemplatePreview preview = 1 [json_name = "preview"];
+}
+
+message SavePlanTemplateRequest {
+  string p = 1 [json_name = "p"];
+  string t = 2 [json_name = "t"];
+}
+
+message SavePlanTemplateResponse {
+  hotel.v1.SavePlanTemplateOutput data = 1 [json_name = "data"];
+}
+
+message SavePlanTemplateTemplatePreview {
+  int32 exclusionsCount = 1 [json_name = "exclusionsCount"];
+  string name = 2 [json_name = "name"];
+  string planId = 3 [json_name = "planId"];
+  repeated hotel.v1.PlanRateCode rateCodes = 4 [json_name = "rateCodes"];
+  int32 ruleLinksCount = 5 [json_name = "ruleLinksCount"];
+  string status = 6 [json_name = "status"];
+}
+
+message SearchTrialsBody {
+  string after = 1 [json_name = "after"];
+  string cursor = 2 [json_name = "cursor"];
+  int32 limit = 3 [json_name = "limit"];
+  string status = 4 [json_name = "status"];
+}
+
+message SearchTrialsOutput {
+  repeated hotel.v1.SearchTrialsTrialItem items = 1 [json_name = "items"];
+  string nextCursor = 2 [json_name = "nextCursor"];
+}
+
+message SearchTrialsRequest {
+  string t = 1 [json_name = "t"];
+  hotel.v1.SearchTrialsBody body = 2 [json_name = "body"];
+}
+
+message SearchTrialsResponse {
+  hotel.v1.SearchTrialsOutput data = 1 [json_name = "data"];
+}
+
+message SearchTrialsTrialItem {
+  string id = 1 [json_name = "id"];
+  string name = 2 [json_name = "name"];
+  string status = 3 [json_name = "status"];
+}
+
+message SeedSampleInventoryBody {
+  string periodKey = 1 [json_name = "periodKey"];
+  string roomClassCode = 2 [json_name = "roomClassCode"];
+  int32 roomsCount = 3 [json_name = "roomsCount"];
+}
+
+message SeedSampleInventoryOutput {
+  string id = 1 [json_name = "id"];
+}
+
+message SeedSampleInventoryRequest {
+  hotel.v1.SeedSampleInventoryBody body = 1 [json_name = "body"];
+}
+
+message SeedSampleInventoryResponse {
+  hotel.v1.SeedSampleInventoryOutput data = 1 [json_name = "data"];
+}
+
+message ShowBreakfastBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message ShowBreakfastBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowBreakfastBoardRuleResponse {
+  hotel.v1.ShowBreakfastBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message ShowCancellationPolicyRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowCancellationPolicyResponse {
+  hotel.v1.PolicyItem data = 1 [json_name = "data"];
+}
+
+message ShowCleaningBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message ShowCleaningBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowCleaningBoardRuleResponse {
+  hotel.v1.ShowCleaningBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message ShowControlRulesOutput {
+  string id = 1 [json_name = "id"];
+  bytes payload = 2 [json_name = "payload"];
+}
+
+message ShowControlRulesRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message ShowControlRulesResponse {
+  hotel.v1.ShowControlRulesOutput data = 1 [json_name = "data"];
+}
+
+message ShowEarlyBookingRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  string id = 3 [json_name = "id"];
+  int32 leadDays = 4 [json_name = "leadDays"];
+  string name = 5 [json_name = "name"];
+  repeated hotel.v1.ShowEarlyBookingRuleWaiver waivers = 6 [json_name = "waivers"];
+}
+
+message ShowEarlyBookingRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowEarlyBookingRuleResponse {
+  hotel.v1.ShowEarlyBookingRuleOutput data = 1 [json_name = "data"];
+}
+
+message ShowEarlyBookingRuleWaiver {
+  string roomClassCode = 1 [json_name = "roomClassCode"];
+  int32 waiverBps = 2 [json_name = "waiverBps"];
+}
+
+message ShowExtraChildBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+  repeated hotel.v1.ShowExtraChildBoardRuleWaiver waivers = 5 [json_name = "waivers"];
+}
+
+message ShowExtraChildBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowExtraChildBoardRuleResponse {
+  hotel.v1.ShowExtraChildBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message ShowExtraChildBoardRuleWaiver {
+  string childAgeId = 1 [json_name = "childAgeId"];
+  bool waived = 2 [json_name = "waived"];
+}
+
+message ShowForecastOutput {
+  int32 horizonDays = 1 [json_name = "horizonDays"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.ShowForecastPeriod periods = 4 [json_name = "periods"];
+  string status = 5 [json_name = "status"];
+}
+
+message ShowForecastPeriod {
+  string endsOn = 1 [json_name = "endsOn"];
+  string multiplier = 2 [json_name = "multiplier"];
+  string startsOn = 3 [json_name = "startsOn"];
+}
+
+message ShowForecastRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowForecastResponse {
+  hotel.v1.ShowForecastOutput data = 1 [json_name = "data"];
+}
+
+message ShowGuestSegmentCriterion {
+  string key = 1 [json_name = "key"];
+  string value = 2 [json_name = "value"];
+}
+
+message ShowGuestSegmentOutput {
+  bool active = 1 [json_name = "active"];
+  repeated hotel.v1.ShowGuestSegmentCriterion criteria = 2 [json_name = "criteria"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message ShowGuestSegmentRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowGuestSegmentResponse {
+  hotel.v1.ShowGuestSegmentOutput data = 1 [json_name = "data"];
+}
+
+message ShowLateCheckOutRuleOutput {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.ShowLateCheckOutRuleTier tiers = 4 [json_name = "tiers"];
+}
+
+message ShowLateCheckOutRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowLateCheckOutRuleResponse {
+  hotel.v1.ShowLateCheckOutRuleOutput data = 1 [json_name = "data"];
+}
+
+message ShowLateCheckOutRuleTier {
+  int32 checkoutHour = 1 [json_name = "checkoutHour"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+}
+
+message ShowLinenBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message ShowLinenBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowLinenBoardRuleResponse {
+  hotel.v1.ShowLinenBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message ShowLoyaltyExclusionOutput {
+  string id = 1 [json_name = "id"];
+  string name = 2 [json_name = "name"];
+  bytes payload = 3 [json_name = "payload"];
+  int32 revision = 4 [json_name = "revision"];
+  string versionId = 5 [json_name = "versionId"];
+}
+
+message ShowLoyaltyExclusionRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowLoyaltyExclusionResponse {
+  hotel.v1.ShowLoyaltyExclusionOutput data = 1 [json_name = "data"];
+}
+
+message ShowMemberDiscountRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+  repeated hotel.v1.ShowMemberDiscountRuleWaiver waivers = 5 [json_name = "waivers"];
+}
+
+message ShowMemberDiscountRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowMemberDiscountRuleResponse {
+  hotel.v1.ShowMemberDiscountRuleOutput data = 1 [json_name = "data"];
+}
+
+message ShowMemberDiscountRuleWaiver {
+  string tierCode = 1 [json_name = "tierCode"];
+  int32 waiverBps = 2 [json_name = "waiverBps"];
+}
+
+message ShowNonrefundableRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int32 discountBps = 2 [json_name = "discountBps"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+  repeated hotel.v1.ShowNonrefundableRuleWaiver waivers = 5 [json_name = "waivers"];
+}
+
+message ShowNonrefundableRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowNonrefundableRuleResponse {
+  hotel.v1.ShowNonrefundableRuleOutput data = 1 [json_name = "data"];
+}
+
+message ShowNonrefundableRuleWaiver {
+  string channelCode = 1 [json_name = "channelCode"];
+  string note = 2 [json_name = "note"];
+}
+
+message ShowPetBoardingBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.ShowPetBoardingBoardRuleTier tiers = 4 [json_name = "tiers"];
+}
+
+message ShowPetBoardingBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowPetBoardingBoardRuleResponse {
+  hotel.v1.ShowPetBoardingBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message ShowPetBoardingBoardRuleTier {
+  int64 feeCents = 1 [json_name = "feeCents"];
+  string petTypeId = 2 [json_name = "petTypeId"];
+}
+
+message ShowPlanChangeRequestsOutput {
+  string id = 1 [json_name = "id"];
+  string planId = 2 [json_name = "planId"];
+  string status = 3 [json_name = "status"];
+  string summary = 4 [json_name = "summary"];
+}
+
+message ShowPlanChangeRequestsRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowPlanChangeRequestsResponse {
+  hotel.v1.ShowPlanChangeRequestsOutput data = 1 [json_name = "data"];
+}
+
+message ShowPlanOutput {
+  string id = 1 [json_name = "id"];
+  string name = 2 [json_name = "name"];
+  repeated hotel.v1.PlanRateCode rateCodes = 3 [json_name = "rateCodes"];
+  string status = 4 [json_name = "status"];
+}
+
+message ShowPlanRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowPlanResponse {
+  hotel.v1.ShowPlanOutput data = 1 [json_name = "data"];
+}
+
+message ShowPlanV3MealPackageRunItem {
+  bool enrolled = 1 [json_name = "enrolled"];
+  string id = 2 [json_name = "id"];
+  bytes resultPayload = 3 [json_name = "resultPayload"];
+  string status = 4 [json_name = "status"];
+}
+
+message ShowPlanV3Output {
+  string id = 1 [json_name = "id"];
+  repeated hotel.v1.ShowPlanV3MealPackageRunItem mealPackages = 2 [json_name = "mealPackages"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.PlanRateCode rateCodes = 4 [json_name = "rateCodes"];
+  string status = 5 [json_name = "status"];
+}
+
+message ShowPlanV3Request {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowPlanV3Response {
+  hotel.v1.ShowPlanV3Output data = 1 [json_name = "data"];
+}
+
+message ShowResortLevyOutput {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  int32 rateBps = 4 [json_name = "rateBps"];
+  repeated hotel.v1.ShowResortLevyRevision revisions = 5 [json_name = "revisions"];
+}
+
+message ShowResortLevyRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowResortLevyResponse {
+  hotel.v1.ShowResortLevyOutput data = 1 [json_name = "data"];
+}
+
+message ShowResortLevyRevision {
+  string effectiveOn = 1 [json_name = "effectiveOn"];
+  int32 rateBps = 2 [json_name = "rateBps"];
+  int32 revision = 3 [json_name = "revision"];
+}
+
+message ShowResortLevyV2Output {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  int32 rateBps = 4 [json_name = "rateBps"];
+  repeated hotel.v1.ShowResortLevyV2Revision revisions = 5 [json_name = "revisions"];
+}
+
+message ShowResortLevyV2Request {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowResortLevyV2Response {
+  hotel.v1.ShowResortLevyV2Output data = 1 [json_name = "data"];
+}
+
+message ShowResortLevyV2Revision {
+  string effectiveOn = 1 [json_name = "effectiveOn"];
+  int32 rateBps = 2 [json_name = "rateBps"];
+  int32 revision = 3 [json_name = "revision"];
+}
+
+message ShowRoomClassExclusionOutput {
+  string id = 1 [json_name = "id"];
+  string name = 2 [json_name = "name"];
+  bytes payload = 3 [json_name = "payload"];
+  int32 revision = 4 [json_name = "revision"];
+  string versionId = 5 [json_name = "versionId"];
+}
+
+message ShowRoomClassExclusionRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowRoomClassExclusionResponse {
+  hotel.v1.ShowRoomClassExclusionOutput data = 1 [json_name = "data"];
+}
+
+message ShowRoomClassUpgradeOutput {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  int64 position = 4 [json_name = "position"];
+  repeated string ranks = 5 [json_name = "ranks"];
+}
+
+message ShowRoomClassUpgradeRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowRoomClassUpgradeResponse {
+  hotel.v1.ShowRoomClassUpgradeOutput data = 1 [json_name = "data"];
+}
+
+message ShowRoomUpgradeOptionOutput {
+  int64 boardCents = 1 [json_name = "boardCents"];
+  int32 childDiscountBps = 2 [json_name = "childDiscountBps"];
+  string code = 3 [json_name = "code"];
+  string id = 4 [json_name = "id"];
+  int64 position = 5 [json_name = "position"];
+}
+
+message ShowRoomUpgradeOptionRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowRoomUpgradeOptionResponse {
+  hotel.v1.ShowRoomUpgradeOptionOutput data = 1 [json_name = "data"];
+}
+
+message ShowSandboxRoomOutput {
+  repeated hotel.v1.ShowSandboxRoomRoomItem rooms = 1 [json_name = "rooms"];
+}
+
+message ShowSandboxRoomRequest {
+}
+
+message ShowSandboxRoomResponse {
+  hotel.v1.ShowSandboxRoomOutput data = 1 [json_name = "data"];
+}
+
+message ShowSandboxRoomRoomItem {
+  string id = 1 [json_name = "id"];
+  string roomClass = 2 [json_name = "roomClass"];
+  string roomCode = 3 [json_name = "roomCode"];
+}
+
+message ShowServiceBoardRuleOutput {
+  bool active = 1 [json_name = "active"];
+  int64 feeCents = 2 [json_name = "feeCents"];
+  string id = 3 [json_name = "id"];
+  string name = 4 [json_name = "name"];
+}
+
+message ShowServiceBoardRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowServiceBoardRuleResponse {
+  hotel.v1.ShowServiceBoardRuleOutput data = 1 [json_name = "data"];
+}
+
+message ShowStayLengthBandExceptionOutput {
+  string bandId = 1 [json_name = "bandId"];
+  string code = 2 [json_name = "code"];
+  string id = 3 [json_name = "id"];
+  string reason = 4 [json_name = "reason"];
+}
+
+message ShowStayLengthBandExceptionRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowStayLengthBandExceptionResponse {
+  hotel.v1.ShowStayLengthBandExceptionOutput data = 1 [json_name = "data"];
+}
+
+message ShowTrialOutput {
+  string id = 1 [json_name = "id"];
+  string name = 2 [json_name = "name"];
+  string status = 3 [json_name = "status"];
+  repeated hotel.v1.ShowTrialVariant variants = 4 [json_name = "variants"];
+}
+
+message ShowTrialRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowTrialResponse {
+  hotel.v1.ShowTrialOutput data = 1 [json_name = "data"];
+}
+
+message ShowTrialVariant {
+  string code = 1 [json_name = "code"];
+  int32 priority = 2 [json_name = "priority"];
+  int32 weight = 3 [json_name = "weight"];
+}
+
+message ShowUpgradePriceItem {
+  int64 amountCents = 1 [json_name = "amountCents"];
+  string roomClassCode = 2 [json_name = "roomClassCode"];
+  string stayDate = 3 [json_name = "stayDate"];
+}
+
+message ShowUpgradePriceOutput {
+  string currency = 1 [json_name = "currency"];
+  string id = 2 [json_name = "id"];
+  repeated hotel.v1.ShowUpgradePriceItem items = 3 [json_name = "items"];
+  string name = 4 [json_name = "name"];
+}
+
+message ShowUpgradePriceRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowUpgradePriceResponse {
+  hotel.v1.ShowUpgradePriceOutput data = 1 [json_name = "data"];
+}
+
+message ShowWeekendRuleOutput {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  repeated hotel.v1.ShowWeekendRuleTier tiers = 4 [json_name = "tiers"];
+}
+
+message ShowWeekendRuleRequest {
+  string brand = 1 [json_name = "brand"];
+  string id = 2 [json_name = "id"];
+}
+
+message ShowWeekendRuleResponse {
+  hotel.v1.ShowWeekendRuleOutput data = 1 [json_name = "data"];
+}
+
+message ShowWeekendRuleTier {
+  int32 surchargeBps = 1 [json_name = "surchargeBps"];
+  int32 weekday = 2 [json_name = "weekday"];
+}
+
+message StayLengthBandsBand {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string label = 3 [json_name = "label"];
+  int32 maxNights = 4 [json_name = "maxNights"];
+  int32 minNights = 5 [json_name = "minNights"];
+}
+
+message StayLengthBandsOutput {
+  repeated hotel.v1.StayLengthBandsBand bands = 1 [json_name = "bands"];
+  string defaultData = 2 [json_name = "defaultData"];
+  string source = 3 [json_name = "source"];
+}
+
+message StayLengthBandsRequest {
+  string brand = 1 [json_name = "brand"];
+}
+
+message StayLengthBandsResponse {
+  hotel.v1.StayLengthBandsOutput data = 1 [json_name = "data"];
+}
+
+message StayRehearsalsImportsBody {
+  string after = 1 [json_name = "after"];
+  string cursor = 2 [json_name = "cursor"];
+  int32 limit = 3 [json_name = "limit"];
+}
+
+message StayRehearsalsImportsOutput {
+  repeated hotel.v1.StayRehearsalsImportsRehearsalItem items = 1 [json_name = "items"];
+  string nextCursor = 2 [json_name = "nextCursor"];
+}
+
+message StayRehearsalsImportsRehearsalItem {
+  string id = 1 [json_name = "id"];
+  string label = 2 [json_name = "label"];
+  int32 nights = 3 [json_name = "nights"];
+}
+
+message StayRehearsalsImportsRequest {
+  string brand = 1 [json_name = "brand"];
+  hotel.v1.StayRehearsalsImportsBody body = 2 [json_name = "body"];
+}
+
+message StayRehearsalsImportsResponse {
+  hotel.v1.StayRehearsalsImportsOutput data = 1 [json_name = "data"];
+}
+
+message TrackedStatus {
+  string acceptedAt = 1 [json_name = "acceptedAt"];
+  hotel.v1.TrackedStatusError error = 2 [json_name = "error"];
+  string expiresAt = 3 [json_name = "expiresAt"];
+  string finishedAt = 4 [json_name = "finishedAt"];
+  string id = 5 [json_name = "id"];
+  google.protobuf.Value result = 6 [json_name = "result"];
+  string startedAt = 7 [json_name = "startedAt"];
+  string state = 8 [json_name = "state"];
+}
+
+message TrackedStatusError {
+  string code = 1 [json_name = "code"];
+}
+
+message TriageGuestReviewBody {
+  string reviewId = 1 [json_name = "reviewId"];
+  string reviewText = 2 [json_name = "reviewText"];
+}
+
+message TriageGuestReviewRequest {
+  string t = 1 [json_name = "t"];
+  hotel.v1.TriageGuestReviewBody body = 2 [json_name = "body"];
+}
+
+message TriageGuestReviewResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message TriageGuestReviewStatusRequest {
+  string operation = 1 [json_name = "operation"];
+  string t = 2 [json_name = "t"];
+}
+
+message TriageGuestReviewStatusResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message TrialHistoryOutput {
+  repeated hotel.v1.TrialHistoryRevision revisions = 1 [json_name = "revisions"];
+}
+
+message TrialHistoryRequest {
+  string p = 1 [json_name = "p"];
+  string t = 2 [json_name = "t"];
+}
+
+message TrialHistoryResponse {
+  hotel.v1.TrialHistoryOutput data = 1 [json_name = "data"];
+}
+
+message TrialHistoryRevision {
+  int32 revision = 1 [json_name = "revision"];
+  bytes snapshot = 2 [json_name = "snapshot"];
+}
+
+message TrialsAllocationBody {
+  string after = 1 [json_name = "after"];
+  string cursor = 2 [json_name = "cursor"];
+  int32 limit = 3 [json_name = "limit"];
+  string trialId = 4 [json_name = "trialId"];
+}
+
+message TrialsAllocationOutput {
+  repeated hotel.v1.TrialsAllocationTrialAllocationItem items = 1 [json_name = "items"];
+  string nextCursor = 2 [json_name = "nextCursor"];
+}
+
+message TrialsAllocationRequest {
+  string t = 1 [json_name = "t"];
+  hotel.v1.TrialsAllocationBody body = 2 [json_name = "body"];
+}
+
+message TrialsAllocationResponse {
+  hotel.v1.TrialsAllocationOutput data = 1 [json_name = "data"];
+}
+
+message TrialsAllocationTrialAllocationItem {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  string trialId = 4 [json_name = "trialId"];
+}
+
+message TrialsPauseBody {
+  string after = 1 [json_name = "after"];
+  string cursor = 2 [json_name = "cursor"];
+  int32 limit = 3 [json_name = "limit"];
+  string status = 4 [json_name = "status"];
+}
+
+message TrialsPauseOutput {
+  repeated hotel.v1.TrialsPauseTrialPauseItem items = 1 [json_name = "items"];
+  string nextCursor = 2 [json_name = "nextCursor"];
+}
+
+message TrialsPauseRequest {
+  string t = 1 [json_name = "t"];
+  hotel.v1.TrialsPauseBody body = 2 [json_name = "body"];
+}
+
+message TrialsPauseResponse {
+  hotel.v1.TrialsPauseOutput data = 1 [json_name = "data"];
+}
+
+message TrialsPauseTrialPauseItem {
+  string id = 1 [json_name = "id"];
+  string name = 2 [json_name = "name"];
+  string status = 3 [json_name = "status"];
+}
+
+message TrialsRoomPoolsBody {
+  bool active = 1 [json_name = "active"];
+  string after = 2 [json_name = "after"];
+  string cursor = 3 [json_name = "cursor"];
+  int32 limit = 4 [json_name = "limit"];
+}
+
+message TrialsRoomPoolsOutput {
+  repeated hotel.v1.TrialsRoomPoolsRoomPoolItem items = 1 [json_name = "items"];
+  string nextCursor = 2 [json_name = "nextCursor"];
+}
+
+message TrialsRoomPoolsRequest {
+  string t = 1 [json_name = "t"];
+  hotel.v1.TrialsRoomPoolsBody body = 2 [json_name = "body"];
+}
+
+message TrialsRoomPoolsResponse {
+  hotel.v1.TrialsRoomPoolsOutput data = 1 [json_name = "data"];
+}
+
+message TrialsRoomPoolsRoomPoolItem {
+  bool active = 1 [json_name = "active"];
+  string id = 2 [json_name = "id"];
+  string name = 3 [json_name = "name"];
+  string trialId = 4 [json_name = "trialId"];
+}
+
+message UndoTestArmBindingsBody {
+  string sourceTrialId = 1 [json_name = "sourceTrialId"];
+  string targetTrialId = 2 [json_name = "targetTrialId"];
+}
+
+message UndoTestArmBindingsOutput {
+  int32 copied = 1 [json_name = "copied"];
+  string sourceTrialId = 2 [json_name = "sourceTrialId"];
+  string targetTrialId = 3 [json_name = "targetTrialId"];
+}
+
+message UndoTestArmBindingsRequest {
+  string t = 1 [json_name = "t"];
+  hotel.v1.UndoTestArmBindingsBody body = 2 [json_name = "body"];
+}
+
+message UndoTestArmBindingsResponse {
+  hotel.v1.UndoTestArmBindingsOutput data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message UndoUpgradeQueueAssignmentBatchRequest {
+  string t = 1 [json_name = "t"];
+}
+
+message UndoUpgradeQueueAssignmentBatchResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message UndoUpgradeQueueAssignmentBatchStatusRequest {
+  string operation = 1 [json_name = "operation"];
+  string t = 2 [json_name = "t"];
+}
+
+message UndoUpgradeQueueAssignmentBatchStatusResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message UndoUpgradeQueueAssignmentRequest {
+  string t = 1 [json_name = "t"];
+}
+
+message UndoUpgradeQueueAssignmentResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message UndoUpgradeQueueAssignmentStatusRequest {
+  string operation = 1 [json_name = "operation"];
+  string t = 2 [json_name = "t"];
+}
+
+message UndoUpgradeQueueAssignmentStatusResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message UpdateTrialVariantPrioritiesOutput {
+}
+
+message UpdateTrialVariantPrioritiesRequest {
+  string t = 1 [json_name = "t"];
+}
+
+message UpdateTrialVariantPrioritiesResponse {
+  hotel.v1.UpdateTrialVariantPrioritiesOutput data = 1 [json_name = "data"];
+}
+
+message UpdateTrialVariantWeightsOutput {
+}
+
+message UpdateTrialVariantWeightsRequest {
+  string t = 1 [json_name = "t"];
+}
+
+message UpdateTrialVariantWeightsResponse {
+  hotel.v1.UpdateTrialVariantWeightsOutput data = 1 [json_name = "data"];
+}
+
+message ValidateRoomPoolRosterRequest {
+  string t = 1 [json_name = "t"];
+}
+
+message ValidateRoomPoolRosterResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message ValidateRoomPoolRosterStatusRequest {
+  string operation = 1 [json_name = "operation"];
+  string t = 2 [json_name = "t"];
+}
+
+message ValidateRoomPoolRosterStatusResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+message VerifyChildDiscountRoomUpgradeOptionsRequest {
+  string t = 1 [json_name = "t"];
+}
+
+message VerifyChildDiscountRoomUpgradeOptionsResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+  string location = 2 [json_name = "location"];
+}
+
+message VerifyChildDiscountRoomUpgradeOptionsStatusRequest {
+  string operation = 1 [json_name = "operation"];
+  string t = 2 [json_name = "t"];
+}
+
+message VerifyChildDiscountRoomUpgradeOptionsStatusResponse {
+  hotel.v1.TrackedStatus data = 1 [json_name = "data"];
+}
+
+service HotelTwin {
+  rpc ShowRoomUpgradeOption (hotel.v1.ShowRoomUpgradeOptionRequest) returns (hotel.v1.ShowRoomUpgradeOptionResponse);
+  rpc EstimateBoard (hotel.v1.EstimateBoardRequest) returns (hotel.v1.EstimateBoardResponse);
+  rpc EstimateBoardStatus (hotel.v1.EstimateBoardStatusRequest) returns (hotel.v1.EstimateBoardStatusResponse);
+  rpc VerifyChildDiscountRoomUpgradeOptions (hotel.v1.VerifyChildDiscountRoomUpgradeOptionsRequest) returns (hotel.v1.VerifyChildDiscountRoomUpgradeOptionsResponse);
+  rpc VerifyChildDiscountRoomUpgradeOptionsStatus (hotel.v1.VerifyChildDiscountRoomUpgradeOptionsStatusRequest) returns (hotel.v1.VerifyChildDiscountRoomUpgradeOptionsStatusResponse);
+  rpc PortalRoomPoolControlPlanForecasts (hotel.v1.PortalRoomPoolControlPlanForecastsRequest) returns (hotel.v1.PortalRoomPoolControlPlanForecastsResponse);
+  rpc EligibleGuests (hotel.v1.EligibleGuestsRequest) returns (hotel.v1.EligibleGuestsResponse);
+  rpc CreateControlPlanPledges (hotel.v1.CreateControlPlanPledgesRequest) returns (hotel.v1.CreateControlPlanPledgesResponse);
+  rpc PortalControlPlanPledgesImports (hotel.v1.PortalControlPlanPledgesImportsRequest) returns (hotel.v1.PortalControlPlanPledgesImportsResponse);
+  rpc ConfirmControlPlanPledges (hotel.v1.ConfirmControlPlanPledgesRequest) returns (hotel.v1.ConfirmControlPlanPledgesResponse);
+  rpc RepairAllotmentOrder (hotel.v1.RepairAllotmentOrderRequest) returns (hotel.v1.RepairAllotmentOrderResponse);
+  rpc RepairAllotmentOrderStatus (hotel.v1.RepairAllotmentOrderStatusRequest) returns (hotel.v1.RepairAllotmentOrderStatusResponse);
+  rpc PreviewAllotment (hotel.v1.PreviewAllotmentRequest) returns (hotel.v1.PreviewAllotmentResponse);
+  rpc ListBreakfastBoardRules (hotel.v1.ListBreakfastBoardRulesRequest) returns (hotel.v1.ListBreakfastBoardRulesResponse);
+  rpc CreateBreakfastBoardRule (hotel.v1.CreateBreakfastBoardRuleRequest) returns (hotel.v1.CreateBreakfastBoardRuleResponse);
+  rpc DeleteBreakfastBoardRule (hotel.v1.DeleteBreakfastBoardRuleRequest) returns (hotel.v1.DeleteBreakfastBoardRuleResponse);
+  rpc ShowBreakfastBoardRule (hotel.v1.ShowBreakfastBoardRuleRequest) returns (hotel.v1.ShowBreakfastBoardRuleResponse);
+  rpc ChangeBreakfastBoardRule (hotel.v1.ChangeBreakfastBoardRuleRequest) returns (hotel.v1.ChangeBreakfastBoardRuleResponse);
+  rpc ListCancellationPolicies (hotel.v1.ListCancellationPoliciesRequest) returns (hotel.v1.ListCancellationPoliciesResponse);
+  rpc CreateCancellationPolicy (hotel.v1.CreateCancellationPolicyRequest) returns (hotel.v1.CreateCancellationPolicyResponse);
+  rpc DeleteCancellationPolicy (hotel.v1.DeleteCancellationPolicyRequest) returns (hotel.v1.DeleteCancellationPolicyResponse);
+  rpc ShowCancellationPolicy (hotel.v1.ShowCancellationPolicyRequest) returns (hotel.v1.ShowCancellationPolicyResponse);
+  rpc ChangeCancellationPolicy (hotel.v1.ChangeCancellationPolicyRequest) returns (hotel.v1.ChangeCancellationPolicyResponse);
+  rpc ListChildAges (hotel.v1.ListChildAgesRequest) returns (hotel.v1.ListChildAgesResponse);
+  rpc DeleteChildAge (hotel.v1.DeleteChildAgeRequest) returns (hotel.v1.DeleteChildAgeResponse);
+  rpc ListCleaningBoardRules (hotel.v1.ListCleaningBoardRulesRequest) returns (hotel.v1.ListCleaningBoardRulesResponse);
+  rpc CreateCleaningBoardRule (hotel.v1.CreateCleaningBoardRuleRequest) returns (hotel.v1.CreateCleaningBoardRuleResponse);
+  rpc DeleteCleaningBoardRule (hotel.v1.DeleteCleaningBoardRuleRequest) returns (hotel.v1.DeleteCleaningBoardRuleResponse);
+  rpc ShowCleaningBoardRule (hotel.v1.ShowCleaningBoardRuleRequest) returns (hotel.v1.ShowCleaningBoardRuleResponse);
+  rpc ChangeCleaningBoardRule (hotel.v1.ChangeCleaningBoardRuleRequest) returns (hotel.v1.ChangeCleaningBoardRuleResponse);
+  rpc ShowControlRules (hotel.v1.ShowControlRulesRequest) returns (hotel.v1.ShowControlRulesResponse);
+  rpc ChangeControlRules (hotel.v1.ChangeControlRulesRequest) returns (hotel.v1.ChangeControlRulesResponse);
+  rpc Currencies (hotel.v1.CurrenciesRequest) returns (hotel.v1.CurrenciesResponse);
+  rpc CurrencyOptions (hotel.v1.CurrencyOptionsRequest) returns (hotel.v1.CurrencyOptionsResponse);
+  rpc DestinationAreas (hotel.v1.DestinationAreasRequest) returns (hotel.v1.DestinationAreasResponse);
+  rpc ListEarlyBookingRules (hotel.v1.ListEarlyBookingRulesRequest) returns (hotel.v1.ListEarlyBookingRulesResponse);
+  rpc CreateEarlyBookingRule (hotel.v1.CreateEarlyBookingRuleRequest) returns (hotel.v1.CreateEarlyBookingRuleResponse);
+  rpc EarlyBookingGuestSegments (hotel.v1.EarlyBookingGuestSegmentsRequest) returns (hotel.v1.EarlyBookingGuestSegmentsResponse);
+  rpc CreateGuestSegment (hotel.v1.CreateGuestSegmentRequest) returns (hotel.v1.CreateGuestSegmentResponse);
+  rpc GuestSegmentsImports (hotel.v1.GuestSegmentsImportsRequest) returns (hotel.v1.GuestSegmentsImportsResponse);
+  rpc ShowGuestSegment (hotel.v1.ShowGuestSegmentRequest) returns (hotel.v1.ShowGuestSegmentResponse);
+  rpc ChangeGuestSegment (hotel.v1.ChangeGuestSegmentRequest) returns (hotel.v1.ChangeGuestSegmentResponse);
+  rpc DeleteEarlyBookingWaiver (hotel.v1.DeleteEarlyBookingWaiverRequest) returns (hotel.v1.DeleteEarlyBookingWaiverResponse);
+  rpc DeleteEarlyBookingRule (hotel.v1.DeleteEarlyBookingRuleRequest) returns (hotel.v1.DeleteEarlyBookingRuleResponse);
+  rpc ShowEarlyBookingRule (hotel.v1.ShowEarlyBookingRuleRequest) returns (hotel.v1.ShowEarlyBookingRuleResponse);
+  rpc ChangeEarlyBookingRule (hotel.v1.ChangeEarlyBookingRuleRequest) returns (hotel.v1.ChangeEarlyBookingRuleResponse);
+  rpc ListEligibleLoyaltyGuests (hotel.v1.ListEligibleLoyaltyGuestsRequest) returns (hotel.v1.ListEligibleLoyaltyGuestsResponse);
+  rpc ListExtraChildBoardRules (hotel.v1.ListExtraChildBoardRulesRequest) returns (hotel.v1.ListExtraChildBoardRulesResponse);
+  rpc CreateExtraChildBoardRule (hotel.v1.CreateExtraChildBoardRuleRequest) returns (hotel.v1.CreateExtraChildBoardRuleResponse);
+  rpc DeleteExtraChildBoardWaiver (hotel.v1.DeleteExtraChildBoardWaiverRequest) returns (hotel.v1.DeleteExtraChildBoardWaiverResponse);
+  rpc DeleteExtraChildBoardRule (hotel.v1.DeleteExtraChildBoardRuleRequest) returns (hotel.v1.DeleteExtraChildBoardRuleResponse);
+  rpc ShowExtraChildBoardRule (hotel.v1.ShowExtraChildBoardRuleRequest) returns (hotel.v1.ShowExtraChildBoardRuleResponse);
+  rpc ChangeExtraChildBoardRule (hotel.v1.ChangeExtraChildBoardRuleRequest) returns (hotel.v1.ChangeExtraChildBoardRuleResponse);
+  rpc CreateForecast (hotel.v1.CreateForecastRequest) returns (hotel.v1.CreateForecastResponse);
+  rpc ForecastHistory (hotel.v1.ForecastHistoryRequest) returns (hotel.v1.ForecastHistoryResponse);
+  rpc ForecastHistoryValues (hotel.v1.ForecastHistoryValuesRequest) returns (hotel.v1.ForecastHistoryValuesResponse);
+  rpc DeleteForecast (hotel.v1.DeleteForecastRequest) returns (hotel.v1.DeleteForecastResponse);
+  rpc ShowForecast (hotel.v1.ShowForecastRequest) returns (hotel.v1.ShowForecastResponse);
+  rpc ChangeForecast (hotel.v1.ChangeForecastRequest) returns (hotel.v1.ChangeForecastResponse);
+  rpc GuestSegmentsSchema (hotel.v1.GuestSegmentsSchemaRequest) returns (hotel.v1.GuestSegmentsSchemaResponse);
+  rpc RecordListingImpression (hotel.v1.RecordListingImpressionRequest) returns (hotel.v1.RecordListingImpressionResponse);
+  rpc ListLateCheckOutRules (hotel.v1.ListLateCheckOutRulesRequest) returns (hotel.v1.ListLateCheckOutRulesResponse);
+  rpc CreateLateCheckOutRule (hotel.v1.CreateLateCheckOutRuleRequest) returns (hotel.v1.CreateLateCheckOutRuleResponse);
+  rpc DeleteLateCheckOutRule (hotel.v1.DeleteLateCheckOutRuleRequest) returns (hotel.v1.DeleteLateCheckOutRuleResponse);
+  rpc ShowLateCheckOutRule (hotel.v1.ShowLateCheckOutRuleRequest) returns (hotel.v1.ShowLateCheckOutRuleResponse);
+  rpc ChangeLateCheckOutRule (hotel.v1.ChangeLateCheckOutRuleRequest) returns (hotel.v1.ChangeLateCheckOutRuleResponse);
+  rpc ListLinenBoardRules (hotel.v1.ListLinenBoardRulesRequest) returns (hotel.v1.ListLinenBoardRulesResponse);
+  rpc CreateLinenBoardRule (hotel.v1.CreateLinenBoardRuleRequest) returns (hotel.v1.CreateLinenBoardRuleResponse);
+  rpc DeleteLinenBoardRule (hotel.v1.DeleteLinenBoardRuleRequest) returns (hotel.v1.DeleteLinenBoardRuleResponse);
+  rpc ShowLinenBoardRule (hotel.v1.ShowLinenBoardRuleRequest) returns (hotel.v1.ShowLinenBoardRuleResponse);
+  rpc ChangeLinenBoardRule (hotel.v1.ChangeLinenBoardRuleRequest) returns (hotel.v1.ChangeLinenBoardRuleResponse);
+  rpc ListLoyaltyExclusions (hotel.v1.ListLoyaltyExclusionsRequest) returns (hotel.v1.ListLoyaltyExclusionsResponse);
+  rpc CreateLoyaltyExclusion (hotel.v1.CreateLoyaltyExclusionRequest) returns (hotel.v1.CreateLoyaltyExclusionResponse);
+  rpc DeleteLoyaltyExclusion (hotel.v1.DeleteLoyaltyExclusionRequest) returns (hotel.v1.DeleteLoyaltyExclusionResponse);
+  rpc ShowLoyaltyExclusion (hotel.v1.ShowLoyaltyExclusionRequest) returns (hotel.v1.ShowLoyaltyExclusionResponse);
+  rpc ChangeLoyaltyExclusion (hotel.v1.ChangeLoyaltyExclusionRequest) returns (hotel.v1.ChangeLoyaltyExclusionResponse);
+  rpc LoyaltyExclusionConflicts (hotel.v1.LoyaltyExclusionConflictsRequest) returns (hotel.v1.LoyaltyExclusionConflictsResponse);
+  rpc ListMarkets (hotel.v1.ListMarketsRequest) returns (hotel.v1.ListMarketsResponse);
+  rpc ListMemberDiscountRules (hotel.v1.ListMemberDiscountRulesRequest) returns (hotel.v1.ListMemberDiscountRulesResponse);
+  rpc CreateMemberDiscountRule (hotel.v1.CreateMemberDiscountRuleRequest) returns (hotel.v1.CreateMemberDiscountRuleResponse);
+  rpc DeleteMemberDiscountWaiver (hotel.v1.DeleteMemberDiscountWaiverRequest) returns (hotel.v1.DeleteMemberDiscountWaiverResponse);
+  rpc DeleteMemberDiscountRule (hotel.v1.DeleteMemberDiscountRuleRequest) returns (hotel.v1.DeleteMemberDiscountRuleResponse);
+  rpc ShowMemberDiscountRule (hotel.v1.ShowMemberDiscountRuleRequest) returns (hotel.v1.ShowMemberDiscountRuleResponse);
+  rpc ChangeMemberDiscountRule (hotel.v1.ChangeMemberDiscountRuleRequest) returns (hotel.v1.ChangeMemberDiscountRuleResponse);
+  rpc ListNonrefundableRules (hotel.v1.ListNonrefundableRulesRequest) returns (hotel.v1.ListNonrefundableRulesResponse);
+  rpc CreateNonrefundableRule (hotel.v1.CreateNonrefundableRuleRequest) returns (hotel.v1.CreateNonrefundableRuleResponse);
+  rpc DeleteNonrefundableWaiver (hotel.v1.DeleteNonrefundableWaiverRequest) returns (hotel.v1.DeleteNonrefundableWaiverResponse);
+  rpc DeleteNonrefundableRule (hotel.v1.DeleteNonrefundableRuleRequest) returns (hotel.v1.DeleteNonrefundableRuleResponse);
+  rpc ShowNonrefundableRule (hotel.v1.ShowNonrefundableRuleRequest) returns (hotel.v1.ShowNonrefundableRuleResponse);
+  rpc ChangeNonrefundableRule (hotel.v1.ChangeNonrefundableRuleRequest) returns (hotel.v1.ChangeNonrefundableRuleResponse);
+  rpc ListPetBoardingBoardRules (hotel.v1.ListPetBoardingBoardRulesRequest) returns (hotel.v1.ListPetBoardingBoardRulesResponse);
+  rpc CreatePetBoardingBoardRule (hotel.v1.CreatePetBoardingBoardRuleRequest) returns (hotel.v1.CreatePetBoardingBoardRuleResponse);
+  rpc DeletePetBoardingBoardRule (hotel.v1.DeletePetBoardingBoardRuleRequest) returns (hotel.v1.DeletePetBoardingBoardRuleResponse);
+  rpc ShowPetBoardingBoardRule (hotel.v1.ShowPetBoardingBoardRuleRequest) returns (hotel.v1.ShowPetBoardingBoardRuleResponse);
+  rpc ChangePetBoardingBoardRule (hotel.v1.ChangePetBoardingBoardRuleRequest) returns (hotel.v1.ChangePetBoardingBoardRuleResponse);
+  rpc ListPetTypes (hotel.v1.ListPetTypesRequest) returns (hotel.v1.ListPetTypesResponse);
+  rpc CreatePlan (hotel.v1.CreatePlanRequest) returns (hotel.v1.CreatePlanResponse);
+  rpc PlansImports (hotel.v1.PlansImportsRequest) returns (hotel.v1.PlansImportsResponse);
+  rpc DraftUpgrades (hotel.v1.DraftUpgradesRequest) returns (hotel.v1.DraftUpgradesResponse);
+  rpc DeletePlan (hotel.v1.DeletePlanRequest) returns (hotel.v1.DeletePlanResponse);
+  rpc ShowPlan (hotel.v1.ShowPlanRequest) returns (hotel.v1.ShowPlanResponse);
+  rpc ShowPlanChangeRequests (hotel.v1.ShowPlanChangeRequestsRequest) returns (hotel.v1.ShowPlanChangeRequestsResponse);
+  rpc ListPropertyRefundPolicies (hotel.v1.ListPropertyRefundPoliciesRequest) returns (hotel.v1.ListPropertyRefundPoliciesResponse);
+  rpc QuoteCompareBundlesV1 (hotel.v1.QuoteCompareBundlesV1Request) returns (hotel.v1.QuoteCompareBundlesV1Response);
+  rpc QuotePreviewForecast (hotel.v1.QuotePreviewForecastRequest) returns (hotel.v1.QuotePreviewForecastResponse);
+  rpc PreviewQuote (hotel.v1.PreviewQuoteRequest) returns (hotel.v1.PreviewQuoteResponse);
+  rpc QuoteWeekendPackageCost (hotel.v1.QuoteWeekendPackageCostRequest) returns (hotel.v1.QuoteWeekendPackageCostResponse);
+  rpc QuoteWeekendTwoNightTotal (hotel.v1.QuoteWeekendTwoNightTotalRequest) returns (hotel.v1.QuoteWeekendTwoNightTotalResponse);
+  rpc ListResortAmenities (hotel.v1.ListResortAmenitiesRequest) returns (hotel.v1.ListResortAmenitiesResponse);
+  rpc EstimateBoardAmountV2 (hotel.v1.EstimateBoardAmountV2Request) returns (hotel.v1.EstimateBoardAmountV2Response);
+  rpc ListResortLevies (hotel.v1.ListResortLeviesRequest) returns (hotel.v1.ListResortLeviesResponse);
+  rpc CreateResortLevy (hotel.v1.CreateResortLevyRequest) returns (hotel.v1.CreateResortLevyResponse);
+  rpc ResortLeviesImports (hotel.v1.ResortLeviesImportsRequest) returns (hotel.v1.ResortLeviesImportsResponse);
+  rpc DeleteResortLevy (hotel.v1.DeleteResortLevyRequest) returns (hotel.v1.DeleteResortLevyResponse);
+  rpc ShowResortLevy (hotel.v1.ShowResortLevyRequest) returns (hotel.v1.ShowResortLevyResponse);
+  rpc ChangeResortLevy (hotel.v1.ChangeResortLevyRequest) returns (hotel.v1.ChangeResortLevyResponse);
+  rpc ListResortLevyRevisions (hotel.v1.ListResortLevyRevisionsRequest) returns (hotel.v1.ListResortLevyRevisionsResponse);
+  rpc ListRoomClassExclusions (hotel.v1.ListRoomClassExclusionsRequest) returns (hotel.v1.ListRoomClassExclusionsResponse);
+  rpc CreateRoomClassExclusion (hotel.v1.CreateRoomClassExclusionRequest) returns (hotel.v1.CreateRoomClassExclusionResponse);
+  rpc DeleteRoomClassExclusion (hotel.v1.DeleteRoomClassExclusionRequest) returns (hotel.v1.DeleteRoomClassExclusionResponse);
+  rpc ShowRoomClassExclusion (hotel.v1.ShowRoomClassExclusionRequest) returns (hotel.v1.ShowRoomClassExclusionResponse);
+  rpc ChangeRoomClassExclusion (hotel.v1.ChangeRoomClassExclusionRequest) returns (hotel.v1.ChangeRoomClassExclusionResponse);
+  rpc RoomClassExclusionConflicts (hotel.v1.RoomClassExclusionConflictsRequest) returns (hotel.v1.RoomClassExclusionConflictsResponse);
+  rpc RebuildRoomClassUpgradeRanks (hotel.v1.RebuildRoomClassUpgradeRanksRequest) returns (hotel.v1.RebuildRoomClassUpgradeRanksResponse);
+  rpc ResendRoomPoolInvites (hotel.v1.ResendRoomPoolInvitesRequest) returns (hotel.v1.ResendRoomPoolInvitesResponse);
+  rpc ResendRoomPoolInvitesStatus (hotel.v1.ResendRoomPoolInvitesStatusRequest) returns (hotel.v1.ResendRoomPoolInvitesStatusResponse);
+  rpc ListSeasons (hotel.v1.ListSeasonsRequest) returns (hotel.v1.ListSeasonsResponse);
+  rpc ListServiceBoardRules (hotel.v1.ListServiceBoardRulesRequest) returns (hotel.v1.ListServiceBoardRulesResponse);
+  rpc CreateServiceBoardRule (hotel.v1.CreateServiceBoardRuleRequest) returns (hotel.v1.CreateServiceBoardRuleResponse);
+  rpc DeleteServiceBoardRule (hotel.v1.DeleteServiceBoardRuleRequest) returns (hotel.v1.DeleteServiceBoardRuleResponse);
+  rpc ShowServiceBoardRule (hotel.v1.ShowServiceBoardRuleRequest) returns (hotel.v1.ShowServiceBoardRuleResponse);
+  rpc ChangeServiceBoardRule (hotel.v1.ChangeServiceBoardRuleRequest) returns (hotel.v1.ChangeServiceBoardRuleResponse);
+  rpc StayLengthBands (hotel.v1.StayLengthBandsRequest) returns (hotel.v1.StayLengthBandsResponse);
+  rpc DeleteStayLengthBandException (hotel.v1.DeleteStayLengthBandExceptionRequest) returns (hotel.v1.DeleteStayLengthBandExceptionResponse);
+  rpc ShowStayLengthBandException (hotel.v1.ShowStayLengthBandExceptionRequest) returns (hotel.v1.ShowStayLengthBandExceptionResponse);
+  rpc StayRehearsalsImports (hotel.v1.StayRehearsalsImportsRequest) returns (hotel.v1.StayRehearsalsImportsResponse);
+  rpc ListUpgradePrices (hotel.v1.ListUpgradePricesRequest) returns (hotel.v1.ListUpgradePricesResponse);
+  rpc CreateUpgradePrice (hotel.v1.CreateUpgradePriceRequest) returns (hotel.v1.CreateUpgradePriceResponse);
+  rpc DeleteUpgradePrice (hotel.v1.DeleteUpgradePriceRequest) returns (hotel.v1.DeleteUpgradePriceResponse);
+  rpc ShowUpgradePrice (hotel.v1.ShowUpgradePriceRequest) returns (hotel.v1.ShowUpgradePriceResponse);
+  rpc ReplaceUpgradePrice (hotel.v1.ReplaceUpgradePriceRequest) returns (hotel.v1.ReplaceUpgradePriceResponse);
+  rpc ListWeekendRules (hotel.v1.ListWeekendRulesRequest) returns (hotel.v1.ListWeekendRulesResponse);
+  rpc CreateWeekendRule (hotel.v1.CreateWeekendRuleRequest) returns (hotel.v1.CreateWeekendRuleResponse);
+  rpc DeleteWeekendRule (hotel.v1.DeleteWeekendRuleRequest) returns (hotel.v1.DeleteWeekendRuleResponse);
+  rpc ShowWeekendRule (hotel.v1.ShowWeekendRuleRequest) returns (hotel.v1.ShowWeekendRuleResponse);
+  rpc ChangeWeekendRule (hotel.v1.ChangeWeekendRuleRequest) returns (hotel.v1.ChangeWeekendRuleResponse);
+  rpc CreateSevenDayEstimate (hotel.v1.CreateSevenDayEstimateRequest) returns (hotel.v1.CreateSevenDayEstimateResponse);
+  rpc CreateYieldProjection (hotel.v1.CreateYieldProjectionRequest) returns (hotel.v1.CreateYieldProjectionResponse);
+  rpc ListAllotments (hotel.v1.ListAllotmentsRequest) returns (hotel.v1.ListAllotmentsResponse);
+  rpc AllotmentsSubmit (hotel.v1.AllotmentsSubmitRequest) returns (hotel.v1.AllotmentsSubmitResponse);
+  rpc RetireAllotment (hotel.v1.RetireAllotmentRequest) returns (hotel.v1.RetireAllotmentResponse);
+  rpc CompleteAllotment (hotel.v1.CompleteAllotmentRequest) returns (hotel.v1.CompleteAllotmentResponse);
+  rpc AllotmentsStatus (hotel.v1.AllotmentsStatusRequest) returns (hotel.v1.AllotmentsStatusResponse);
+  rpc CopyDefaultEarlyBookingRules (hotel.v1.CopyDefaultEarlyBookingRulesRequest) returns (hotel.v1.CopyDefaultEarlyBookingRulesResponse);
+  rpc CopyDefaultEarlyBookingRulesStatus (hotel.v1.CopyDefaultEarlyBookingRulesStatusRequest) returns (hotel.v1.CopyDefaultEarlyBookingRulesStatusResponse);
+  rpc TriageGuestReview (hotel.v1.TriageGuestReviewRequest) returns (hotel.v1.TriageGuestReviewResponse);
+  rpc TriageGuestReviewStatus (hotel.v1.TriageGuestReviewStatusRequest) returns (hotel.v1.TriageGuestReviewStatusResponse);
+  rpc ChangePlan (hotel.v1.ChangePlanRequest) returns (hotel.v1.ChangePlanResponse);
+  rpc ReplacePropertyRefundPolicies (hotel.v1.ReplacePropertyRefundPoliciesRequest) returns (hotel.v1.ReplacePropertyRefundPoliciesResponse);
+  rpc ValidateRoomPoolRoster (hotel.v1.ValidateRoomPoolRosterRequest) returns (hotel.v1.ValidateRoomPoolRosterResponse);
+  rpc ValidateRoomPoolRosterStatus (hotel.v1.ValidateRoomPoolRosterStatusRequest) returns (hotel.v1.ValidateRoomPoolRosterStatusResponse);
+  rpc DeleteTestArmBindings (hotel.v1.DeleteTestArmBindingsRequest) returns (hotel.v1.DeleteTestArmBindingsResponse);
+  rpc SearchTrials (hotel.v1.SearchTrialsRequest) returns (hotel.v1.SearchTrialsResponse);
+  rpc TrialsAllocation (hotel.v1.TrialsAllocationRequest) returns (hotel.v1.TrialsAllocationResponse);
+  rpc ListTrialsHistory (hotel.v1.ListTrialsHistoryRequest) returns (hotel.v1.ListTrialsHistoryResponse);
+  rpc RestoreTrialHistory (hotel.v1.RestoreTrialHistoryRequest) returns (hotel.v1.RestoreTrialHistoryResponse);
+  rpc TrialHistory (hotel.v1.TrialHistoryRequest) returns (hotel.v1.TrialHistoryResponse);
+  rpc TrialsPause (hotel.v1.TrialsPauseRequest) returns (hotel.v1.TrialsPauseResponse);
+  rpc TrialsRoomPools (hotel.v1.TrialsRoomPoolsRequest) returns (hotel.v1.TrialsRoomPoolsResponse);
+  rpc UpdateTrialVariantPriorities (hotel.v1.UpdateTrialVariantPrioritiesRequest) returns (hotel.v1.UpdateTrialVariantPrioritiesResponse);
+  rpc UpdateTrialVariantWeights (hotel.v1.UpdateTrialVariantWeightsRequest) returns (hotel.v1.UpdateTrialVariantWeightsResponse);
+  rpc UndoTestArmBindings (hotel.v1.UndoTestArmBindingsRequest) returns (hotel.v1.UndoTestArmBindingsResponse);
+  rpc AssignUpgradeQueue (hotel.v1.AssignUpgradeQueueRequest) returns (hotel.v1.AssignUpgradeQueueResponse);
+  rpc UndoUpgradeQueueAssignmentBatch (hotel.v1.UndoUpgradeQueueAssignmentBatchRequest) returns (hotel.v1.UndoUpgradeQueueAssignmentBatchResponse);
+  rpc UndoUpgradeQueueAssignmentBatchStatus (hotel.v1.UndoUpgradeQueueAssignmentBatchStatusRequest) returns (hotel.v1.UndoUpgradeQueueAssignmentBatchStatusResponse);
+  rpc AssignUpgradeQueueStatus (hotel.v1.AssignUpgradeQueueStatusRequest) returns (hotel.v1.AssignUpgradeQueueStatusResponse);
+  rpc UndoUpgradeQueueAssignment (hotel.v1.UndoUpgradeQueueAssignmentRequest) returns (hotel.v1.UndoUpgradeQueueAssignmentResponse);
+  rpc UndoUpgradeQueueAssignmentStatus (hotel.v1.UndoUpgradeQueueAssignmentStatusRequest) returns (hotel.v1.UndoUpgradeQueueAssignmentStatusResponse);
+  rpc PublishVoucherTermsStatus (hotel.v1.PublishVoucherTermsStatusRequest) returns (hotel.v1.PublishVoucherTermsStatusResponse);
+  rpc SeedSampleInventory (hotel.v1.SeedSampleInventoryRequest) returns (hotel.v1.SeedSampleInventoryResponse);
+  rpc PublishFranchiseDraftRevisionsStatus (hotel.v1.PublishFranchiseDraftRevisionsStatusRequest) returns (hotel.v1.PublishFranchiseDraftRevisionsStatusResponse);
+  rpc PublishStayLengthSample (hotel.v1.PublishStayLengthSampleRequest) returns (hotel.v1.PublishStayLengthSampleResponse);
+  rpc PublishStayLengthSampleStatus (hotel.v1.PublishStayLengthSampleStatusRequest) returns (hotel.v1.PublishStayLengthSampleStatusResponse);
+  rpc DeleteSandboxRoom (hotel.v1.DeleteSandboxRoomRequest) returns (hotel.v1.DeleteSandboxRoomResponse);
+  rpc ShowSandboxRoom (hotel.v1.ShowSandboxRoomRequest) returns (hotel.v1.ShowSandboxRoomResponse);
+  rpc CreateSandboxRoom (hotel.v1.CreateSandboxRoomRequest) returns (hotel.v1.CreateSandboxRoomResponse);
+  rpc DeleteSandboxSeason (hotel.v1.DeleteSandboxSeasonRequest) returns (hotel.v1.DeleteSandboxSeasonResponse);
+  rpc ListSandboxSeasons (hotel.v1.ListSandboxSeasonsRequest) returns (hotel.v1.ListSandboxSeasonsResponse);
+  rpc CreateSandboxSeason (hotel.v1.CreateSandboxSeasonRequest) returns (hotel.v1.CreateSandboxSeasonResponse);
+  rpc CreateStayRehearsal (hotel.v1.CreateStayRehearsalRequest) returns (hotel.v1.CreateStayRehearsalResponse);
+  rpc DeleteStayRehearsal (hotel.v1.DeleteStayRehearsalRequest) returns (hotel.v1.DeleteStayRehearsalResponse);
+  rpc ListCancellationPoliciesV2 (hotel.v1.ListCancellationPoliciesV2Request) returns (hotel.v1.ListCancellationPoliciesV2Response);
+  rpc ListEarlyBookingRulesV2 (hotel.v1.ListEarlyBookingRulesV2Request) returns (hotel.v1.ListEarlyBookingRulesV2Response);
+  rpc ForecastsImports (hotel.v1.ForecastsImportsRequest) returns (hotel.v1.ForecastsImportsResponse);
+  rpc ListPlansV2 (hotel.v1.ListPlansV2Request) returns (hotel.v1.ListPlansV2Response);
+  rpc CreatePlanV2 (hotel.v1.CreatePlanV2Request) returns (hotel.v1.CreatePlanV2Response);
+  rpc ChangePlanV2 (hotel.v1.ChangePlanV2Request) returns (hotel.v1.ChangePlanV2Response);
+  rpc QuoteCompareBundlesV2 (hotel.v1.QuoteCompareBundlesV2Request) returns (hotel.v1.QuoteCompareBundlesV2Response);
+  rpc QuotePreviewV2 (hotel.v1.QuotePreviewV2Request) returns (hotel.v1.QuotePreviewV2Response);
+  rpc ShowResortLevyV2 (hotel.v1.ShowResortLevyV2Request) returns (hotel.v1.ShowResortLevyV2Response);
+  rpc ListResortLevyRevisionsV2 (hotel.v1.ListResortLevyRevisionsV2Request) returns (hotel.v1.ListResortLevyRevisionsV2Response);
+  rpc CreateRoomClassUpgrade (hotel.v1.CreateRoomClassUpgradeRequest) returns (hotel.v1.CreateRoomClassUpgradeResponse);
+  rpc RoomClassUpgradesQuote (hotel.v1.RoomClassUpgradesQuoteRequest) returns (hotel.v1.RoomClassUpgradesQuoteResponse);
+  rpc CreateBreakfastRoomClassUpgradesV2 (hotel.v1.CreateBreakfastRoomClassUpgradesV2Request) returns (hotel.v1.CreateBreakfastRoomClassUpgradesV2Response);
+  rpc RoomClassUpgradesImports (hotel.v1.RoomClassUpgradesImportsRequest) returns (hotel.v1.RoomClassUpgradesImportsResponse);
+  rpc RoomClassUpgradeImportRuns (hotel.v1.RoomClassUpgradeImportRunsRequest) returns (hotel.v1.RoomClassUpgradeImportRunsResponse);
+  rpc RoomClassUpgradeImportRunValues (hotel.v1.RoomClassUpgradeImportRunValuesRequest) returns (hotel.v1.RoomClassUpgradeImportRunValuesResponse);
+  rpc RetireRoomClassUpgradesV2 (hotel.v1.RetireRoomClassUpgradesV2Request) returns (hotel.v1.RetireRoomClassUpgradesV2Response);
+  rpc DeleteRoomClassUpgradeV2 (hotel.v1.DeleteRoomClassUpgradeV2Request) returns (hotel.v1.DeleteRoomClassUpgradeV2Response);
+  rpc ShowRoomClassUpgrade (hotel.v1.ShowRoomClassUpgradeRequest) returns (hotel.v1.ShowRoomClassUpgradeResponse);
+  rpc ReplaceRoomClassUpgradeV2 (hotel.v1.ReplaceRoomClassUpgradeV2Request) returns (hotel.v1.ReplaceRoomClassUpgradeV2Response);
+  rpc RoomClassUpgradeLoyaltyExclusions (hotel.v1.RoomClassUpgradeLoyaltyExclusionsRequest) returns (hotel.v1.RoomClassUpgradeLoyaltyExclusionsResponse);
+  rpc DeleteRoomClassUpgradeLoyaltyExclusion (hotel.v1.DeleteRoomClassUpgradeLoyaltyExclusionRequest) returns (hotel.v1.DeleteRoomClassUpgradeLoyaltyExclusionResponse);
+  rpc RoomClassUpgradeRoomClassExclusions (hotel.v1.RoomClassUpgradeRoomClassExclusionsRequest) returns (hotel.v1.RoomClassUpgradeRoomClassExclusionsResponse);
+  rpc DeleteRoomClassUpgradeRoomClassExclusion (hotel.v1.DeleteRoomClassUpgradeRoomClassExclusionRequest) returns (hotel.v1.DeleteRoomClassUpgradeRoomClassExclusionResponse);
+  rpc ShowTrial (hotel.v1.ShowTrialRequest) returns (hotel.v1.ShowTrialResponse);
+  rpc ListWeekendRulesV2 (hotel.v1.ListWeekendRulesV2Request) returns (hotel.v1.ListWeekendRulesV2Response);
+  rpc CreatePlanV3 (hotel.v1.CreatePlanV3Request) returns (hotel.v1.CreatePlanV3Response);
+  rpc PreviewMealPackages (hotel.v1.PreviewMealPackagesRequest) returns (hotel.v1.PreviewMealPackagesResponse);
+  rpc ShowPlanV3 (hotel.v1.ShowPlanV3Request) returns (hotel.v1.ShowPlanV3Response);
+  rpc ChangePlanV3 (hotel.v1.ChangePlanV3Request) returns (hotel.v1.ChangePlanV3Response);
+  rpc PlanMealPackages (hotel.v1.PlanMealPackagesRequest) returns (hotel.v1.PlanMealPackagesResponse);
+  rpc MealPackagesSubmit (hotel.v1.MealPackagesSubmitRequest) returns (hotel.v1.MealPackagesSubmitResponse);
+  rpc PlanMealPackagesSummary (hotel.v1.PlanMealPackagesSummaryRequest) returns (hotel.v1.PlanMealPackagesSummaryResponse);
+  rpc MealPackagesStatus (hotel.v1.MealPackagesStatusRequest) returns (hotel.v1.MealPackagesStatusResponse);
+  rpc MealPackagesDiscard (hotel.v1.MealPackagesDiscardRequest) returns (hotel.v1.MealPackagesDiscardResponse);
+  rpc MealPackagesApply (hotel.v1.MealPackagesApplyRequest) returns (hotel.v1.MealPackagesApplyResponse);
+  rpc DeletePlanMealPackageEnrollment (hotel.v1.DeletePlanMealPackageEnrollmentRequest) returns (hotel.v1.DeletePlanMealPackageEnrollmentResponse);
+  rpc CreateRoomClassUpgradeV3 (hotel.v1.CreateRoomClassUpgradeV3Request) returns (hotel.v1.CreateRoomClassUpgradeV3Response);
+  rpc ReplaceRoomClassUpgradeV3 (hotel.v1.ReplaceRoomClassUpgradeV3Request) returns (hotel.v1.ReplaceRoomClassUpgradeV3Response);
+  rpc ListTrialRevisionsV3 (hotel.v1.ListTrialRevisionsV3Request) returns (hotel.v1.ListTrialRevisionsV3Response);
+  rpc GroupBookingsPlans (hotel.v1.GroupBookingsPlansRequest) returns (hotel.v1.GroupBookingsPlansResponse);
+  rpc BlockAvailability (hotel.v1.BlockAvailabilityRequest) returns (hotel.v1.BlockAvailabilityResponse);
+  rpc EffectiveRates (hotel.v1.EffectiveRatesRequest) returns (hotel.v1.EffectiveRatesResponse);
+  rpc PlanGroupBookingBlocks (hotel.v1.PlanGroupBookingBlocksRequest) returns (hotel.v1.PlanGroupBookingBlocksResponse);
+  rpc GroupBookingBlocksSubmit (hotel.v1.GroupBookingBlocksSubmitRequest) returns (hotel.v1.GroupBookingBlocksSubmitResponse);
+  rpc PlanRateCodeLoyaltyExclusions (hotel.v1.PlanRateCodeLoyaltyExclusionsRequest) returns (hotel.v1.PlanRateCodeLoyaltyExclusionsResponse);
+  rpc DeletePlanRateCodeLoyaltyExclusion (hotel.v1.DeletePlanRateCodeLoyaltyExclusionRequest) returns (hotel.v1.DeletePlanRateCodeLoyaltyExclusionResponse);
+  rpc PlanRateCodeRoomClassExclusions (hotel.v1.PlanRateCodeRoomClassExclusionsRequest) returns (hotel.v1.PlanRateCodeRoomClassExclusionsResponse);
+  rpc DeletePlanRateCodeRoomClassExclusion (hotel.v1.DeletePlanRateCodeRoomClassExclusionRequest) returns (hotel.v1.DeletePlanRateCodeRoomClassExclusionResponse);
+  rpc SavePlanTemplate (hotel.v1.SavePlanTemplateRequest) returns (hotel.v1.SavePlanTemplateResponse);
+}

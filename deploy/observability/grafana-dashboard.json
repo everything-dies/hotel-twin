@@ -36,7 +36,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(unit_runs_total{kind=\"request\"}[5m]))",
+          "expr": "sum(rate(unit_runs_total{kind=\"request\"}[5m])) or vector(0)",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -132,7 +132,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (feature, from, to) (rate(flow_transitions_total[5m]))",
+          "expr": "sum by (feature, from, to) (rate(flow_transitions_total[5m])) or vector(0)",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -164,7 +164,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (feature) (rate(outbox_stalled_deliveries_total[5m]))",
+          "expr": "sum by (feature) (rate(outbox_stalled_deliveries_total[5m])) or vector(0)",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -196,7 +196,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (service) (rate(outside_calls_total{outcome=\"open\"}[5m]))",
+          "expr": "sum by (service) (rate(outside_calls_total{outcome=\"open\"}[5m])) or vector(0)",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -228,7 +228,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(mtc_agent_revoked_rejections_total[5m]))",
+          "expr": "sum(rate(mtc_agent_revoked_rejections_total[5m])) or vector(0)",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -382,6 +382,57 @@
           "refId": "D",
           "legendFormat": "429 tenant-throttled/s",
           "expr": "rate(mtc_guard_tenant_throttled_total[5m])",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "title": "Write coalescing (mtc-coalesce)",
+      "description": "High-frequency per-tenant write coalescing: incoming records/s, batched PG 17 flushes/s, and pending dirty keys.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 40
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "records/s",
+          "expr": "rate(mtc_coalesce_records_total[5m]) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "legendFormat": "PG 17 flushes/s",
+          "expr": "rate(mtc_coalesce_flushes_total[5m]) or vector(0)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "C",
+          "legendFormat": "pending keys",
+          "expr": "mtc_coalesce_pending_keys or vector(0)",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"

@@ -4,8 +4,10 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/binary"
 	"encoding/json"
 	"io"
+	"math"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
@@ -20,14 +22,17 @@ import (
 	"github.com/coder/websocket"
 	"github.com/everything-dies/mechanization-takes-command/platform"
 	"github.com/everything-dies/mechanization-takes-command/platform/fake"
+	"github.com/everything-dies/mechanization-takes-command/platform/repro"
 	auth "github.com/everything-dies/mtc-auth"
 	"github.com/everything-dies/mtc-auth/devidp"
 	graphql "github.com/everything-dies/mtc-graphql"
+	mtcgrpc "github.com/everything-dies/mtc-grpc"
 	realtime "github.com/everything-dies/mtc-realtime"
 	"go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
-
-	"github.com/everything-dies/mechanization-takes-command/platform/repro"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
+	"google.golang.org/protobuf/types/dynamicpb"
 )
 
 func TestShowcaseSanitizedReproBundle(t *testing.T) {
@@ -622,5 +627,173 @@ func TestShowcaseRealtimeLLMStreamStopGenerating(t *testing.T) {
 	}
 	if bTokens.Load() > 0 {
 		t.Fatalf("tenant B received %d of tenant A's tokens", bTokens.Load())
+	}
+}
+
+func TestShowcaseGRPCConnectOverHotelTwin(t *testing.T) {
+	h := startHotel(t, nil, func(deps *platform.Dependencies) {
+		deps.Tokens.(fake.Tokens)["a-mfa"] = platform.Identity{UserID: "alice", Tenant: "a", Grants: map[string][]string{"a": {"write"}}, AuthMethods: []string{"pwd", "otp"}, AuthTime: deps.Clock.Now()}
+	})
+	openapi, err := os.ReadFile("../openapi.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	gw, err := mtcgrpc.NewGateway(mtcgrpc.GatewayConfig{
+		OpenAPI:              openapi,
+		Package:              "hotel.v1",
+		ServiceName:          "HotelTwin",
+		SkipUnsupportedMedia: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := len(gw.Procedures()); got < 240 {
+		t.Fatalf("expected >= 240 gRPC/Connect procedures, got %d", got)
+	}
+
+	srvProtocols := new(http.Protocols)
+	srvProtocols.SetHTTP1(true)
+	srvProtocols.SetUnencryptedHTTP2(true)
+	srv := httptest.NewUnstartedServer(gw.Wrap(h.http))
+	srv.Config.Protocols = srvProtocols
+	srv.Start()
+	t.Cleanup(srv.Close)
+
+	// 1. Create resort levy via Connect binary Protobuf (application/proto)
+	createOp := gw.Schema().Operations["/hotel.v1.HotelTwin/CreateResortLevy"]
+	createReqMsg := dynamicpb.NewMessage(createOp.RequestDesc)
+	createReqMsg.Set(createOp.RequestDesc.Fields().ByName("brand"), protoreflect.ValueOfString("a"))
+	createBodyFD := createOp.RequestDesc.Fields().ByName("body")
+	createBody := dynamicpb.NewMessage(createBodyFD.Message())
+	createBody.Set(createBodyFD.Message().Fields().ByName("name"), protoreflect.ValueOfString("Levy"))
+	createBody.Set(createBodyFD.Message().Fields().ByName("rateBps"), protoreflect.ValueOfInt32(250))
+	createBody.Set(createBodyFD.Message().Fields().ByName("effectiveOn"), protoreflect.ValueOfString("2026-01-01"))
+	createReqMsg.Set(createBodyFD, protoreflect.ValueOfMessage(createBody))
+	createRaw, err := proto.Marshal(createReqMsg)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cReq, err := http.NewRequestWithContext(t.Context(), http.MethodPost, srv.URL+"/hotel.v1.HotelTwin/CreateResortLevy", bytes.NewReader(createRaw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cReq.Header.Set("Content-Type", "application/proto")
+	cReq.Header.Set("Authorization", "Bearer a")
+	cReq.Header.Set("X-Trace-Id", "grpc-showcase")
+	cRes, err := srv.Client().Do(cReq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cRespBytes, err := io.ReadAll(cRes.Body)
+	_ = cRes.Body.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cRes.StatusCode != http.StatusOK {
+		t.Fatalf("Connect Proto CreateResortLevy: %d %s", cRes.StatusCode, cRespBytes)
+	}
+	createRespMsg := dynamicpb.NewMessage(createOp.ResponseDesc)
+	if unmarshalErr := proto.Unmarshal(cRespBytes, createRespMsg); unmarshalErr != nil {
+		t.Fatal(unmarshalErr)
+	}
+	createdData := createRespMsg.Get(createOp.ResponseDesc.Fields().ByName("data")).Message()
+	levyID := createdData.Get(createdData.Descriptor().Fields().ByName("id")).String()
+	if levyID == "" {
+		t.Fatal("expected created levy id")
+	}
+
+	// 2. Read resort levy via standard gRPC binary Protobuf over unencrypted HTTP/2 (application/grpc)
+	showOp := gw.Schema().Operations["/hotel.v1.HotelTwin/ShowResortLevy"]
+	showReqMsg := dynamicpb.NewMessage(showOp.RequestDesc)
+	showReqMsg.Set(showOp.RequestDesc.Fields().ByName("brand"), protoreflect.ValueOfString("a"))
+	showReqMsg.Set(showOp.RequestDesc.Fields().ByName("id"), protoreflect.ValueOfString(levyID))
+	showRaw, err := proto.Marshal(showReqMsg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var frameSize uint32
+	if n := len(showRaw); n >= 0 && n <= math.MaxUint32 {
+		frameSize = uint32(n)
+	} else {
+		t.Fatalf("gRPC payload out of range: %d", n)
+	}
+	var grpcFrame bytes.Buffer
+	grpcFrame.WriteByte(0)
+	if writeErr := binary.Write(&grpcFrame, binary.BigEndian, frameSize); writeErr != nil {
+		t.Fatal(writeErr)
+	}
+	grpcFrame.Write(showRaw)
+
+	clientProtocols := new(http.Protocols)
+	clientProtocols.SetUnencryptedHTTP2(true)
+	h2Client := &http.Client{Transport: &http.Transport{Protocols: clientProtocols}}
+	gReq, err := http.NewRequestWithContext(t.Context(), http.MethodPost, srv.URL+"/hotel.v1.HotelTwin/ShowResortLevy", &grpcFrame)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gReq.Header.Set("Content-Type", "application/grpc")
+	gReq.Header.Set("TE", "trailers")
+	gReq.Header.Set("Authorization", "Bearer a")
+	gRes, err := h2Client.Do(gReq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gBody, err := io.ReadAll(gRes.Body)
+	_ = gRes.Body.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if gRes.StatusCode != http.StatusOK || gRes.Trailer.Get("Grpc-Status") != "0" || len(gBody) < 5 {
+		t.Fatalf("gRPC ShowResortLevy: status=%d grpc-status=%q msg=%q", gRes.StatusCode, gRes.Trailer.Get("Grpc-Status"), gRes.Trailer.Get("Grpc-Message"))
+	}
+	frameLen := binary.BigEndian.Uint32(gBody[1:5])
+	showRespMsg := dynamicpb.NewMessage(showOp.ResponseDesc)
+	if unmarshalErr := proto.Unmarshal(gBody[5:5+frameLen], showRespMsg); unmarshalErr != nil {
+		t.Fatal(unmarshalErr)
+	}
+	shownData := showRespMsg.Get(showOp.ResponseDesc.Fields().ByName("data")).Message()
+	if got := shownData.Get(shownData.Descriptor().Fields().ByName("name")).String(); got != "Levy" {
+		t.Fatalf("gRPC ShowResortLevy name = %q, want Levy", got)
+	}
+
+	// 3. Step-Up MFA enforcement over Connect JSON: Bearer a -> 403 step_up_required, Bearer a-mfa -> 200 OK
+	changePayload := `{"brand":"a","id":"` + levyID + `","If-Match":"\"1\"","body":{"name":"Changed","rateBps":300,"effectiveOn":"2026-06-01"}}`
+	deniedReq, err := http.NewRequestWithContext(t.Context(), http.MethodPost, srv.URL+"/hotel.v1.HotelTwin/ChangeResortLevy", strings.NewReader(changePayload))
+	if err != nil {
+		t.Fatal(err)
+	}
+	deniedReq.Header.Set("Content-Type", "application/json")
+	deniedReq.Header.Set("Authorization", "Bearer a")
+	deniedRes, err := srv.Client().Do(deniedReq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	deniedBody, err := io.ReadAll(deniedRes.Body)
+	_ = deniedRes.Body.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if deniedRes.StatusCode != http.StatusForbidden || deniedRes.Header.Get("X-Mtc-Error-Code") != "step_up_required" {
+		t.Fatalf("expected step_up_required 403, got %d hdr=%q body=%s", deniedRes.StatusCode, deniedRes.Header.Get("X-Mtc-Error-Code"), deniedBody)
+	}
+
+	okReq, err := http.NewRequestWithContext(t.Context(), http.MethodPost, srv.URL+"/hotel.v1.HotelTwin/ChangeResortLevy", strings.NewReader(changePayload))
+	if err != nil {
+		t.Fatal(err)
+	}
+	okReq.Header.Set("Content-Type", "application/json")
+	okReq.Header.Set("Authorization", "Bearer a-mfa")
+	okRes, err := srv.Client().Do(okReq)
+	if err != nil {
+		t.Fatal(err)
+	}
+	okBody, err := io.ReadAll(okRes.Body)
+	_ = okRes.Body.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if okRes.StatusCode != http.StatusOK || !strings.Contains(string(okBody), `"Changed"`) {
+		t.Fatalf("expected MFA update 200 Changed, got %d %s", okRes.StatusCode, okBody)
 	}
 }
