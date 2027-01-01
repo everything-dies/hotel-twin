@@ -1,0 +1,25 @@
+.github/workflows/ci.yml
+  s_2e1e73c861ea94::t_ba051feb1c711f 53
+.github/workflows/pages.yml
+  s_2e1e73c861ea94::t_ff7515a6bbf828 40
+README.md
+  s_2e1e73c861ea94::t_b3e97123825c62 5,13
+deploy/observability/grafana-dashboard.json
+  s_2e1e73c861ea94::t_0320f94c085cca 39,135,167,199,231,397-447
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2b84bc292f51b1229e37742677f7b3556bd9a52f",
+  "prompts": {},
+  "sessions": {
+    "s_2e1e73c861ea94": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b10f64ec-3cc5-4146-a999-e273fdf29e66",
+        "model": "unknown"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
