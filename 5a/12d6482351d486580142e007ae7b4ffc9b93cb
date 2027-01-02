@@ -1,0 +1,22 @@
+.github/workflows/ci.yml
+  h_c82b19fdcb9818 47-48
+.github/workflows/pages.yml
+  h_c82b19fdcb9818 38
+client.blood
+  h_c82b19fdcb9818 1-4776
+go.mod
+  h_c82b19fdcb9818 7
+go.sum
+  h_c82b19fdcb9818 171-172
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "5a12d6482351d486580142e007ae7b4ffc9b93cb",
+  "prompts": {},
+  "humans": {
+    "h_c82b19fdcb9818": {
+      "author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}
