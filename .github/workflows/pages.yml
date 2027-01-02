@@ -35,6 +35,7 @@ jobs:
           go tool mtc -anatomy-json -anatomy-repo https://github.com/fernandocamargo/hotel-twin/blob/main -anatomy-trace "Live PG 17 Trace=docs/live-pg17-trace.json" > _site/anatomy.json
           cp openapi.json _site/openapi.json
           cp client.ts _site/client.ts
+          cp client.blood _site/client.blood
           cp topology.mmd _site/topology.mmd
           cp schema.graphql _site/schema.graphql
           cp service.proto _site/service.proto

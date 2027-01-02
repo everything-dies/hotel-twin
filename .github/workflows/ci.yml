@@ -44,6 +44,8 @@ jobs:
           diff -u openapi.json /tmp/openapi.check.json
           go tool mtc export ts-client > /tmp/client.check.ts
           diff -u client.ts /tmp/client.check.ts
+          go tool mtc export blood --namespace hotel_twin_client > /tmp/client.check.blood
+          diff -u client.blood /tmp/client.check.blood
           go tool mtc export graph > /tmp/topology.check.mmd
           diff -u topology.mmd /tmp/topology.check.mmd
           go tool mtc anatomy --repo https://github.com/fernandocamargo/hotel-twin/blob/main --trace "Live PG 17 Trace=docs/live-pg17-trace.json" > /tmp/anatomy.check.html
