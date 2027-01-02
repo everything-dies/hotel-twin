@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"os"
 	"os/signal"
 	"sync/atomic"
@@ -35,9 +36,10 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	standalone := isStandalone()
 	var shutdownStandalone func(context.Context) error
+	var canarySigner *standaloneSigner
 	var err error
 	if standalone {
-		shutdownStandalone, err = prepareStandalone(ctx)
+		canarySigner, shutdownStandalone, err = prepareStandalone(ctx)
 	}
 	var settings host.Settings
 	if err == nil {
@@ -163,7 +165,13 @@ func main() {
 				return nil
 			}, nil
 		}
-		settings.WrapHandler = guard.Wrap
+		if standalone && canarySigner != nil {
+			settings.WrapHandler = func(next http.Handler) http.Handler {
+				return standaloneCanaryMiddleware(guard.Wrap(next), &dbPool, canarySigner, 15*time.Second)
+			}
+		} else {
+			settings.WrapHandler = guard.Wrap
+		}
 		shutdownTracing, traceErr := initTracing(ctx, settings.Name, string(settings.Deployment.Environment))
 		if traceErr != nil {
 			err = fmt.Errorf("init OTLP tracing: %w", traceErr)

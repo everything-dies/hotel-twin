@@ -1,0 +1,30 @@
+name: Canary
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  run-canary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check readyz
+        run: curl -sf --max-time 15 https://api.hotel-twin.everything-dies.org/readyz
+      - name: Trigger Canary
+        run: |
+          OUT=$(curl -s -w "\n%{http_code}" -X POST https://api.hotel-twin.everything-dies.org/demo/canary -H "User-Agent: mtc-synthetic-canary/1.0")
+          HTTP_CODE=$(echo "$OUT" | tail -n1)
+          BODY=$(echo "$OUT" | sed '$d')
+          
+          if [ "$HTTP_CODE" = "200" ]; then
+            echo "Success: $BODY"
+            exit 0
+          elif [ "$HTTP_CODE" = "429" ]; then
+            echo "Cooldown active: $BODY"
+            exit 0
+          else
+            echo "Failed with status $HTTP_CODE: $BODY"
+            exit 1
+          fi

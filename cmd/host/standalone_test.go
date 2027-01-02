@@ -31,7 +31,11 @@ func TestIsStandalone(t *testing.T) {
 
 func TestStandaloneLoopbackAndDefaults(t *testing.T) {
 	ctx := context.Background()
-	baseURL, shutdown, err := startStandaloneLoopback(ctx)
+	signer, err := newStandaloneSigner()
+	if err != nil {
+		t.Fatalf("newStandaloneSigner failed: %v", err)
+	}
+	baseURL, shutdown, err := startStandaloneLoopback(ctx, signer)
 	if err != nil {
 		t.Fatalf("startStandaloneLoopback failed: %v", err)
 	}

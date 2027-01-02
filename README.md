@@ -14,6 +14,10 @@ The [GraphQL schema](https://hotel-twin.everything-dies.org/schema.graphql) and 
 
 This repository consumes the published `mtc` Go module directly with **zero `replace` directives** (`GOWORK=off`). Every feature lives under `features/<name>/` as a `feature.json` declaration, handwritten Go decisions in `contracts.go`, and generated zero-reflection wiring in `zz_generated.go`.
 
+### Synthetic Canary
+
+An hourly GitHub Actions canary ([`.github/workflows/canary.yml`](.github/workflows/canary.yml)) exercises the live Railway showcase via the standalone, globally rate-limited `POST /demo/canary` endpoint — firing a transparent 140-request in-process wave across PG 17 `FORCE RLS` reads, 120 `mtc-coalesce` impressions, Step-Up MFA (`403 step_up_required`) checks, and unauthenticated probes. Spectators can also trigger a burst directly from the floating **Synthetic Canary** pill on the [Anatomy X-Ray](https://hotel-twin.everything-dies.org/) and watch the [Live Grafana Ops Dashboard](https://gigantickiwi470.grafana.net/public-dashboards/8a53cc365f2f4bb59703e37ed8bcdeb9) react.
+
 ## Footprint
 
 - **231 / 231** route-backed endpoints across all six `mtc` contract kinds (`http`, `saga`, `flow`, `consumer`, `projection`, `schedule`)
